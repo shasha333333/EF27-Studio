@@ -1,0 +1,24 @@
+{
+  "design": "0601",
+  "design_name": "FC Barcelona 26-27",
+  "preset": "ST27",
+  "subtype": null,
+  "players": [
+    {
+      "name": "JOAN GARCIA",
+      "person": 141038,
+      "position": "GK",
+      "attrs": {},
+      "portrait": "../../../test_resources/resources/106777987393262/_l.png",
+      "small": "../../../test_resources/resources/106777987393262/_.png"
+    },
+    {
+      "name": "GERARD MARTIN",
+      "person": 138183,
+      "position": "CB",
+      "attrs": {},
+      "portrait": "../../../test_resources/resources/105801687636935/_l.png",
+      "small": "../../../test_resources/resources/105801687636935/_.png"
+    }
+  ]
+}

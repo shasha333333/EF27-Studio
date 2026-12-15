@@ -1,0 +1,25 @@
+{
+  "format": "ef27-cpk-component-v1",
+  "id": "custom-link-1013",
+  "title": "自定义联动 1013（核心 有创意的中场指挥官 · LMF、RMF  →  关键 高产翼锋 · LWF、RWF）",
+  "kind": "cpk-native",
+  "version": 1,
+  "enabled": true,
+  "order": 120,
+  "tables": [
+    "common/etc/pesdb/CoachLink.bin"
+  ],
+  "edits": {
+    "link": [
+      {
+        "id": 1013,
+        "record": "f53b042100020200",
+        "note": "修改已有联动"
+      }
+    ]
+  },
+  "dist": {
+    "shareable": true,
+    "note": "游戏内名称/描述为空，功能正常。"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_note": "官方 DT_PlayerCardFrameColor 47 行里没有 4_x（精选）行；这组是从 2026-11-28 游戏内截图取样补的。四角按卡框外沿取样，上/左 #69BEDB、下 #35AAD2。",
+  "Featured": {
+    "FA_LeftUp": "69BEDB",
+    "FA_RightUp": "69BEDB",
+    "FA_LeftBottom": "35AAD2",
+    "FA_RightBottom": "35AAD2"
+  }
+}

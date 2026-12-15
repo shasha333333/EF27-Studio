@@ -1,0 +1,43 @@
+{
+  "_instructions": [
+    "26-27 巴萨名单（用户确认）。person 已用 find 解析。",
+    "portrait/small 不填时，roster 会自动从该 person 现有卡导出到 images/<slug>_l.png / _.png。",
+    "attrs 不填时，自动用该 person 普卡预填。"
+  ],
+  "design": "0601",
+  "design_name": "FC Barcelona 26-27",
+  "preset": "ST27",
+  "subtype": null,
+  "players": [
+    {"name": "JOAN GARCIA", "person": 141038, "position": "GK"},
+    {"name": "WOJCIECH SZCZESNY", "person": 40937, "position": "GK"},
+    {"name": "DOMINIK LIVAKOVIC", "person": 113596, "position": "GK"},
+
+    {"name": "JOAO CANCELO", "person": 47787, "position": "RB"},
+    {"name": "ALEJANDRO BALDE", "person": 147233, "position": "LB"},
+    {"name": "PAU CUBARSI", "person": 165696, "position": "CB"},
+    {"name": "XAVI ESPART", "person": 179719, "position": "CB"},
+    {"name": "ANDREAS CHRISTENSEN", "person": 103845, "position": "CB"},
+    {"name": "GERARD MARTIN", "person": 138183, "position": "LB"},
+    {"name": "JULES KOUNDE", "person": 110784, "position": "RB"},
+    {"name": "ERIC GARCIA", "person": 126337, "position": "CB"},
+
+    {"name": "BRIAN FARINAS", "person": 185601, "position": "CMF"},
+    {"name": "GAVI", "person": 147235, "position": "CMF"},
+    {"name": "FERMIN LOPEZ", "person": 161548, "position": "AMF"},
+    {"name": "PEDRI", "person": 133157, "position": "CMF"},
+    {"name": "RODRI", "person": 110815, "position": "DMF"},
+    {"name": "DANI OLMO", "person": 110902, "position": "AMF"},
+    {"name": "FRENKIE DE JONG", "person": 108662, "position": "CMF"},
+    {"name": "MARC BERNAL", "person": 171610, "position": "DMF"},
+
+    {"name": "GABRIEL JESUS", "person": 108200, "position": "CF"},
+    {"name": "LAMINE YAMAL", "person": 162114, "position": "RWF"},
+    {"name": "RAPHINHA", "person": 110644, "position": "LWF"},
+    {"name": "KARIM ADEYEMI", "person": 144438, "position": "LWF"},
+    {"name": "ANTHONY GORDON", "person": 119835, "position": "LWF"},
+    {"name": "ROONY BARDGHJI", "person": 151604, "position": "RWF"},
+    {"name": "JESSE BISIWU", "person": 164570, "position": "CF"},
+    {"name": "HAMZA ABDELKARIM", "person": 181382, "position": "CF"}
+  ]
+}

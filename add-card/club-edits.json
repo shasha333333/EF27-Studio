@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "edits": [
+  {
+   "card_id": "89129698205015",
+   "serial": 1000110,
+   "at": "2026-11-27T07:47:47.000000+00:00",
+   "club_before": 0,
+   "club_after": 108,
+   "league_before": 210,
+   "league_after": 119
+  },
+  {
+   "card_id": "89133187865943",
+   "serial": 1000111,
+   "at": "2026-11-27T07:48:00.000000+00:00",
+   "club_before": 0,
+   "club_after": 108,
+   "league_before": 210,
+   "league_after": 119
+  }
+ ]
+}

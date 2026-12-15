@@ -1,0 +1,284 @@
+{
+ "0_0_0": {
+  "FA_LeftUp": "979797",
+  "FA_RightUp": "979797",
+  "FA_LeftBottom": "979797",
+  "FA_RightBottom": "979797"
+ },
+ "1_0_0": {
+  "FA_LeftUp": "DCAA5F",
+  "FA_RightUp": "DCAA5F",
+  "FA_LeftBottom": "DCAA5F",
+  "FA_RightBottom": "DCAA5F"
+ },
+ "3_0_0": {
+  "FA_LeftUp": "00FF00",
+  "FA_RightUp": "00FF00",
+  "FA_LeftBottom": "00FF00",
+  "FA_RightBottom": "00FF00"
+ },
+ "3_0_1": {
+  "FA_LeftUp": "00FF00",
+  "FA_RightUp": "00FF00",
+  "FA_LeftBottom": "00FF00",
+  "FA_RightBottom": "00FF00"
+ },
+ "3_0_2": {
+  "FA_LeftUp": "5A00FF",
+  "FA_RightUp": "5A00FF",
+  "FA_LeftBottom": "5A00FF",
+  "FA_RightBottom": "5A00FF"
+ },
+ "3_0_3": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_0_6": {
+  "FA_LeftUp": "C8FF00",
+  "FA_RightUp": "C8FF00",
+  "FA_LeftBottom": "C8FF00",
+  "FA_RightBottom": "C8FF00"
+ },
+ "3_0_5": {
+  "FA_LeftUp": "F0F2F2",
+  "FA_RightUp": "F0F2F2",
+  "FA_LeftBottom": "F0F2F2",
+  "FA_RightBottom": "F0F2F2"
+ },
+ "3_0_4": {
+  "FA_LeftUp": "51B14A",
+  "FA_RightUp": "51B14A",
+  "FA_LeftBottom": "51B14A",
+  "FA_RightBottom": "51B14A"
+ },
+ "3_0_7": {
+  "FA_LeftUp": "004481",
+  "FA_RightUp": "004481",
+  "FA_LeftBottom": "004481",
+  "FA_RightBottom": "004481"
+ },
+ "3_1_0": {
+  "FA_LeftUp": "41FFFF",
+  "FA_RightUp": "41FFFF",
+  "FA_LeftBottom": "41FFFF",
+  "FA_RightBottom": "41FFFF"
+ },
+ "3_1_1": {
+  "FA_LeftUp": "41FFFF",
+  "FA_RightUp": "41FFFF",
+  "FA_LeftBottom": "41FFFF",
+  "FA_RightBottom": "41FFFF"
+ },
+ "3_1_6": {
+  "FA_LeftUp": "C8FF00",
+  "FA_RightUp": "C8FF00",
+  "FA_LeftBottom": "C8FF00",
+  "FA_RightBottom": "C8FF00"
+ },
+ "3_1_11": {
+  "FA_LeftUp": "E60014",
+  "FA_RightUp": "E60014",
+  "FA_LeftBottom": "E60014",
+  "FA_RightBottom": "E60014"
+ },
+ "3_1_12": {
+  "FA_LeftUp": "009D50",
+  "FA_RightUp": "009D50",
+  "FA_LeftBottom": "009D50",
+  "FA_RightBottom": "009D50"
+ },
+ "3_1_8": {
+  "FA_LeftUp": "D32D2D",
+  "FA_RightUp": "D32D2D",
+  "FA_LeftBottom": "D32D2D",
+  "FA_RightBottom": "D32D2D"
+ },
+ "3_1_9": {
+  "FA_LeftUp": "FF000F",
+  "FA_RightUp": "FF000F",
+  "FA_LeftBottom": "FF000F",
+  "FA_RightBottom": "FF000F"
+ },
+ "3_1_7": {
+  "FA_LeftUp": "004481",
+  "FA_RightUp": "004481",
+  "FA_LeftBottom": "004481",
+  "FA_RightBottom": "004481"
+ },
+ "3_1_10": {
+  "FA_LeftUp": "9132F5",
+  "FA_RightUp": "9132F5",
+  "FA_LeftBottom": "9132F5",
+  "FA_RightBottom": "9132F5"
+ },
+ "3_2_0": {
+  "FA_LeftUp": "BEA037",
+  "FA_RightUp": "BEA037",
+  "FA_LeftBottom": "BEA037",
+  "FA_RightBottom": "BEA037"
+ },
+ "3_2_1": {
+  "FA_LeftUp": "BEA037",
+  "FA_RightUp": "BEA037",
+  "FA_LeftBottom": "BEA037",
+  "FA_RightBottom": "BEA037"
+ },
+ "3_2_5": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_2_4": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_2_7": {
+  "FA_LeftUp": "BB9C36",
+  "FA_RightUp": "BB9C36",
+  "FA_LeftBottom": "BB9C36",
+  "FA_RightBottom": "BB9C36"
+ },
+ "3_2_6": {
+  "FA_LeftUp": "C8FF00",
+  "FA_RightUp": "C8FF00",
+  "FA_LeftBottom": "C8FF00",
+  "FA_RightBottom": "C8FF00"
+ },
+ "3_2_11": {
+  "FA_LeftUp": "D7C332",
+  "FA_RightUp": "D7C332",
+  "FA_LeftBottom": "D7C332",
+  "FA_RightBottom": "D7C332"
+ },
+ "3_2_12": {
+  "FA_LeftUp": "D7C332",
+  "FA_RightUp": "D7C332",
+  "FA_LeftBottom": "D7C332",
+  "FA_RightBottom": "D7C332"
+ },
+ "3_2_8": {
+  "FA_LeftUp": "D32D2D",
+  "FA_RightUp": "D32D2D",
+  "FA_LeftBottom": "D32D2D",
+  "FA_RightBottom": "D32D2D"
+ },
+ "3_2_9": {
+  "FA_LeftUp": "FF000F",
+  "FA_RightUp": "FF000F",
+  "FA_LeftBottom": "FF000F",
+  "FA_RightBottom": "FF000F"
+ },
+ "3_2_10": {
+  "FA_LeftUp": "9132F5",
+  "FA_RightUp": "9132F5",
+  "FA_LeftBottom": "9132F5",
+  "FA_RightBottom": "9132F5"
+ },
+ "3_1_5": {
+  "FA_LeftUp": "F0F2F2",
+  "FA_RightUp": "F0F2F2",
+  "FA_LeftBottom": "F0F2F2",
+  "FA_RightBottom": "F0F2F2"
+ },
+ "3_1_4": {
+  "FA_LeftUp": "51B14A",
+  "FA_RightUp": "51B14A",
+  "FA_LeftBottom": "51B14A",
+  "FA_RightBottom": "51B14A"
+ },
+ "3_1_3": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_1_2": {
+  "FA_LeftUp": "5A00FF",
+  "FA_RightUp": "5A00FF",
+  "FA_LeftBottom": "5A00FF",
+  "FA_RightBottom": "5A00FF"
+ },
+ "3_0_12": {
+  "FA_LeftUp": "009D50",
+  "FA_RightUp": "009D50",
+  "FA_LeftBottom": "009D50",
+  "FA_RightBottom": "009D50"
+ },
+ "3_0_11": {
+  "FA_LeftUp": "E60014",
+  "FA_RightUp": "E60014",
+  "FA_LeftBottom": "E60014",
+  "FA_RightBottom": "E60014"
+ },
+ "3_0_10": {
+  "FA_LeftUp": "C8961E",
+  "FA_RightUp": "C8961E",
+  "FA_LeftBottom": "C8961E",
+  "FA_RightBottom": "C8961E"
+ },
+ "3_0_9": {
+  "FA_LeftUp": "FF000F",
+  "FA_RightUp": "FF000F",
+  "FA_LeftBottom": "FF000F",
+  "FA_RightBottom": "FF000F"
+ },
+ "3_2_2": {
+  "FA_LeftUp": "5A00FF",
+  "FA_RightUp": "5A00FF",
+  "FA_LeftBottom": "5A00FF",
+  "FA_RightBottom": "5A00FF"
+ },
+ "3_2_3": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_3_0": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_3_1": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "3_3_3": {
+  "FA_LeftUp": "A58C4B",
+  "FA_RightUp": "A58C4B",
+  "FA_LeftBottom": "A58C4B",
+  "FA_RightBottom": "A58C4B"
+ },
+ "5_0_0": {
+  "FA_LeftUp": "DCAA5F",
+  "FA_RightUp": "DCAA5F",
+  "FA_LeftBottom": "DCAA5F",
+  "FA_RightBottom": "DCAA5F"
+ },
+ "5_1_0": {
+  "FA_LeftUp": "DCAA5F",
+  "FA_RightUp": "DCAA5F",
+  "FA_LeftBottom": "DCAA5F",
+  "FA_RightBottom": "DCAA5F"
+ },
+ "6_0_0": {
+  "FA_LeftUp": "B432FF",
+  "FA_RightUp": "B432FF",
+  "FA_LeftBottom": "B432FF",
+  "FA_RightBottom": "B432FF"
+ },
+ "6_1_0": {
+  "FA_LeftUp": "B432FF",
+  "FA_RightUp": "B432FF",
+  "FA_LeftBottom": "B432FF",
+  "FA_RightBottom": "B432FF"
+ }
+}

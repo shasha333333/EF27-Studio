@@ -1,0 +1,341 @@
+{
+ "name": "ZZP1Test_P",
+ "out": "../out",
+ "items": [
+  {
+   "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex2160/Skill_OneTouchPass",
+   "image": "skill2160.png",
+   "template": "skill2160"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex1080/Skill_OneTouchPass",
+   "image": "skill1080.png",
+   "template": "skill1080"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17592186146302_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17592454480088_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17592991451474_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17592991452893_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17592991452928_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17593259786612_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17593259887057_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17593259887058_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17593796657368_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17593796759765_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594065092609_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594065092637_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594065092748_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594065193592_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594065194415_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594073481737_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594333629521_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594333631255_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17594870501085_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17595138936066_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17595407371499_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17595675705641_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17595944242399_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17596212679870_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17596481012062_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17596749549482_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17597017982861_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17597286420066_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17597554855616_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17597823189022_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17598091725265_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17598360161790_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17598897033429_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17599165366362_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17599433801745_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17599702337955_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17599970775443_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17600239209395_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17600507543553_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17600776082342_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17601044514701_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17601312850052_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17601581388990_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17601849721048_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17602118258602_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17602386693824_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17602655027637_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17602923564765_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17603460437385_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17603728769159_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17603997307931_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17604534075742_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17604802510874_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17605071047055_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17605339484373_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17605607920019_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17605876354558_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17606144688129_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17606413224402_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17606681559180_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17606950096730_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17607218430302_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17607755300893_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17608292273375_",
+   "image": "coach180.png",
+   "template": "coach"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Symbol/Coach/Variation/coach_17609097478250_",
+   "image": "coach180.png",
+   "template": "coach"
+  }
+ ]
+}

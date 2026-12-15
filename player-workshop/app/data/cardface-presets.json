@@ -1,0 +1,13 @@
+{
+  "root": "app/data/resources/design_epic_bigtime_showtime_dist",
+  "presets": [
+    {
+      "name": "ST27",
+      "f01": "f01/0500_266_f01.png",
+      "f04": "f04/0500_258_f04.png",
+      "m06": "m06/0601_2000_m06.png",
+      "m01": "m01/0601_493_m01.png",
+      "f02": "0601_493_f02_v.usm"
+    }
+  ]
+}

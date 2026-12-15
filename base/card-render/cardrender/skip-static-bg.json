@@ -1,0 +1,19 @@
+{
+  "说明": "「开动效时是否关掉静态背景」按卡种配置。true = 关掉静态底（动效铺满整张卡），false = 保留静态底。改完保存即生效（按文件修改时间自动重载），加卡器与换卡面工具共用这一份，由 cardrender/preview.py 读同目录本文件，别改名。注意：内置表已经列了全部 11 个卡种，所以**只有写进 types 的卡种才会被改**；`default` 只对 types 和内置表都没有的新卡种生效，拿它当总开关没用。",
+
+  "default": false,
+
+  "types": {
+    "Standard": false,
+    "Legendary": false,
+    "Trending-POTW": false,
+    "Trending-POTM": false,
+    "Trending-POTS": false,
+    "Trending-POTD": true,
+    "Featured": false,
+    "Epic": false,
+    "Epic-BigTime": false,
+    "Highlight": false,
+    "Highlight-ShowTime": true
+  }
+}

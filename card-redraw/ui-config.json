@@ -1,0 +1,5 @@
+{
+  "_说明": "卡面重绘界面开关。movie_block=true **屏蔽/隐藏**右栏「动效影片」块（选 USM/从库里选/出包并安装/导出原片/已装包/还原动效包 全都不显示），false（默认）显示；hide_movie_toggle=true **连右上角「隐藏动效块」勾选框一起隐藏**（只能改这个文件；Ctrl+M 仍可用），false（默认）显示该勾选框。勾选框 / Ctrl+M 会写回 movie_block（勾上=屏蔽）。文件改动下次启动 GUI 生效；预览用的动态背景（f02/f05/f10）不受影响。",
+  "movie_block": false,
+  "hide_movie_toggle": false
+}

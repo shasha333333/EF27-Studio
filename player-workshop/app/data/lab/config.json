@@ -1,0 +1,8 @@
+{
+  "format": "ef27-workshop-config-v1",
+  "person_range": {
+    "start": 45001,
+    "end": 45100,
+    "note": "自造 person 自动分配号段（含端点）；用完报错，不会自动超出"
+  }
+}

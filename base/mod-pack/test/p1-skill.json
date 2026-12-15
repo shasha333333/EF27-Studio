@@ -1,0 +1,16 @@
+{
+  "name": "ZZP1Test_P",
+  "out": "../out",
+  "items": [
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex2160/Skill_OneTouchPass",
+      "image": "skill2160.png",
+      "template": "skill2160"
+    },
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex1080/Skill_OneTouchPass",
+      "image": "skill1080.png",
+      "template": "skill1080"
+    }
+  ]
+}

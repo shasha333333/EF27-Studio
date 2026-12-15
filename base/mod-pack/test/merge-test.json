@@ -1,0 +1,17 @@
+{
+  "name": "ZZMovieTest_P",
+  "out": "../out-merge",
+  "_note": "静态部分（技能图标 P1 已验证组合）；同 stem 的 .pak 会被影片 pak 覆盖，用于验证『三件套合并 + 影片』",
+  "items": [
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex2160/Skill_OneTouchPass",
+      "image": "skill2160.png",
+      "template": "skill2160"
+    },
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Skill/Tex1080/Skill_OneTouchPass",
+      "image": "skill1080.png",
+      "template": "skill1080"
+    }
+  ]
+}

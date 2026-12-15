@@ -1,0 +1,16 @@
+{
+  "_note": "卡种按 Player ID 的 card_type_code 判定：code = (player_id >> 40) & 0xFF。2026-11-27 起表里覆盖全部 11 个 code（0/16/64 也写了，虽然与存档同名，但存档个别行写的是 'UNKNOWN'，写了才不会被坏值带偏；其余 code 仍可回退存档 card_type）。游戏内显示名 2026-11-26 已由用户在游戏里验收（中文 UI）：0x30=状态火热 POTW、0x50=Epic、0x51=Epic-BigTime、0x60=Highlight、0x61=Highlight-ShowTime，且 0x40=精选（Featured，与原生同名、不偏移）。命名规律＝「系列 + 子类」，子类由高位字节的低 nibble 给出（0/1/2/3）。注意存档/原生 class 表（runtime\\root\\outputs\\reference\\card-class-table.csv）在 05/06 两族用的是低一档的旧名：80=Legendary、81=Epic、96=Featured、97=Highlight。界面显示层另有英文短名映射（POTW/BigTime/ShowTime…），在 addcard.py 的 TYPE_LABEL，**不要**把这里的值改成短名（cardface.family() 要靠 '-' 前缀取色）。",
+  "codes": {
+    "0": "Standard",
+    "16": "Legendary",
+    "48": "Trending-POTW",
+    "49": "Trending-POTM",
+    "50": "Trending-POTS",
+    "51": "Trending-POTD",
+    "64": "Featured",
+    "80": "Epic",
+    "81": "Epic-BigTime",
+    "96": "Highlight",
+    "97": "Highlight-ShowTime"
+  }
+}

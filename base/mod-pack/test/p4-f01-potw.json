@@ -1,0 +1,11 @@
+{
+  "name": "ZZF01b_P",
+  "out": "../out",
+  "items": [
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Player/Variation2022/0300_f01_52845546104987_",
+      "image": "custom_f01.png",
+      "template": "design_f01"
+    }
+  ]
+}

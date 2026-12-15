@@ -1,0 +1,40 @@
+{
+ "ui": 2,
+ "geometry": "1680x968+65+72",
+ "lang_zh": false,
+ "preview_quality": "high",
+ "preview_anim": true,
+ "filters": {
+  "search": "",
+  "type": "全部",
+  "stars": "全部",
+  "position": "全部",
+  "source": "自制",
+  "club": "bar",
+  "nation": "",
+  "only_new": false,
+  "only_ref": false
+ },
+ "columns": {
+  "card_id": 150,
+  "name": 143,
+  "position": 62,
+  "type": 76,
+  "club": 115,
+  "nation": 100,
+  "design_code": 159,
+  "title": 116,
+  "date": 40,
+  "ovr": 64,
+  "stars": 84,
+  "owned": 62,
+  "ref": 62,
+  "edit": 56,
+  "limit": 62
+ },
+ "sort": {
+  "col": "design_code",
+  "desc": true
+ },
+ "default_sort": "card_id_desc"
+}

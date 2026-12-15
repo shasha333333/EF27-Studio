@@ -1,0 +1,21 @@
+{
+ "name": "ProbeBT_P",
+ "out": "../out",
+ "items": [
+  {
+   "path": "/Game/Assets/ui/Data/Thumbnail/Player/Variation2022/0501_f01_89138019852950_",
+   "image": "probe_f01.png",
+   "template": "design_f01"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Thumbnail/Player/Variation2022/89138019852950_l",
+   "image": "probe_l.png",
+   "template": "card_l"
+  },
+  {
+   "path": "/Game/Assets/ui/Data/Thumbnail/Player/156310_",
+   "image": "probe_base.png",
+   "template": "portrait_small"
+  }
+ ]
+}

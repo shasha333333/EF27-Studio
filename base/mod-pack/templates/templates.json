@@ -1,0 +1,79 @@
+{
+ "card_l": {
+  "info": {
+   "format": "PF_BC7",
+   "width": 240,
+   "height": 340,
+   "mips": 1,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 82725
+ },
+ "coach": {
+  "info": {
+   "format": "PF_DXT5",
+   "width": 180,
+   "height": 180,
+   "mips": 1,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 33567
+ },
+ "design_f01": {
+  "info": {
+   "format": "PF_B8G8R8A8",
+   "width": 240,
+   "height": 340,
+   "mips": 1,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 327554
+ },
+ "portrait_large": {
+  "info": {
+   "format": "PF_BC7",
+   "width": 240,
+   "height": 340,
+   "mips": 0,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 82725
+ },
+ "portrait_small": {
+  "info": {
+   "format": "PF_DXT5",
+   "width": 180,
+   "height": 180,
+   "mips": 0,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 33527
+ },
+ "skill1080": {
+  "info": {
+   "format": "PF_BC7",
+   "width": 576,
+   "height": 324,
+   "mips": 1,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 187741
+ },
+ "skill2160": {
+  "info": {
+   "format": "PF_BC7",
+   "width": 1152,
+   "height": 648,
+   "mips": 1,
+   "exports": 1,
+   "foreign_names": []
+  },
+  "bytes": 747613
+ }
+}

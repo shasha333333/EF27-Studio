@@ -1,0 +1,11 @@
+{
+  "name": "ZZP2L_P",
+  "out": "../out",
+  "items": [
+    {
+      "path": "/Game/Assets/ui/Data/Thumbnail/Player/Variation2022/89135067039781_l",
+      "image": "card_l_test.png",
+      "template": "card_l"
+    }
+  ]
+}

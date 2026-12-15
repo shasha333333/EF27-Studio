@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "name": "default",
+  "created": "2026-12-12T23:49:20",
+  "source_card": 89055610058935,
+  "style": 80,
+  "agent": 4078,
+  "person": 47287,
+  "has_appearance": true,
+  "policy": {
+    "style": 80,
+    "person_mode": "sequence",
+    "person": null,
+    "person_start": 45001,
+    "agent_mode": "fixed",
+    "agent": 4078,
+    "agent_start": 4001
+  },
+  "sha256": {
+    "record": "42e4b835a48bf5d4f252ffb63499a1626beb8a16d309ad0a1669b29412a4a498",
+    "appearance": "d1cff953664e4cc18869040d8e1ef2ea3c785ac00615279fd3a8aa9447f066d2",
+    "vd": "1796393b2bdcd24b535ca111de904ef3be76be54caf1ed2038fda476e86a12f6"
+  },
+  "bytes": {
+    "record": 400,
+    "appearance": 64,
+    "vd": 168,
+    "payload": 2233
+  }
+}

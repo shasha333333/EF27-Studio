@@ -1,0 +1,858 @@
+[
+ [
+  "appearance_cat_body",
+  8,
+  0,
+  4,
+  0,
+  "颈长 Neck Length"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  4,
+  4,
+  0,
+  "颈围 Neck Size"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  8,
+  4,
+  0,
+  "肩高 Shoulder Height"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  12,
+  4,
+  0,
+  "肩宽 Shoulder Width"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  16,
+  4,
+  0,
+  "胸围 Chest"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  20,
+  4,
+  0,
+  "腰围 Waist"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  24,
+  4,
+  0,
+  "手臂尺寸 Arm Size"
+ ],
+ [
+  "appearance_cat_body",
+  8,
+  28,
+  4,
+  0,
+  "臂长 Arm Length"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  0,
+  4,
+  0,
+  "大腿尺寸 Thigh Size"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  4,
+  4,
+  0,
+  "小腿尺寸 Calf Size"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  8,
+  4,
+  0,
+  "腿长 Leg Length"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  12,
+  4,
+  0,
+  "头长 Head Length"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  16,
+  4,
+  0,
+  "头宽 Head Width"
+ ],
+ [
+  "appearance_cat_body",
+  12,
+  20,
+  4,
+  0,
+  "头厚 Head Depth"
+ ],
+ [
+  "appearance_cat_equip",
+  12,
+  24,
+  3,
+  0,
+  "Boot Color (Left)"
+ ],
+ [
+  "appearance_cat_equip",
+  12,
+  27,
+  3,
+  0,
+  "Boot Color (Right)"
+ ],
+ [
+  "appearance_cat_equip",
+  12,
+  30,
+  2,
+  0,
+  "Wrist Taping"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  0,
+  3,
+  1,
+  "Glasses Frame Color"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  3,
+  3,
+  0,
+  "Glasses"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  6,
+  2,
+  0,
+  "Sleeves"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  8,
+  2,
+  0,
+  "Long-Sleeve Inners"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  10,
+  2,
+  0,
+  "Sock Length"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  12,
+  2,
+  0,
+  "Undershorts"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  14,
+  1,
+  0,
+  "Shirt Tail Out"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  15,
+  1,
+  0,
+  "Ankle Taping"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  16,
+  1,
+  0,
+  "Gloves"
+ ],
+ [
+  "appearance_cat_equip",
+  16,
+  17,
+  3,
+  0,
+  "Glove Color"
+ ],
+ [
+  "appearance_cat_equip",
+  44,
+  21,
+  2,
+  1,
+  "Neckline Type"
+ ],
+ [
+  "appearance_cat_face",
+  16,
+  20,
+  4,
+  0,
+  "Jawline"
+ ],
+ [
+  "appearance_cat_face",
+  16,
+  24,
+  4,
+  0,
+  "Jaw Height"
+ ],
+ [
+  "appearance_cat_face",
+  16,
+  28,
+  4,
+  0,
+  "Jawline (2)"
+ ],
+ [
+  "appearance_cat_face",
+  20,
+  0,
+  4,
+  0,
+  "Cheekbones"
+ ],
+ [
+  "appearance_cat_face",
+  20,
+  8,
+  4,
+  0,
+  "Cheekbones (2)"
+ ],
+ [
+  "appearance_cat_face",
+  24,
+  0,
+  4,
+  0,
+  "Temple Width"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  0,
+  4,
+  0,
+  "Chin Height"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  4,
+  4,
+  0,
+  "Chin Depth"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  8,
+  3,
+  0,
+  "Skin Color"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  11,
+  5,
+  1,
+  "Cheek Type"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  16,
+  3,
+  1,
+  "Forehead"
+ ],
+ [
+  "appearance_cat_face",
+  40,
+  24,
+  3,
+  1,
+  "Laughter Lines"
+ ],
+ [
+  "appearance_cat_face",
+  44,
+  24,
+  4,
+  0,
+  "Face Size"
+ ],
+ [
+  "appearance_cat_face",
+  44,
+  28,
+  4,
+  0,
+  "Face Height"
+ ],
+ [
+  "appearance_cat_face",
+  60,
+  28,
+  2,
+  0,
+  "Front Forehead Width"
+ ],
+ [
+  "appearance_cat_eyes",
+  24,
+  12,
+  4,
+  0,
+  "Pupil Size"
+ ],
+ [
+  "appearance_cat_eyes",
+  24,
+  16,
+  4,
+  0,
+  "Eye Depth"
+ ],
+ [
+  "appearance_cat_eyes",
+  24,
+  20,
+  4,
+  0,
+  "Inner Eye Position"
+ ],
+ [
+  "appearance_cat_eyes",
+  24,
+  24,
+  4,
+  0,
+  "Inner Eye Height"
+ ],
+ [
+  "appearance_cat_eyes",
+  24,
+  28,
+  4,
+  0,
+  "Outer Eye Position"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  0,
+  4,
+  0,
+  "Eye Corner Height"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  4,
+  4,
+  0,
+  "Eye Corner Height (2)"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  8,
+  4,
+  0,
+  "Upper Eyelid Height (Inner)"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  12,
+  4,
+  0,
+  "Upper Eyelid Width (Outer)"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  16,
+  4,
+  0,
+  "Upper Eyelid Height (Outer)"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  24,
+  4,
+  0,
+  "Bottom Eyelid Height"
+ ],
+ [
+  "appearance_cat_eyes",
+  28,
+  28,
+  4,
+  0,
+  "Horizontal Eye Position"
+ ],
+ [
+  "appearance_cat_eyes",
+  32,
+  0,
+  4,
+  0,
+  "Eye Height"
+ ],
+ [
+  "appearance_cat_eyes",
+  40,
+  27,
+  3,
+  1,
+  "Upper Eyelid Type"
+ ],
+ [
+  "appearance_cat_eyes",
+  44,
+  0,
+  3,
+  1,
+  "Bottom Eyelid Type"
+ ],
+ [
+  "appearance_cat_eyes",
+  60,
+  0,
+  4,
+  1,
+  "Iris Color"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  20,
+  20,
+  4,
+  0,
+  "Brow Width"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  20,
+  24,
+  4,
+  0,
+  "Inner Eyebrow Height"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  20,
+  28,
+  4,
+  0,
+  "Eyebrow Depth"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  24,
+  4,
+  4,
+  0,
+  "Outer Eyebrow Height"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  44,
+  16,
+  3,
+  1,
+  "Eyebrow Type"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  8,
+  6,
+  0,
+  "Eyebrow Color (R)"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  14,
+  2,
+  0,
+  "Eyebrow Style"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  16,
+  6,
+  0,
+  "Eyebrow Color (G)"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  22,
+  2,
+  0,
+  "Eyebrow Density"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  24,
+  6,
+  0,
+  "Eyebrow Color (B)"
+ ],
+ [
+  "appearance_cat_eyebrows",
+  52,
+  30,
+  2,
+  0,
+  "Eyebrow Thickness"
+ ],
+ [
+  "appearance_cat_nose",
+  32,
+  4,
+  4,
+  0,
+  "Nose Height"
+ ],
+ [
+  "appearance_cat_nose",
+  32,
+  8,
+  4,
+  0,
+  "Nose Tip Depth"
+ ],
+ [
+  "appearance_cat_nose",
+  32,
+  12,
+  4,
+  0,
+  "Nostril Width"
+ ],
+ [
+  "appearance_cat_nose",
+  32,
+  20,
+  4,
+  0,
+  "Nose Depth"
+ ],
+ [
+  "appearance_cat_nose",
+  32,
+  24,
+  4,
+  0,
+  "Nose Width"
+ ],
+ [
+  "appearance_cat_nose",
+  48,
+  0,
+  3,
+  0,
+  "Nose Type"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  0,
+  4,
+  0,
+  "Mouth Position"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  4,
+  4,
+  0,
+  "Mouth Depth"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  8,
+  4,
+  0,
+  "Lip Size"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  16,
+  4,
+  0,
+  "Mouth Corner Height"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  20,
+  4,
+  0,
+  "Lip Width"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  24,
+  4,
+  0,
+  "Mouth Depth (2)"
+ ],
+ [
+  "appearance_cat_mouth",
+  36,
+  28,
+  4,
+  0,
+  "Chin Width"
+ ],
+ [
+  "appearance_cat_mouth",
+  48,
+  8,
+  3,
+  1,
+  "Upper Lip Type"
+ ],
+ [
+  "appearance_cat_mouth",
+  48,
+  11,
+  3,
+  1,
+  "Lower Lip Type"
+ ],
+ [
+  "appearance_cat_ears",
+  44,
+  4,
+  4,
+  0,
+  "Ear Length"
+ ],
+ [
+  "appearance_cat_ears",
+  44,
+  8,
+  4,
+  0,
+  "Ear Width"
+ ],
+ [
+  "appearance_cat_ears",
+  44,
+  12,
+  4,
+  0,
+  "Ear Angle"
+ ],
+ [
+  "appearance_cat_hair",
+  48,
+  14,
+  6,
+  0,
+  "Hair Color (R)"
+ ],
+ [
+  "appearance_cat_hair",
+  48,
+  20,
+  6,
+  0,
+  "Hair Color (G)"
+ ],
+ [
+  "appearance_cat_hair",
+  48,
+  26,
+  6,
+  0,
+  "Hair Color (B)"
+ ],
+ [
+  "appearance_cat_hair",
+  52,
+  0,
+  3,
+  0,
+  "Hairstyle (Overall)"
+ ],
+ [
+  "appearance_cat_hair",
+  52,
+  4,
+  3,
+  0,
+  "Side/Back Cropped"
+ ],
+ [
+  "appearance_cat_hair",
+  56,
+  0,
+  3,
+  0,
+  "Hair Length (Overall)"
+ ],
+ [
+  "appearance_cat_hair",
+  56,
+  3,
+  3,
+  0,
+  "Hair Wave Level (Overall)"
+ ],
+ [
+  "appearance_cat_hair",
+  56,
+  8,
+  1,
+  0,
+  "Hair Accessories"
+ ],
+ [
+  "appearance_cat_hair",
+  56,
+  9,
+  3,
+  1,
+  "Hair Accessory Color"
+ ],
+ [
+  "appearance_cat_hair",
+  60,
+  4,
+  5,
+  0,
+  "Hair Variation (Overall)"
+ ],
+ [
+  "appearance_cat_hair",
+  60,
+  16,
+  2,
+  0,
+  "Front Hair Style"
+ ],
+ [
+  "appearance_cat_hair",
+  60,
+  19,
+  3,
+  0,
+  "Front Hair Parted"
+ ],
+ [
+  "appearance_cat_hair",
+  60,
+  22,
+  3,
+  0,
+  "Side/Back Style"
+ ],
+ [
+  "appearance_cat_hair",
+  60,
+  25,
+  2,
+  0,
+  "Front Hairline"
+ ],
+ [
+  "appearance_cat_facialhair",
+  40,
+  19,
+  5,
+  0,
+  "Facial Hair Type"
+ ],
+ [
+  "appearance_cat_facialhair",
+  56,
+  12,
+  6,
+  0,
+  "Facial Hair Color (R)"
+ ],
+ [
+  "appearance_cat_facialhair",
+  56,
+  18,
+  6,
+  0,
+  "Facial Hair Color (G)"
+ ],
+ [
+  "appearance_cat_facialhair",
+  56,
+  24,
+  6,
+  0,
+  "Facial Hair Color (B)"
+ ],
+ [
+  "appearance_cat_facialhair",
+  56,
+  30,
+  2,
+  0,
+  "Facial Hair Thickness"
+ ]
+]

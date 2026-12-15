@@ -1,0 +1,545 @@
+{
+ "format": "ef27-appearance-ranges-v1",
+ "source_cpk_sha256": "2e0d429d9e200ab3bccc09a66daedb64fe1eb41acd67a0dea8fd2480b7700332",
+ "records": 47594,
+ "field_count": 107,
+ "generated": "2026-12-13T15:31:32",
+ "note": "软域 = 官方样本观测 min/max；硬域 = 字段位宽，见 appearance.FIELDS",
+ "ranges": {
+  "neck_length": {
+   "width": 4,
+   "min": 1,
+   "max": 14
+  },
+  "neck_size": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "shoulder_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "shoulder_width": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "chest": {
+   "width": 4,
+   "min": 0,
+   "max": 13
+  },
+  "waist": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "arm_size": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "arm_length": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "thigh_size": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "calf_size": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "leg_length": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "head_length": {
+   "width": 4,
+   "min": 2,
+   "max": 14
+  },
+  "head_width": {
+   "width": 4,
+   "min": 2,
+   "max": 14
+  },
+  "head_depth": {
+   "width": 4,
+   "min": 1,
+   "max": 14
+  },
+  "boot_color_left": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "boot_color_right": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "wrist_taping": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "glasses_frame_color": {
+   "width": 3,
+   "min": 0,
+   "max": 6
+  },
+  "glasses": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "sleeves": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "long_sleeve_inners": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "sock_length": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "undershorts": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "shirt_tail_out": {
+   "width": 1,
+   "min": 0,
+   "max": 1
+  },
+  "ankle_taping": {
+   "width": 1,
+   "min": 0,
+   "max": 1
+  },
+  "gloves": {
+   "width": 1,
+   "min": 0,
+   "max": 1
+  },
+  "glove_color": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "neckline_type": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "jawline": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "jaw_height": {
+   "width": 4,
+   "min": 0,
+   "max": 13
+  },
+  "jawline_2": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "cheekbones": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "cheekbones_2": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "temple_width": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "chin_height": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "chin_depth": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "skin_color": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "cheek_type": {
+   "width": 5,
+   "min": 0,
+   "max": 19
+  },
+  "forehead": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "laughter_lines": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "face_size": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "face_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "front_forehead_width": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "pupil_size": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eye_depth": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "inner_eye_position": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "inner_eye_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "outer_eye_position": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eye_corner_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eye_corner_height_2": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "upper_eyelid_height_inner": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "upper_eyelid_width_outer": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "upper_eyelid_height_outer": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "bottom_eyelid_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "horizontal_eye_position": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eye_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "upper_eyelid_type": {
+   "width": 3,
+   "min": 0,
+   "max": 6
+  },
+  "bottom_eyelid_type": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "iris_color": {
+   "width": 4,
+   "min": 0,
+   "max": 8
+  },
+  "brow_width": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "inner_eyebrow_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eyebrow_depth": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "outer_eyebrow_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "eyebrow_type": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "eyebrow_color_r": {
+   "width": 6,
+   "min": 3,
+   "max": 54
+  },
+  "eyebrow_style": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "eyebrow_color_g": {
+   "width": 6,
+   "min": 0,
+   "max": 53
+  },
+  "eyebrow_density": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "eyebrow_color_b": {
+   "width": 6,
+   "min": 0,
+   "max": 63
+  },
+  "eyebrow_thickness": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "nose_height": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "nose_tip_depth": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "nostril_width": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "nose_depth": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "nose_width": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "nose_type": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "mouth_position": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "mouth_depth": {
+   "width": 4,
+   "min": 1,
+   "max": 14
+  },
+  "lip_size": {
+   "width": 4,
+   "min": 0,
+   "max": 5
+  },
+  "mouth_corner_height": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "lip_width": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "mouth_depth_2": {
+   "width": 4,
+   "min": 0,
+   "max": 15
+  },
+  "chin_width": {
+   "width": 4,
+   "min": 0,
+   "max": 8
+  },
+  "upper_lip_type": {
+   "width": 3,
+   "min": 0,
+   "max": 6
+  },
+  "lower_lip_type": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "ear_length": {
+   "width": 4,
+   "min": 0,
+   "max": 14
+  },
+  "ear_width": {
+   "width": 4,
+   "min": 2,
+   "max": 15
+  },
+  "ear_angle": {
+   "width": 4,
+   "min": 0,
+   "max": 9
+  },
+  "hair_color_r": {
+   "width": 6,
+   "min": 0,
+   "max": 63
+  },
+  "hair_color_g": {
+   "width": 6,
+   "min": 0,
+   "max": 61
+  },
+  "hair_color_b": {
+   "width": 6,
+   "min": 0,
+   "max": 62
+  },
+  "hairstyle_overall": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "side_back_cropped": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "hair_length_overall": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "hair_wave_level_overall": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "hair_accessories": {
+   "width": 1,
+   "min": 0,
+   "max": 1
+  },
+  "hair_accessory_color": {
+   "width": 3,
+   "min": 0,
+   "max": 7
+  },
+  "hair_variation_overall": {
+   "width": 5,
+   "min": 0,
+   "max": 4
+  },
+  "front_hair_style": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "front_hair_parted": {
+   "width": 3,
+   "min": 0,
+   "max": 1
+  },
+  "side_back_style": {
+   "width": 3,
+   "min": 0,
+   "max": 5
+  },
+  "front_hairline": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  },
+  "facial_hair_type": {
+   "width": 5,
+   "min": 0,
+   "max": 21
+  },
+  "facial_hair_color_r": {
+   "width": 6,
+   "min": 0,
+   "max": 38
+  },
+  "facial_hair_color_g": {
+   "width": 6,
+   "min": 0,
+   "max": 50
+  },
+  "facial_hair_color_b": {
+   "width": 6,
+   "min": 0,
+   "max": 17
+  },
+  "facial_hair_thickness": {
+   "width": 2,
+   "min": 0,
+   "max": 3
+  }
+ }
+}
