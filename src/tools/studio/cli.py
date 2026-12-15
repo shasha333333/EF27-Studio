@@ -21,7 +21,8 @@ def _error_result(tool, strict, message):
         'overall': 'error',
         'exit_code': 3,
         'checks': [],
-        'summary': {'ok': 0, 'warn': 0, 'fail': 0, 'error': 0, 'not_executed': 0, 'total': 0},
+        'summary': {'ok': 0, 'warn': 0, 'fail': 0, 'error': 0, 'skip': 0,
+                    'not_executed': 0, 'total': 0},
         'error': message,
     }
 

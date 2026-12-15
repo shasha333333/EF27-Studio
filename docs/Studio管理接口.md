@@ -53,7 +53,7 @@
 | `config` | 工具实际读取的配置文件与字段映射。`file` 相对工具目录；`fields` 为 `{配置字段: paths.*}`；`format` 支持 `text_line`/`json`；`relative_to` 用于 JSON 中相对某 Studio 路径的值（`tool-paths.json`）；`env` 声明会覆盖它的环境变量及映射（可带 `resolve: cue_tool`）。 |
 | `dependencies` | 依赖 ID 数组，不在 release.json 中重复版本/hash。 |
 | `forbidden` | 包内禁止出现的文件/目录模式（如 `__pycache__`、`*.pyc`、`root-path.txt`、`settings.json`、`cache/`）。 |
-| `doctor` | `null` 或 `{"command": "..."}`；`null` 时 Doctor 显示 `专属检查：未配置，未执行`，并按 WARN 计（非 OK、默认退出码仍 0）。 |
+| `doctor` | `null` 或 `{"command": "..."}`；`null` 时 Doctor 显示 `专属检查：未配置，未执行`，检查项状态为 `skip`（照常提示，不参与退出码与 `--strict` 判定）。 |
 
 add-card 当前声明的 `config`：
 
@@ -81,7 +81,7 @@ python -B src\tools\studio\cli.py release add-card
 | 命令/配置错误（含自定义检查执行错误） | 3 | 3 |
 
 - JSON 输出包含：`tool`、`strict`、`overall`、`exit_code`、`checks`（每项 `id/status/message/details`）、`summary`。
-- `status` 取值：`ok`、`warn`、`fail`、`error`。
+- `status` 取值：`ok`、`warn`、`fail`、`error`、`skip`（`skip` 只提示，不影响整体状态/退出码/`--strict`；`summary` 单独计数）。
 - `doctor --tool add-card` 只检查：Studio 公共配置、add-card 声明的依赖、add-card 声明的配置文件（和其环境变量覆盖）、add-card 声明的专属检查；不检查其它工具的依赖。
 - `doctor` 不带 `--tool` 时只检查 Studio 公共配置。
 - 配置文件实际值与 Studio 配置不一致，或环境变量覆盖值与 Studio 配置不一致时报告 WARN，并在 message/details 中写明来源（`file:...` / `env:...`）、实际值、Studio 键和期望值。
@@ -99,12 +99,13 @@ python -B src\tools\studio\cli.py release add-card
 4. 确认正式发行目录 `dist/<id>-v<version>/` 不存在、目标 tag `<id>-v<version>` 不存在。
 5. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
 6. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
-7. 在 staging 生成 `<zip>.sha256`（内容为 `<hex>  <zip文件名>`）和 `release-manifest.json`。
-8. 解压最终 ZIP 到独立临时目录，定位 `package_root`，在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
-9. 校验 ZIP、`.sha256`、manifest 完整性（manifest 自身不参与自身 SHA256，也不在 files 清单中）。
-10. 整体移动 staging 到正式发行目录。
-11. 创建指向实际构建 commit 的 git tag。
-12. tag 创建失败：把正式目录移回 staging 并报告失败；回滚失败：明确报告正式目录/ staging 残留路径与人工恢复方法。
+7. 清理 staging：只保留声明的最终 ZIP（及其父目录），打包产生的构建目录等临时产物不进入发行目录。
+8. 在 staging 生成 `<zip>.sha256`（内容为 `<hex>  <zip文件名>`）和 `release-manifest.json`。
+9. 解压最终 ZIP 到独立临时目录，定位 `package_root`，在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
+10. 校验 ZIP、`.sha256`、manifest 完整性（manifest 自身不参与自身 SHA256，也不在 files 清单中）。
+11. 整体移动 staging 到正式发行目录；正式发行目录只含 ZIP、`.sha256`、`release-manifest.json`。
+12. 创建指向实际构建 commit 的 git tag。
+13. tag 创建失败：把正式目录移回 staging 并报告失败；回滚失败：明确报告正式目录/ staging 残留路径与人工恢复方法。
 
 Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`build_environment`、`dependencies`（Python/包记 `version`，文件型记 `sha256`）、`files`（path/size/sha256，含 staging 内所有文件但不含 manifest 自身）。
 
@@ -123,3 +124,4 @@ Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`bu
 - add-card 的 `settings.json` 是 UI 状态，不纳入配置对比。
 - cue4parse 的 Oodle 依赖尚不能仅凭现有文档/文件确认；按本次决定，依赖清单不包含 `oodle`（Oodle 目前明确用于 mod-pack 读 V3 IoStore）。
 - 现有 `dist/ef27-add-card-v1.11*` 保留不动；1.12 首次按新流程发版。
+- 正在使用的 `dist/add-card-v1.12/` 是本次 Studio 收紧发行目录之前的产物，仍包含包内构建目录；按要求不重新发版、不改动 tag 与产物，后续发版起发行目录不再包含构建目录。

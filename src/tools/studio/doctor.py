@@ -119,7 +119,7 @@ def _config_checks(cfg, tool_dir, spec):
 def _doctor_check(cfg, tool_dir, spec):
     doc = spec.get('doctor')
     if doc is None:
-        return [_item('tool.doctor', 'warn', '专属检查：未配置，未执行',
+        return [_item('tool.doctor', 'skip', '专属检查：未配置，未执行',
                       {'configured': False, 'executed': False})]
     argv = cfg.command(doc['command'], version=spec.get('version'))
     env = child_env(cfg, spec, inject_config_env=False)
@@ -165,7 +165,8 @@ def run_doctor(studio_root, tool_id=None, strict=False):
         checks.extend(_config_checks(cfg, tool_dir, spec))
         checks.extend(_doctor_check(cfg, tool_dir, spec))
 
-    summary = {'ok': 0, 'warn': 0, 'fail': 0, 'error': 0, 'not_executed': 0, 'total': len(checks)}
+    summary = {'ok': 0, 'warn': 0, 'fail': 0, 'error': 0, 'skip': 0,
+               'not_executed': 0, 'total': len(checks)}
     for item in checks:
         summary[item['status']] = summary.get(item['status'], 0) + 1
         if item.get('details', {}).get('executed') is False:
@@ -194,6 +195,6 @@ def format_doctor_text(result):
     for item in result.get('checks', []):
         lines.append('[%s] %s' % (item['status'].upper(), item['message']))
     lines.append('OVERALL: %s (exit %s)' % (result.get('overall'), result.get('exit_code')))
-    lines.append('SUMMARY: ok={ok} warn={warn} fail={fail} error={error} not_executed={not_executed}'
+    lines.append('SUMMARY: ok={ok} warn={warn} fail={fail} error={error} skip={skip} not_executed={not_executed}'
                  .format(**result.get('summary', {})))
     return '\n'.join(redact(line) for line in lines)

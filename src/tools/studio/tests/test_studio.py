@@ -27,6 +27,8 @@ ap.add_argument('--out', required=True)
 a = ap.parse_args()
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
+(out / 'build').mkdir(parents=True, exist_ok=True)
+(out / 'build' / 'junk.txt').write_text('temporary build output', encoding='utf-8')
 main = "VERSION = '1.0'\\nprint('v' + VERSION)\\n"
 with zipfile.ZipFile(out / 'demo.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('demo-pkg/main.py', main)
@@ -106,10 +108,14 @@ class DoctorTests(unittest.TestCase):
         Fixture(self.root, with_git=False)
         r0 = doctor.run_doctor(self.root, 'demo', strict=False)
         self.assertEqual(r0['exit_code'], 0)
-        self.assertEqual(r0['overall'], 'warn')
-        self.assertIn('专属检查：未配置，未执行', [c['message'] for c in r0['checks']])
+        self.assertEqual(r0['overall'], 'ok')
+        item = [c for c in r0['checks'] if c['id'] == 'tool.doctor'][0]
+        self.assertEqual(item['status'], 'skip')
+        self.assertEqual(item['message'], '专属检查：未配置，未执行')
+        self.assertEqual(r0['summary']['skip'], 1)
         r1 = doctor.run_doctor(self.root, 'demo', strict=True)
-        self.assertEqual(r1['exit_code'], 1)
+        self.assertEqual(r1['exit_code'], 0)
+        self.assertEqual(r1['overall'], 'ok')
 
     def test_custom_doctor_exit_codes(self):
         cases = [(0, 'ok', 0), (10, 'warn', 0), (20, 'fail', 2), (5, 'error', 3)]
@@ -192,6 +198,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue((final / 'demo.zip').is_file())
         self.assertTrue((final / 'demo.zip.sha256').is_file())
         self.assertTrue((final / 'release-manifest.json').is_file())
+        self.assertEqual(sorted(p.name for p in final.iterdir()),
+                         ['demo.zip', 'demo.zip.sha256', 'release-manifest.json'])
         manifest_text = (final / 'release-manifest.json').read_text(encoding='utf-8')
         self.assertNotIn(secret, manifest_text)
         manifest = json.loads(manifest_text)
@@ -201,6 +209,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(manifest['git_commit'], runner.commit)
         self.assertTrue(manifest['files'])
         self.assertNotIn('release-manifest.json', [f['path'] for f in manifest['files']])
+        self.assertEqual(sorted(f['path'] for f in manifest['files']),
+                         ['demo.zip', 'demo.zip.sha256'])
         tags = git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip()
         self.assertEqual(tags, 'demo-v1.0')
         tag_commit = git(self.root, 'rev-list', '-n', '1', 'demo-v1.0').stdout.strip()
@@ -225,6 +235,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(staging.is_dir())
         self.assertTrue((staging / 'demo.zip').is_file())
         self.assertTrue((staging / 'release-manifest.json').is_file())
+        self.assertFalse((staging / 'build').exists())
         self.assertFalse(git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip())
 
     def test_package_validation_failure_blocks_release(self):

@@ -125,6 +125,40 @@ class ReleaseRunner:
         sha_path.write_text('%s  %s\n' % (digest, zip_path.name), encoding='utf-8')
         return sha_path
 
+    def _prune_staging(self, staging, zip_path):
+        """staging 只保留声明的最终 ZIP（及其父目录），丢弃打包产生的构建目录等临时产物。"""
+        staging = Path(staging).resolve()
+        zip_abs = Path(zip_path).resolve()
+        if not zip_abs.is_file():
+            raise ReleaseError('最终 ZIP 不存在，无法清理 staging：%s' % zip_abs)
+        try:
+            common_dir = os.path.commonpath([str(zip_abs), str(staging)])
+        except ValueError:
+            common_dir = ''
+        if os.path.normcase(common_dir) != os.path.normcase(str(staging)):
+            raise ReleaseError('最终 ZIP 不在 staging 内：%s' % zip_abs)
+        keep_dirs = set()
+        p = zip_abs.parent
+        while True:
+            keep_dirs.add(p)
+            if p == staging or p.parent == p:
+                break
+            p = p.parent
+
+        def prune(directory):
+            for child in list(directory.iterdir()):
+                resolved = child.resolve()
+                if resolved == zip_abs:
+                    continue
+                if resolved.is_dir() and resolved in keep_dirs:
+                    prune(resolved)
+                elif resolved.is_dir():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+
+        prune(staging)
+
     def _manifest_dependencies(self, doctor_result):
         table = self.deps_doc.get('dependencies', {})
         out = []
@@ -273,6 +307,7 @@ class ReleaseRunner:
         try:
             self.echo('staging：%s' % staging)
             zip_path = self._pack(staging)
+            self._prune_staging(staging, zip_path)
             sha_path = self._write_sha(zip_path)
             manifest_path = self._write_manifest(staging, zip_path, sha_path, doctor_result)
             self._verify_extracted(staging, zip_path, manifest_path)
