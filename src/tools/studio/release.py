@@ -266,10 +266,8 @@ class ReleaseRunner:
         self.final_dir = final_dir
         self.tag = tag
         self.dist_root.mkdir(parents=True, exist_ok=True)
-        staging_parent = self.dist_root / '.staging'
-        staging_parent.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(prefix='%s-v%s-' % (self.tool_id, self.version),
-                                        dir=str(staging_parent)))
+        # staging 名称必须短：发行内容里有接近 Windows 260 字符上限的路径。
+        staging = Path(tempfile.mkdtemp(prefix='s', dir=str(self.dist_root)))
         self.staging_dir = staging
         moved = False
         try:

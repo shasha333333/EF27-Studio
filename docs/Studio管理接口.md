@@ -97,7 +97,7 @@ python -B src\tools\studio\cli.py release add-card
 2. Doctor 预检（只接受无 FAIL/ERROR；WARN 不阻断）。
 3. 比对 `release.json`、`addcard.py`、`打包.py` 版本，不一致即失败。
 4. 确认正式发行目录 `dist/<id>-v<version>/` 不存在、目标 tag `<id>-v<version>` 不存在。
-5. 创建 `dist/.staging/<run>/`。
+5. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
 6. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
 7. 在 staging 生成 `<zip>.sha256`（内容为 `<hex>  <zip文件名>`）和 `release-manifest.json`。
 8. 解压最终 ZIP 到独立临时目录，定位 `package_root`，在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
