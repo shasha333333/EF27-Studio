@@ -1,0 +1,10 @@
+# EF27-Studio 本地路径配置示例。
+# 复制为同目录 studio.toml 后按本机环境修改；studio.toml 不进 git。
+# 路径键名统一为 paths.*；支持 {game_root} 占位符。
+
+[paths]
+game_root = 'C:\path\to\Efb27Offine'
+python = '{game_root}\python\python.exe'
+cue4parse = '{game_root}\studio\tools\asset-decoder\cue4parse.exe'
+ffmpeg = '{game_root}\studio\tools\video\ffmpeg.exe'
+usmap = '{game_root}\studio\tools\asset-decoder\eFootball-6.2.usmap'

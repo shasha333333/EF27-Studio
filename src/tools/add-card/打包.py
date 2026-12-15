@@ -49,12 +49,10 @@ def tool_paths():
         sys.path.insert(0, str(PKG.parent))
     from cardrender import cue_env
     return cue_env
-DIAG_BUILD = STUDIO / 'dist' / '_build' / 'ef27-add-card-v1.0.0' / '诊断.cmd'
-DIAG_OLD = STUDIO / 'dist' / 'ef27-add-card-v1.5' / '诊断.cmd'
-OUT = STUDIO / 'dist' / 'ef27-add-card-v1.11'
-ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.11.zip'
+OUT = STUDIO / 'dist' / 'ef27-add-card-v1.12'
+ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.12.zip'
 
-VERSION = '1.11'
+VERSION = '1.12'
 CUE_KEY = "4552D45005DFE94964893F4925EC747D3D591401E060ED8B3D58BE5721C81295"
 
 # 程序与数据：全部进 app\（HERE = app\，addcard.py 里所有 HERE 相对文件都跟着走）
@@ -77,18 +75,7 @@ def write_launcher(out):
 
 def write_diag(out):
     """诊断.cmd：GBK + CRLF，要求本身就是 app\\ 布局。"""
-    if DIAG_BUILD.is_file():
-        t = DIAG_BUILD.read_bytes().decode('gbk')
-    elif DIAG_OLD.is_file():
-        # 兜底：v1.5 包里那份是去掉 app\ 的，按行补回去
-        t = DIAG_OLD.read_bytes().decode('gbk')
-        t = t.replace('set "APP=%~dp0addcard.py"', 'set "APP=%~dp0app\\addcard.py"')
-        t = t.replace('set "HINT=%~dp0root-path.txt"', 'set "HINT=%~dp0app\\root-path.txt"')
-        t = t.replace('set "LOGDIR=%~dp0logs"', 'set "LOGDIR=%~dp0app\\logs"')
-        t = t.replace('logs\\launcher.log', 'app\\logs\\launcher.log')
-        t = t.replace('logs\\crash.log', 'app\\logs\\crash.log')
-    else:
-        t = r'''@echo off
+    t = r'''@echo off
 setlocal
 cd /d "%~dp0"
 set "APP=%~dp0app\addcard.py"
@@ -107,37 +94,19 @@ echo.
 echo 程序已退出，错误信息如有会显示在上方。
 pause
 '''
-    t = t.replace('未记录根目录，启动后会弹目录选择框',
-                  '未记录根目录（本版会在 6 层内自动找，找不到再弹窗让你选）')
     if 'app\\addcard.py' not in t:
         raise SystemExit('诊断.cmd 不是 app\\ 布局（源文件改过？）')
-
-    # 6 层内找 python（和启动器 / 主程序保持一致）
-    old_loop = '  for %%D in ("%~dp0.." "%~dp0..\\.." "%~dp0..\\..\\..") do ('
-    new_loop = ('  for %%D in ("%~dp0" "%~dp0.." "%~dp0..\\.." "%~dp0..\\..\\.." '
-                '"%~dp0..\\..\\..\\.." "%~dp0..\\..\\..\\..\\.." "%~dp0..\\..\\..\\..\\..\\..") do (')
-    if old_loop in t:
-        t = t.replace(old_loop, new_loop, 1)
-    else:
-        print('WARN: 诊断.cmd 里没找到 3 层 python 搜索，跳过 6 层改造')
-
-    # 弹窗选到目录时把路径也记进 root-path.txt（主程序会读）
-    old_pick = ('if defined PICKED if exist "!PICKED!\\python\\python.exe" '
-                'set "PY=!PICKED!\\python\\python.exe"')
-    new_pick = ('if defined PICKED if exist "!PICKED!\\python\\python.exe" (\r\n'
-                '    >"%HINT%" echo !PICKED!\r\n'
-                '    set "PY=!PICKED!\\python\\python.exe"\r\n'
-                ')')
-    if old_pick in t:
-        t = t.replace(old_pick, new_pick, 1)
-    else:
-        print('WARN: 诊断.cmd 里没找到「选目录」那行，跳过 root-path.txt 记录')
-
     t = t.replace('\r\n', '\n').replace('\n', '\r\n')
     (out / '诊断.cmd').write_bytes(t.encode('gbk'))
 
 
 def patch_addcard(path):
+    def replace_once(text, old, new, label):
+        if text.count(old) != 1:
+            raise SystemExit('%s 没匹配到唯一位置（匹配 %d 次；addcard.py 改过？）'
+                             % (label, text.count(old)))
+        return text.replace(old, new, 1)
+
     t = path.read_text('utf-8')
     if 'VERSION = "%s"' % VERSION not in t:
         raise SystemExit('addcard.py 的 VERSION 不是 %s（先升版本号再打包）' % VERSION)
@@ -152,9 +121,11 @@ def patch_addcard(path):
     # 2) cue4parse / ffmpeg resolve from the game-root tool-paths.json.
 
     # 3) 主手册不随包
-    t = t.replace(
+    t = replace_once(
+        t,
         'MASTER_SKILL = STUDIO / ".dsh" / "skills" / "ef27-growth-modding" / "SKILL.md"',
-        'MASTER_SKILL = Path(os.environ.get("EF27_ADD_CARD_SKILL") or (HERE / "no-skill.md"))', 1)
+        'MASTER_SKILL = Path(os.environ.get("EF27_ADD_CARD_SKILL") or (HERE / "no-skill.md"))',
+        'MASTER_SKILL')
 
     old_rm = '''    if _redraw is None:
         import sys as _sys
@@ -167,9 +138,7 @@ def patch_addcard(path):
         pkg = str(HERE / "cardrender") if (HERE / "cardrender").is_dir() else str(STUDIO / "src" / "shared" / "base" / "card-render")
         if pkg not in _sys.path:
             _sys.path.insert(0, pkg)'''
-    if old_rm not in t:
-        raise SystemExit('redraw_modules 块没匹配到（addcard.py 改过？）')
-    t = t.replace(old_rm, new_rm, 1)
+    t = replace_once(t, old_rm, new_rm, 'redraw_modules 块')
 
     setup = '''def _setup_render_env():
     """包里把渲染库缓存路径指到自己目录；工具从游戏环境解析。"""
@@ -188,7 +157,7 @@ _setup_render_env()
 
 
 def redraw_modules():'''
-    t = t.replace('def redraw_modules():', setup, 1)
+    t = replace_once(t, 'def redraw_modules():', setup, 'redraw_modules 定义')
 
     # 4) 启动前确认找得到存档
     check = '''if __name__ == "__main__":
@@ -198,7 +167,7 @@ def redraw_modules():'''
         print("当前推断的游戏目录：%s" % ROOT)
         input("按回车退出…")
         raise SystemExit(2)'''.replace('@VER@', VERSION)
-    t = t.replace('if __name__ == "__main__":', check, 1)
+    t = replace_once(t, 'if __name__ == "__main__":', check, '__main__ 入口')
     path.write_text(t, 'utf-8')
 
 
@@ -229,12 +198,6 @@ def build(out):
     write_launcher(out)
     write_diag(out)
     (out / '使用说明.txt').write_bytes(README.read_bytes())
-    # 根目录运行截图：沿用上一版的（v1.9.6 起要求）
-    prev = STUDIO / 'dist' / 'ef27-add-card-v1.9.7'
-    for shot in ('运行截图1.png', '运行截图2.png'):
-        if (prev / shot).is_file():
-            shutil.copy2(prev / shot, out / shot)
-
     patch_addcard(app / 'addcard.py')
 
     # 运行时产物一律清空（它们在 app\ 里）

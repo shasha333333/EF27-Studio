@@ -1,0 +1,38 @@
+{
+  "format": "ef27-studio-dependencies-v1",
+  "dependencies": {
+    "python": {
+      "kind": "python",
+      "studio_key": "paths.python",
+      "version": "3.12.14"
+    },
+    "pillow": {
+      "kind": "python_package",
+      "module": "PIL",
+      "version": "13.0.0"
+    },
+    "numpy": {
+      "kind": "python_package",
+      "module": "numpy",
+      "version": "2.3.5"
+    },
+    "cue4parse": {
+      "kind": "file",
+      "studio_key": "paths.cue4parse",
+      "file": "cue4parse.exe",
+      "sha256": "967680f00a123e6355c7cb22545a56f2804f0330ce4569aa1ad027779cfbc729"
+    },
+    "ffmpeg": {
+      "kind": "file",
+      "studio_key": "paths.ffmpeg",
+      "file": "ffmpeg.exe",
+      "sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+    },
+    "usmap": {
+      "kind": "file",
+      "studio_key": "paths.usmap",
+      "file": "eFootball-6.2.usmap",
+      "sha256": "62c280f441beab163672e50a73a18a965ffac4807c3bc6ea639f80899214026c"
+    }
+  }
+}
