@@ -207,7 +207,7 @@ LOG = HERE / "logs" / "app.log"
 KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.13"
+VERSION = "1.14"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
@@ -1790,8 +1790,12 @@ def anim_map_state():
     try:
         redraw_modules()
         import cardrender
-        return cardrender.runtime_map.get_table()
+        state = cardrender.runtime_map.get_table()
+        if state.get('fallback'):
+            log("动效映射回退到内置表：%s" % (state.get('reason') or "未知原因"))
+        return state
     except Exception as exc:  # noqa: BLE001
+        log("动效映射初始化失败：%s: %r" % (type(exc).__name__, exc))
         return {'rows': {}, 'source': 'fallback', 'fallback': True,
                 'reason': str(exc), 'cache_hit': False}
 

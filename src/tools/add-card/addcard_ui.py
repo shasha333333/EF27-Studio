@@ -868,7 +868,7 @@ def gui():
                             show_art(low2, row, caption, "官方原画")   # 退回低精度那张
                         set_wait("高精度不可用（保留低精度/模拟卡面）：%s" % str(err)[:60])
                         set_render(text="高精度合成失败：%s" % str(err)[:80])
-                        log("高精度预览失败 %s：%s" % (cid, str(err)[:200]))
+                        log("高精度预览失败 %s：%s: %r" % (cid, type(err).__name__, err))
                 root.after(0, done_high)
 
             import threading
@@ -944,6 +944,7 @@ def gui():
             paint_preview()
         except Exception as e:
             set_wait("卡面渲染失败：%s" % e)
+            core.log("卡面渲染失败 %s：%s: %r" % (row.get("card_id", "?"), type(e).__name__, e))
 
     def show_rendered(path, caption, kind):
         """高精度图已经是画好的整张卡面（240×340），直接显示——不能再过一遍 decorate_card。"""
@@ -1015,7 +1016,7 @@ def gui():
                     stop_anim()
                     set_wait("动态背景不可用：%s" % str(err)[:70])
                     set_render(text="动态背景不可用：%s" % str(err)[:80])
-                    log("动态背景失败 %s：%s" % (cid, str(err)[:200]))
+                    log("动态背景失败 %s：%s: %r" % (cid, type(err).__name__, err))
                     # 退回静态高精度，别让这张卡只剩低精度/模拟图
                     import threading
 

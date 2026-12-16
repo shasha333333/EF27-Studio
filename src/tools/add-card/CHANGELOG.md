@@ -1,5 +1,10 @@
 # add-card 变更记录
 
+## 1.14
+
+- 发行包显式绑定已配置的 cue4parse/ffmpeg 到检测到的游戏根目录，避免从发行目录推导开发路径时解析错位。
+- 记录内置动效表回退原因和完整静态渲染异常类型，便于诊断发行环境问题。
+
 ## 1.13
 
 - 启动时在共享底座 runtime_map 中只读提取游戏 CPK 的 filenameConvTable：dt200 + Download 下 dt*.cpk，后者覆盖前者；按 CPK 大小/mtime/包集合变化自动重建本地缓存。

@@ -49,10 +49,10 @@ def tool_paths():
         sys.path.insert(0, str(PKG.parent))
     from cardrender import cue_env
     return cue_env
-OUT = STUDIO / 'dist' / 'ef27-add-card-v1.13'
-ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.13.zip'
+OUT = STUDIO / 'dist' / 'ef27-add-card-v1.14'
+ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.14.zip'
 
-VERSION = '1.13'
+VERSION = '1.14'
 CUE_KEY = "4552D45005DFE94964893F4925EC747D3D591401E060ED8B3D58BE5721C81295"
 
 # 程序与数据：全部进 app\（HERE = app\，addcard.py 里所有 HERE 相对文件都跟着走）
@@ -100,7 +100,7 @@ pause
     (out / '诊断.cmd').write_bytes(t.encode('gbk'))
 
 
-def patch_addcard(path):
+def patch_addcard(path, paths):
     def replace_once(text, old, new, label):
         if text.count(old) != 1:
             raise SystemExit('%s 没匹配到唯一位置（匹配 %d 次；addcard.py 改过？）'
@@ -140,6 +140,15 @@ def patch_addcard(path):
             _sys.path.insert(0, pkg)'''
     t = replace_once(t, old_rm, new_rm, 'redraw_modules 块')
 
+    def runtime_tool_expr(path_value):
+        tool_path = Path(path_value).resolve()
+        game_root = Path(paths.game_root()).resolve()
+        try:
+            rel = tool_path.relative_to(game_root)
+        except ValueError:
+            return repr(str(tool_path))
+        return 'str(ROOT / %r)' % rel.as_posix()
+
     setup = '''def _setup_render_env():
     """包里把渲染库缓存路径指到自己目录；工具从游戏环境解析。"""
     here = str(HERE)
@@ -151,12 +160,16 @@ def patch_addcard(path):
     os.environ.setdefault("EF27_CARD_EMBLEMS", str(HERE / "cache" / "emblems"))
     os.environ.setdefault("EF27_CARD_ANIM", str(HERE / "cache" / "anim-cache"))
     os.environ.setdefault("EF27_CARD_ART_CACHE", str(HERE / "art-cache"))
+    # Resolve tools from the detected game root in the packaged layout.
+    os.environ.setdefault("EF27_CUE_TOOL", %s)
+    os.environ.setdefault("EF27_FFMPEG", %s)
 
 
 _setup_render_env()
 
 
 def redraw_modules():'''
+    setup = setup % (runtime_tool_expr(paths.cue_exe()), runtime_tool_expr(paths.ffmpeg()))
     t = replace_once(t, 'def redraw_modules():', setup, 'redraw_modules 定义')
 
     # 4) 启动前确认找得到存档
@@ -198,7 +211,7 @@ def build(out):
     write_launcher(out)
     write_diag(out)
     (out / '使用说明.txt').write_bytes(README.read_bytes())
-    patch_addcard(app / 'addcard.py')
+    patch_addcard(app / 'addcard.py', paths)
 
     # 运行时产物一律清空（它们在 app\ 里）
     for d in ('cache', 'art-cache', 'logs', 'backups'):
