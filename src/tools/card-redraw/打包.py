@@ -54,7 +54,7 @@ MOVIE_FILES = ['movielib.py', 'maker.py', 'moviepak.py', 'pc1000.py']
 
 IGNORE_CARD_RENDER = shutil.ignore_patterns(
     '__pycache__', '*.pyc', 'nations', 'orig-cache', 'anim-cache', 'emblems',
-    '_shared', '_miss.json', '_empty.json', '*.bak*')
+    '_shared', '_miss.json', '_empty.json', '*.bak*', 'raw', 'PesConsole')
 
 
 def sha(path):
