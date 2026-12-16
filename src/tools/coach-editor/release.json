@@ -62,5 +62,36 @@
       ]
     }
   ],
-  "doctor": null
+  "doctor": null,
+  "package_root": "ef27-coach-editor-v{version}",
+  "entry": "app/coach_editor.py",
+  "version_sources": [
+    {
+      "file": "打包.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    },
+    {
+      "file": "app/coach_editor.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    }
+  ],
+  "version_check": {
+    "command": "python app/coach_editor.py --version",
+    "expected": "ef27 教练修改器 v{version}"
+  },
+  "commands": {
+    "pack": {
+      "command": "python 打包.py --out {output}/ef27-coach-editor-v{version} --zip {output}/ef27-coach-editor-v{version}.zip",
+      "output": "{output}/ef27-coach-editor-v{version}.zip"
+    }
+  },
+  "forbidden": [
+    "root-path.txt",
+    "settings.json",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    "*.bak*",
+    "_tmp/"
+  ]
 }

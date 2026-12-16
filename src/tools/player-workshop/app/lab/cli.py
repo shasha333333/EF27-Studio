@@ -51,7 +51,7 @@ import textutil  # 名字 ASCII 化（用户不需要自己转）  # noqa: E402
 import config as _config      # 文档配置项（person 号段等）  # noqa: E402
 import backups as _backups    # 备份体检 / 保留标记 / 删除（不改轮转与 rollback）  # noqa: E402
 
-VERSION = '0.2'
+VERSION = '0.12'
 
 
 def _die(msg):
@@ -1929,7 +1929,7 @@ def cmd_conv(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='cardlab', description='ef27 造卡机（命令行）')
-    ap.add_argument('--version', action='version', version='0.2')
+    ap.add_argument('--version', action='version', version=VERSION)
     sub = ap.add_subparsers(dest='cmd')
 
     p = sub.add_parser('add', help='按球员造一张自制卡（写 cpk + 存档）')

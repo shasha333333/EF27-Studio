@@ -1,27 +1,26 @@
 # -*- coding: utf-8 -*-
-"""打「教练修改器」发行包（只允许用这个脚本出包，不要手工压 zip）。
+r"""打「教练修改器」发行包（只允许用这个脚本出包，不要手工压 zip）。
 
 产物：
-    _dist\\ef27-coach-editor-v<版本>\\        解压/复制到游戏的 work\\ 下即可用
-    _dist\\efb27-coach-editor-v<版本>.zip
+    dist\ef27-coach-editor-v<版本>\        解压/复制到游戏的 work\ 下即可用
+    dist\ef27-coach-editor-v<版本>.zip
 
 用法：
-    python -B work\\ef27-coach-editor\\打包.py                     # 默认不带头像缓存
-    python -B work\\ef27-coach-editor\\打包.py --with-portraits     # 连 _data\\cue 一起带上
+    python -B 打包.py                     # 默认不带头像缓存
+    python -B 打包.py --with-portraits     # 连 _data\cue 一起带上
+    python -B 打包.py --out <目录> --zip <zip>
 """
 import argparse
-import os
 import shutil
-import sys
 import zipfile
+from pathlib import Path
 
 VERSION = '0.5.1'
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-STUDIO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # EF27-Studio（开发树）
-
-DIST = os.path.join(STUDIO, 'dist', 'ef27-coach-editor-v%s' % VERSION)
-ZIP = os.path.join(STUDIO, 'dist', 'efb27-coach-editor-v%s.zip' % VERSION)
+HERE = Path(__file__).resolve().parent
+STUDIO = HERE.parents[2]
+DIST = STUDIO / 'dist' / ('ef27-coach-editor-v%s' % VERSION)
+ZIP = STUDIO / 'dist' / ('ef27-coach-editor-v%s.zip' % VERSION)
 
 LAUNCHER = (
     '@echo off\r\n'
@@ -39,52 +38,57 @@ LAUNCHER = (
 )
 
 
+def build(out_dir, zip_path, *, with_portraits=False, zip_too=True):
+    out = Path(out_dir)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    if not (HERE / 'app').is_dir():
+        raise SystemExit('缺少 app\\，先确认工具目录完整')
+    shutil.copytree(HERE / 'app', out / 'app',
+                    ignore=shutil.ignore_patterns('__pycache__', '_tmp', '*.pyc', '*.pyo',
+                                                  '*.bak*', 'root-path.txt'))
+    usage = HERE / '使用说明.txt'
+    if not usage.is_file():
+        raise SystemExit('缺少 使用说明.txt，发行包必须有面向用户的使用说明')
+    shutil.copy2(usage, out / '使用说明.txt')
+    if with_portraits:
+        cue = HERE / '_data' / 'cue'
+        if cue.is_dir():
+            shutil.copytree(cue, out / '_data' / 'cue',
+                            ignore=shutil.ignore_patterns('*.tmp'))
+    launcher = HERE / '打开教练修改器.cmd'
+    if launcher.is_file():
+        shutil.copy2(launcher, out / '打开教练修改器.cmd')
+    else:
+        (out / '打开教练修改器.cmd').write_bytes(LAUNCHER.encode('gbk'))
+    files = sum(1 for p in out.rglob('*') if p.is_file())
+    size = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
+    print('目录：%s  %d 个文件 %.1f KB' % (out, files, size / 1024))
+    if zip_too:
+        target = Path(zip_path)
+        if target.exists():
+            target.unlink()
+        with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as zf:
+            for p in sorted(out.rglob('*')):
+                if p.is_file():
+                    zf.write(p, Path(out.name) / p.relative_to(out))
+        print('压缩包：%s  %.1f KB' % (target, target.stat().st_size / 1024))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--with-portraits', action='store_true',
                     help='把 _data\\cue 的头像 PNG 一起打进包（约 8 MB）')
+    ap.add_argument('--dir-only', action='store_true', help='只出目录，不压 zip')
+    ap.add_argument('--out', help='只出到指定目录（默认 dist\\ef27-coach-editor-v%s）' % VERSION)
+    ap.add_argument('--zip', default=str(ZIP))
     args = ap.parse_args()
-
-    if not os.path.isdir(os.path.join(HERE, 'app')):
-        raise SystemExit('缺少 app\\，先确认工具目录完整')
-    shutil.rmtree(DIST, ignore_errors=True)
-    os.makedirs(DIST)
-
-    shutil.copytree(os.path.join(HERE, 'app'), os.path.join(DIST, 'app'),
-                    ignore=shutil.ignore_patterns('__pycache__', '_tmp', '*.pyc',
-                                                  'root-path.txt'))
-    # 发行包只放「使用说明」，开发 README 不进包
-    usage = os.path.join(HERE, '使用说明.txt')
-    if not os.path.isfile(usage):
-        raise SystemExit('缺少 使用说明.txt，发行包必须有面向用户的使用说明')
-    shutil.copy2(usage, os.path.join(DIST, '使用说明.txt'))
-    if args.with_portraits:
-        cue = os.path.join(HERE, '_data', 'cue')
-        if os.path.isdir(cue):
-            shutil.copytree(cue, os.path.join(DIST, '_data', 'cue'),
-                            ignore=shutil.ignore_patterns('*.tmp'))
-    launcher = os.path.join(HERE, '打开教练修改器.cmd')
-    dst_launcher = os.path.join(DIST, '打开教练修改器.cmd')
-    if os.path.isfile(launcher):
-        shutil.copy2(launcher, dst_launcher)      # 与工具目录里的启动器保持一致
-    else:
-        with open(dst_launcher, 'wb') as fh:
-            fh.write(LAUNCHER.encode('gbk'))
-
-    files = 0
-    with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for dirpath, _dirs, names in os.walk(DIST):
-            for name in names:
-                full = os.path.join(dirpath, name)
-                arc = os.path.join('ef27-coach-editor-v%s' % VERSION,
-                                   os.path.relpath(full, DIST))
-                zf.write(full, arc)
-                files += 1
-    size = os.path.getsize(ZIP)
-    print('目录：%s' % os.path.relpath(DIST, STUDIO))
-    print('压缩包：%s  %.1f KB  %d 个文件' % (os.path.relpath(ZIP, STUDIO), size / 1024, files))
-    print('用法：解压到任意位置后双击「打开教练修改器.cmd」；首次会问游戏根目录（含 python 与 data\\gateway）。')
+    build(Path(args.out) if args.out else DIST, args.zip,
+          with_portraits=args.with_portraits, zip_too=not args.dir_only)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

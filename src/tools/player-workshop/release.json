@@ -94,5 +94,47 @@
       ]
     }
   ],
-  "doctor": null
+  "doctor": null,
+  "version": "0.12",
+  "package_root": "ef27-player-workshop-v{version}",
+  "entry": "app/main.py",
+  "version_sources": [
+    {
+      "file": "打包.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    },
+    {
+      "file": "app/main.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    },
+    {
+      "file": "app/core/common.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    },
+    {
+      "file": "app/lab/cli.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    }
+  ],
+  "version_check": {
+    "command": "python app/lab/cli.py --version",
+    "expected": "{version}"
+  },
+  "commands": {
+    "pack": {
+      "command": "python 打包.py --out {output}/ef27-player-workshop-v{version} --zip {output}/ef27-player-workshop-v{version}.zip",
+      "output": "{output}/ef27-player-workshop-v{version}.zip"
+    }
+  },
+  "forbidden": [
+    "root-path.txt",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    "*.bak*",
+    "cache/",
+    "test_resources/",
+    "app/data/components/*",
+    "app/data/lab/state.json"
+  ]
 }

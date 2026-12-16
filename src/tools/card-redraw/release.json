@@ -85,5 +85,36 @@
       ]
     }
   ],
-  "doctor": null
+  "doctor": null,
+  "package_root": "ef27-card-redraw-v{version}",
+  "entry": "app/启动.py",
+  "version_sources": [
+    {
+      "file": "redraw_common.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    },
+    {
+      "file": "打包.py",
+      "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
+    }
+  ],
+  "version_check": {
+    "command": "python app/启动.py --version",
+    "expected": "ef27 卡面重绘 v{version}"
+  },
+  "commands": {
+    "pack": {
+      "command": "python 打包.py --out {output}/ef27-card-redraw-v{version} --zip {output}/ef27-card-redraw-v{version}.zip",
+      "output": "{output}/ef27-card-redraw-v{version}.zip"
+    }
+  },
+  "forbidden": [
+    "root-path.txt",
+    "settings.json",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    "*.bak*",
+    "_data/"
+  ]
 }

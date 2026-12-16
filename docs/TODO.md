@@ -6,7 +6,7 @@
 
 - [ ] 统一更新 `docs\` 与 `.dsh\skills\` 中的旧路径（`work\ef27-*` → `src\tools\*` / `src\shared\base`）
 - [ ] 重新打包并验证三个发行包（加卡器、卡面重绘、教练修改器），产物放 `dist\`
-- [ ] 球员工坊发行打包（需带 `retoc.exe` + `templates_v3`）
+- [x] 球员工坊发行打包脚本与包内校验（已带 `retoc.exe` + `templates_v3`，接入 Studio Release；待发版）
 - [ ] `src\research\` 历史探针按需恢复路径（当前仅存档）
 
 ## 球员工坊卡面槽位

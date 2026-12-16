@@ -34,7 +34,8 @@ SAVE_REL = os.path.join('data', 'gateway', 'my-team.sqlite3')
 # 代码位置：PROJ = player-workshop 工具目录；STUDIO = EF27-Studio（共享底座在 STUDIO/src/shared/base）
 CODE_PROJ = os.path.dirname(os.path.dirname(HERE))
 CODE_ROOT = os.path.dirname(CODE_PROJ)
-STUDIO = os.path.dirname(os.path.dirname(CODE_ROOT))
+STUDIO = (CODE_PROJ if os.path.isdir(os.path.join(CODE_PROJ, 'src', 'shared', 'base'))
+          else os.path.dirname(os.path.dirname(CODE_ROOT)))
 SIM_BASE = os.path.normcase(os.path.realpath(os.path.join(CODE_PROJ, 'cache', 'simulation')))
 SIMULATION = (os.environ.get('EF27_CARD_LAB_SIMULATION') or '').strip() == '1'
 OVERRIDE_ENVS = ('EF27_WORKSHOP_PROJ', 'EF27_CARD_LAB_COMPONENTS',

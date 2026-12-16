@@ -49,7 +49,7 @@
 
 ### `src/tools/<tool>/release.json`
 
-四个工具都有 `src/tools/<tool>/release.json`；`add-card` 额外接入 Release。其它工具暂不填 Release 专属字段（`package_root`/`entry`/`version_check`/`commands`）。
+四个工具都有 `src/tools/<tool>/release.json`，均具备 Release 所需的 `package_root`/`entry`/`version_check`/`commands.pack`/`forbidden` 字段。当前只有 `add-card` 实际发过版（1.12），其余工具已接入构建与校验流程但尚未发版。
 
 | 字段 | 说明 |
 |---|---|
@@ -82,6 +82,8 @@ add-card 当前声明的 `config`：
 | player-workshop | `root-path.txt`、`app/root-path.txt`、`../../shared/base/tool-paths.json` | cardrender/modpack/movie-pack/libs、templates；cue4parse/ffmpeg/usmap/retoc/oodle/native_cpk 等 |
 
 `config` 只登记游戏环境相关配置文件；`settings.json` 等纯 UI 状态不纳入。
+
+球员工坊发行包把共享底座按开发树相对位置放在包根 `src/shared/base`（card-render、mod-pack + templates/templates_v3、bin/retoc、movie-pack 所需 py、libs），并携带 `tool-paths.json`；`app/data/components` 清空、`app/data/lab/state.json` 与 `root-path.txt` 不打包。`roots.py`/`store.py` 会识别包内底座，并从包位置向上找游戏根。
 
 ### 共享底座资源
 
@@ -161,13 +163,13 @@ Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`bu
 | 工具 | 版本查询 | 启动入口 | 打包脚本 | 动态输出 | 可声明只读检查 | 本阶段 Release |
 |---|---|---|---|---|---|---|
 | add-card | `--version`（输出含前缀/日期） | `addcard.py` | `打包.py` | `--out`/`--zip` | 无（`doctor: null`） | 已接入（1.12 已发；1.13 代码就绪未发） |
-| card-redraw | 无 `--version` | `redraw_ui.py` | `打包.py` | 无 | 无 | 未接入 |
-| coach-editor | 无 `--version` | `app/coach_editor.py` | `打包.py` | 无 | `--selftest` 非只读且无退出码协议 | 未接入 |
-| player-workshop | CLI `--version`（0.2；源码另有 0.10/0.11） | `app/main.py` / `app/lab/cli.py` | 无 | — | `status`/`verify`（退出码 0/1） | 未接入 |
+| card-redraw | `redraw_ui.py --version` / 包内 `app/启动.py --version` | `redraw_ui.py`（包内 `app/启动.py`） | `打包.py` | `--out`/`--zip`/`--dir-only` | 无 | 已接入，未发 |
+| coach-editor | `app/coach_editor.py --version` | `app/coach_editor.py` | `打包.py` | `--out`/`--zip`/`--dir-only`/`--with-portraits` | `--selftest` 非只读且无退出码协议 | 已接入，未发 |
+| player-workshop | CLI `--version`（版本统一为 0.12） | `app/main.py` / `app/lab/cli.py` | `打包.py`（随包带 retoc、templates、templates_v3、libs） | `--out`/`--zip`/`--dir-only` | `status`/`verify`（退出码 0/1） | 已接入，未发 |
 
 ## 4. 已知边界
 
-- 本阶段只让 add-card 接入 Release；其余工具已有依赖声明用的 release.json，但未接入打包/发版。
+- 四个工具都已具备 Release 构建/校验字段；当前实际发过版的只有 add-card（1.12，tag 与产物保留不动）。卡面重绘 0.12、教练修改器 0.5.1、球员工坊 0.12 尚未发版。
 - add-card 的 `settings.json` 是 UI 状态，不纳入配置对比。
 - `oodle` 已作为文件依赖纳入清单；目前明确用于 mod-pack/coach/workshop 读 V3 IoStore。cue4parse 是否还依赖 Oodle 未进一步确认。
 - 现有 `dist/ef27-add-card-v1.11*` 保留不动；1.12 首次按新流程发版。

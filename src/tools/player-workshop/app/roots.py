@@ -10,7 +10,8 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parent
 PROJ = APP.parent
-STUDIO = PROJ.parents[2]
+# 开发树：共享底座在 Studio/src/shared/base；发行包：底座随包放在 <包>/src/shared/base。
+STUDIO = PROJ if (PROJ / 'src' / 'shared' / 'base').is_dir() else PROJ.parents[2]
 BASE = STUDIO / 'src' / 'shared' / 'base'
 SAVE_REL = Path('data') / 'gateway' / 'my-team.sqlite3'
 
@@ -35,6 +36,15 @@ def game_root():
             continue
         if raw and _looks_like_root(raw):
             return Path(raw).resolve()
+    # 发行包通常放在 <游戏目录>\work\<工具> 下，向上找存档即可。
+    for start in (PROJ, APP):
+        d = Path(start).resolve()
+        for _ in range(7):
+            if _looks_like_root(d):
+                return d
+            if d.parent == d:
+                break
+            d = d.parent
     raise RuntimeError(
         '找不到游戏根目录（需要 data\\gateway\\my-team.sqlite3）。\n'
         '  · 设置环境变量 EF27_CARD_LAB_ROOT / EF27_GAME_ROOT；或\n'

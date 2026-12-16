@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""教练修改器（独立工具，界面风格对齐加卡器）
+r"""教练修改器（独立工具，界面风格对齐加卡器）
 
 - 增能：替换两个槽，或新建增能条目（写进 cpk 表，作为组件保留）
 - 联动：替换 Link1/Link2，或新建联动，带效果/说明
@@ -18,6 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import coach_store as store  # noqa: E402
+
+VERSION = '0.5.1'
 
 # 与加卡器一致的暗色配色
 C = {
@@ -1008,6 +1010,9 @@ def selftest():
 
 
 def main():
+    if '--version' in sys.argv:
+        print('ef27 教练修改器 v%s' % VERSION)
+        return
     if '--selftest' in sys.argv:
         selftest()
         return

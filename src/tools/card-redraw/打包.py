@@ -185,6 +185,11 @@ os.environ.setdefault('EF27_CARD_ANIM', str(HERE / '_data' / 'cache' / 'anim'))
 os.environ.setdefault('EF27_LOG_DIR', str(HERE / '_data' / 'logs'))
 sys.path.insert(0, str(HERE))
 
+if '--version' in sys.argv:
+    from redraw_common import VERSION as _V
+    print('ef27 卡面重绘 v%s' % _V)
+    raise SystemExit(0)
+
 if os.environ.get('EF27_PKG_SELFTEST'):    # 打包自检：只打印解析结果，不开 GUI
     print('ROOT=%s' % ROOT)
     print('SAVE=%s' % (ROOT / 'data' / 'gateway' / 'my-team.sqlite3'))
@@ -294,10 +299,11 @@ def clean_runtime(out):
             shutil.rmtree(p, ignore_errors=True)
 
 
-def build(zip_too=True):
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    app = OUT / 'app'
+def build(out_dir, zip_path, zip_too=True):
+    out = Path(out_dir)
+    if out.exists():
+        shutil.rmtree(out)
+    app = out / 'app'
     app.mkdir(parents=True)
     copy_tool(app)
     copy_tools(app)
@@ -314,33 +320,36 @@ def build(zip_too=True):
                'hide_movie_toggle=true 连「隐藏动效块」勾选框一起隐藏。两个都默认 true，'
                '想改动态背景就把它们改成 false 再重开。",\n'
                '  "movie_block": true,\n  "hide_movie_toggle": true\n}\n')
-    write_cmd(OUT / '打开卡面重绘.cmd', LAUNCHER)
-    write_cmd(OUT / '诊断.cmd', DIAG)
-    write_docs(OUT)
-    clean_runtime(OUT)
+    write_cmd(out / '打开卡面重绘.cmd', LAUNCHER)
+    write_cmd(out / '诊断.cmd', DIAG)
+    write_docs(out)
+    clean_runtime(out)
     # 运行一次语法检查（养成版 python，-B）
-    files = sum(1 for _ in OUT.rglob('*') if _.is_file())
-    size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
-    print('目录：%s' % OUT)
+    files = sum(1 for _ in out.rglob('*') if _.is_file())
+    size = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
+    print('目录：%s' % out)
     print('文件：%d  大小：%.1f MB' % (files, size / 1024 / 1024))
     if not zip_too:
-        return OUT
-    if ZIP.exists():
-        ZIP.unlink()
-    with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for p in sorted(OUT.rglob('*')):
+        return out
+    target = Path(zip_path)
+    if target.exists():
+        target.unlink()
+    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for p in sorted(out.rglob('*')):
             if p.is_file():
-                zf.write(p, Path(OUT.name) / p.relative_to(OUT))
-    print('zip ：%s  %.1f MB' % (ZIP, ZIP.stat().st_size / 1024 / 1024))
-    print('SHA256 %s' % sha(ZIP))
-    return OUT
+                zf.write(p, Path(out.name) / p.relative_to(out))
+    print('zip ：%s  %.1f MB' % (target, target.stat().st_size / 1024 / 1024))
+    print('SHA256 %s' % sha(target))
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dir-only', action='store_true', help='只出目录，不压 zip')
+    ap.add_argument('--out', help='只出到指定目录（默认 dist\\ef27-card-redraw-v0.12）')
+    ap.add_argument('--zip', default=str(ZIP))
     args = ap.parse_args()
-    build(zip_too=not args.dir_only)
+    build(Path(args.out) if args.out else OUT, args.zip, zip_too=not args.dir_only)
     return 0
 
 

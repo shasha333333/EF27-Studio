@@ -18,6 +18,8 @@
 
 启动：`& .\\python\\python.exe -B work\\ef27-card-redraw\\redraw_ui.py`
 """
+import sys
+
 import redraw_common  # noqa: F401  先设 sys.path / ROOT
 from redraw_common import SCOPES, VERSION, _Runner  # noqa: F401
 
@@ -92,6 +94,9 @@ class App(PanelsMixin, SlotsMixin, DragMixin, PreviewMixin, BuildMixin, MovieMix
 
 
 def main():
+    if '--version' in sys.argv:
+        print('ef27 卡面重绘 v%s' % VERSION)
+        return 0
     root = tk.Tk()
     try:
         app = App(root)                      # 卡表 = 存档读取，在 __init__ 里
@@ -114,4 +119,3 @@ if __name__ == '__main__':
         redraw_common.LOGS.mkdir(parents=True, exist_ok=True)
         (redraw_common.LOGS / 'crash.log').write_text(traceback.format_exc(), 'utf-8')
         raise
-
