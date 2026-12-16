@@ -8,6 +8,7 @@
 4. `docs\资源依赖.md`
 5. `docs\Studio管理接口.md`（涉及 Studio 配置/Release 时）
 6. 对应工具说明：`src\tools\<tool>\README.md`
+7. 工具接口：`docs\工具接口文档.md`（CLI / Python / 文件接口）
 
 历史过程、旧方案和旧实验在 `docs\archive\` 或各工具 `HISTORY.md`。
 
@@ -62,6 +63,7 @@
 ## 操作纪律
 
 - 写 CPK/存档前：确认游戏与网关完全退出，并先备份；改完做只读校验。
+- 写存档前统一调用 `src\shared\base\libs\save_backup.py`；保留策略读 `src\shared\base\libs\save-backup.json`（当前：最老初始 1 份 + 最新 2 份）。
 - 改 `dt870` 必须同步三份副本 + 两处哈希登记；细节见 `docs\架构与依赖.md`。
 - 修改后更新 `docs\TODO.md` 或对应阶段记录；状态以代码和验证结果为准，不凭文档推断。
 - 读图、截图、看预览 PNG、贴图：先问。

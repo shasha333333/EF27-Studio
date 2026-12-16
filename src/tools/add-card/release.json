@@ -1,7 +1,7 @@
 {
   "id": "add-card",
   "name": "加卡器",
-  "version": "1.19",
+  "version": "1.20",
   "package_root": "ef27-add-card-v{version}",
   "entry": "app/addcard.py",
   "version_sources": [

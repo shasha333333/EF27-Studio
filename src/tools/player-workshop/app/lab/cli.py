@@ -51,7 +51,7 @@ import textutil  # 名字 ASCII 化（用户不需要自己转）  # noqa: E402
 import config as _config      # 文档配置项（person 号段等）  # noqa: E402
 import backups as _backups    # 备份体检 / 保留标记 / 删除（不改轮转与 rollback）  # noqa: E402
 
-VERSION = '0.12'
+VERSION = '0.13'
 
 
 def _die(msg):

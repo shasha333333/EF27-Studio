@@ -68,14 +68,14 @@ src\tools\player-workshop\
     logs\                   运行日志（含 workshop-add.log 每次出卡的完整输出）
     cards.json              卡表缓存
     face-index.json         头模索引缓存（faces 命令用，两份容器变了自动重建）
-    backups\                每次写操作前的 cpk+存档备份（轮转：基线 1 份 + 最新 2 份）
+    backups\                每次写操作前的 cpk+存档备份（轮转：最老初始 1 份 + 最新 2 份，策略来自共享 `save-backup.json`）
     cards\                  出包失败时的暂存
 ```
 
 ## 依赖
 
 只引用 `src\shared\base\`（`cardrender` 渲染库、`modpack` 打包库、`libs` 的
-`native_cpk` / `live_publish` / `savekit` / `facepack`）。**不引用** `src\tools\card-redraw\`、
+`native_cpk` / `live_publish` / `savekit` / `save_backup` / `facepack`）。**不引用** `src\tools\card-redraw\`、
 旧 card-lab（已整体并入本项目的 `app\lab\`，原目录已删除）。
 `core\shop.py` 里还留了一条工坊原画快照的**缓存兜底路径**（指向卡面重绘项目的 `_data\pc1000`，
 约 557 MB）：要么把它拷到 `cache\pc1000`，要么删掉那条兜底。

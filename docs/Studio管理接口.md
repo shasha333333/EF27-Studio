@@ -102,6 +102,7 @@ add-card 当前声明的 `config`：
 | `cardrender.native-layers` | `card-redraw/tools/build_index.py` 从容器目录索引生成，人工重建 | add-card、card-redraw、player-workshop |
 | `cardrender.native-card-presets`、`anim-overrides`、渲染规则 JSON、`frames` | 人工/作者资源维护；`frames/anim-still` 为运行时缓存 | add-card、card-redraw、player-workshop |
 | `cardrender.potw/potm-colors` | 人工/取样维护（开发目录首选表与包内副本） | add-card、card-redraw、player-workshop |
+| `libs/save-backup.json` | 统一存档备份保留策略：`keep_baseline`（最老初始份数）+ `keep_latest`（最新份数）；人工维护 | add-card、coach-editor、player-workshop |
 | `modpack.templates`、`modpack.templates_v3` | 作者工具/人工维护；V3 由官方关卡提取 + retoc to-legacy | card-redraw、player-workshop |
 
 共享底座自身依赖的外部工具/文件：`cue4parse`、`ffmpeg`、`usmap`、`oodle`、`retoc`、`native_cpk`，以及 Python 包 `Pillow`/`numpy`/`cryptography`（具体由各工具声明实际使用）。AES key 只走环境变量/skill，不进清单。

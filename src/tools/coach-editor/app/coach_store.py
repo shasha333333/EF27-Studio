@@ -129,6 +129,7 @@ if os.path.isdir(VENDOR) and VENDOR in sys.path:
 import native_cpk as nc          # noqa: E402
 import coach_link_edit as cle    # noqa: E402
 import local_mods as lm          # noqa: E402
+import save_backup               # noqa: E402
 
 SAVE = os.path.join(ROOT, 'data', 'gateway', 'my-team.sqlite3')
 BACKUP_DIR = os.path.join(REPO, 'data', 'backups', 'coach-editor')
@@ -423,12 +424,9 @@ def game_running():
 
 
 def _snapshot():
-    os.makedirs(BACKUP_DIR, exist_ok=True)
-    dst = os.path.join(BACKUP_DIR, 'my-team-%s.sqlite3' % time.strftime('%Y%m%d-%H%M%S'))
-    for suf in ('', '-wal', '-shm'):
-        if os.path.isfile(SAVE + suf):
-            shutil.copy2(SAVE + suf, dst + suf)
-    return dst
+    """写盘前快照（含 -wal/-shm）；按统一配置保留初始 N 份 + 最新 N 份。"""
+    return save_backup.backup(SAVE, BACKUP_DIR, 'my-team-{stamp}.sqlite3',
+                              glob_pattern='my-team-*.sqlite3')
 
 
 def _save_copy():

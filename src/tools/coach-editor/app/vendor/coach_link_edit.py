@@ -39,6 +39,8 @@ import struct
 import sys
 import time
 
+import save_backup
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -384,6 +386,9 @@ def main():
             doc = json.loads(row[0])
             ids = doc.get('ability_id')
             if isinstance(ids, list) and len(ids) == 4:
+                save_backup.backup(SAVE, BACKUPS,
+                                   'my-team.sqlite3.coachlink-{stamp}.bak',
+                                   glob_pattern='my-team.sqlite3.coachlink-*.bak')
                 for slot, link in targets:
                     ids[slot] = link
                 con.execute('UPDATE coaches SET json=? WHERE coach_id=?',

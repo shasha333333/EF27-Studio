@@ -15,7 +15,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-VERSION = '0.12'
+VERSION = '0.13'
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[2]
@@ -93,6 +93,7 @@ def build(out_dir, zip_path, *, zip_too=True):
     libs.mkdir(parents=True, exist_ok=True)
     for src in sorted((BASE / 'libs').glob('*.py')):
         shutil.copy2(src, libs / src.name)
+    shutil.copy2(BASE / 'libs' / 'save-backup.json', libs / 'save-backup.json')
     shutil.copy2(BASE / 'tool-paths.json', shared / 'tool-paths.json')
 
     for name in ('打开球员工坊.cmd', '工坊CLI.cmd'):

@@ -95,7 +95,7 @@ def _load_art(card_id, names=None):
 
 
 shop.load_art = _load_art
-VERSION = '0.12'
+VERSION = '0.13'
 # 设计（卡号 style 段）：EPIC = 0500，BT = 0501
 DESIGNS = [('EPIC 0500', 0x50), ('BT 0501', 0x51), ('ST 0601', 0x61)]
 # 自制卡 agent 号段：每出一张取区间里第一个没用过的

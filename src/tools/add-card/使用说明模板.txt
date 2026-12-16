@@ -98,7 +98,8 @@ efb27 养成版 V3 · 加卡器 v1.11
 【使用前】
 
 1. 完全退出游戏：eFootball.exe 要结束，8086 端口要释放（工具会自己检查并拒绝写入）。
-2. 本工具只改 data\gateway\my-team.sqlite3 这一份存档，改之前自动备份到 app\backups\。
+2. 本工具只改 data\gateway\my-team.sqlite3 这一份存档，改之前自动备份到 app\backups\
+   （含 -wal/-shm，保留最老初始 1 份 + 最新 2 份）。
 
 
 【怎么放】
@@ -155,8 +156,10 @@ efb27 养成版 V3 · 加卡器 v1.11
     showtime-designs.json     ShowTime 设计码
     card-index.dat            隐藏名单（只有哈希）
     cardrender\               卡面渲染库（含 frames\ 卡框素材、两个可手填配置）
+    save_backup.py            共享存档备份机制
+    save-backup.json          存档备份保留策略（最老初始 1 份 + 最新 2 份）
     cache\                    原版层 / 队徽 / 动画帧缓存（首次使用后生成）
-    backups\                  每次写存档前的自动备份（保留 10 份）
+    backups\                  每次写存档前的自动备份（保留最老初始 1 份 + 最新 2 份）
     art-cache\                导出的卡面缓存
     logs\app.log              运行日志
     logs\crash.log            崩溃日志（程序异常退出时生成）

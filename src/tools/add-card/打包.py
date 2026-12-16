@@ -52,7 +52,7 @@ def tool_paths():
 OUT = STUDIO / 'dist' / 'ef27-add-card-v1.15'
 ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.15.zip'
 
-VERSION = '1.19'
+VERSION = '1.20'
 CUE_KEY = "4552D45005DFE94964893F4925EC747D3D591401E060ED8B3D58BE5721C81295"
 
 # 程序与数据：全部进 app\（HERE = app\，addcard.py 里所有 HERE 相对文件都跟着走）
@@ -193,6 +193,10 @@ def build(out):
 
     for name in APP_FILES:
         shutil.copy2(SRC / name, app / name)
+    # 共享存档备份机制（统一配置在 save-backup.json）
+    save_backup_dir = STUDIO / 'src' / 'shared' / 'base' / 'libs'
+    shutil.copy2(save_backup_dir / 'save_backup.py', app / 'save_backup.py')
+    shutil.copy2(save_backup_dir / 'save-backup.json', app / 'save-backup.json')
     paths = tool_paths()
     cue_exe = paths.cue_exe()
     if not cue_exe.is_file():

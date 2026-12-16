@@ -197,6 +197,10 @@ def _pick_root():
 
 ROOT = _pick_root()
 STUDIO = HERE.parents[2]                # EF27-Studio（开发树）；发行包里 app 的上一级
+for _import_dir in (HERE, STUDIO / "src" / "shared" / "base" / "libs"):
+    if _import_dir.is_dir() and str(_import_dir) not in sys.path:
+        sys.path.append(str(_import_dir))
+import save_backup                       # noqa: E402
 os.environ.setdefault("EF27_GAME_ROOT", str(ROOT))
 DB = Path(os.environ.get("EF27_ADD_CARD_DB") or (ROOT / "data" / "gateway" / "my-team.sqlite3"))
 PREVIEWS = ROOT / "data" / "gateway" / "growth-card-previews.json"
@@ -204,10 +208,9 @@ PRESETS = ROOT / "studio" / "resources" / "native-card-presets.json"
 CATALOG = ROOT / "studio" / "resources" / "catalog.json"
 BACKUPS = HERE / "backups"
 LOG = HERE / "logs" / "app.log"
-KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.19"
+VERSION = "1.20"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
@@ -1154,31 +1157,16 @@ def load_rows():
 
 
 def backup():
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    target = BACKUPS / ("my-team-%s.sqlite3" % stamp)
-    shutil.copy2(DB, target)
-    for suffix in ("-wal", "-shm"):
-        src = Path(str(DB) + suffix)
-        if src.exists():
-            shutil.copy2(src, Path(str(target) + suffix))
-    if target.stat().st_size < 1024:
-        raise RuntimeError("备份文件异常小，停止操作")
+    target = save_backup.backup(DB, BACKUPS, "my-team-{stamp}.sqlite3",
+                                glob_pattern="my-team-*.sqlite3", min_size=1024)
     log("备份存档 -> %s" % target.name)
     return target
 
 
-def prune_backups(keep=KEEP_BACKUPS):
-    """只保留最近 keep 份备份（按文件名时间戳）。"""
-    try:
-        files = sorted(BACKUPS.glob("my-team-*.sqlite3"))
-        for f in files[:-keep] if len(files) > keep else []:
-            for suffix in ("", "-wal", "-shm"):
-                path = Path(str(f) + suffix)
-                if path.exists():
-                    path.unlink()
-    except OSError:
-        pass
+def prune_backups(keep_baseline=None, keep_latest=None):
+    """按统一配置轮转存档备份：最老的初始存档 N 份 + 最新 N 份。"""
+    return save_backup.prune(BACKUPS, "my-team-*.sqlite3",
+                             keep_baseline=keep_baseline, keep_latest=keep_latest)
 
 
 def build_payload(card_id, conn):

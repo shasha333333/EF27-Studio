@@ -10,9 +10,10 @@ r"""存档侧公共库：加卡实例 / 删卡级联 / 备份。
 """
 import json
 import os
-import shutil
 import sqlite3
 import time
+
+import save_backup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -58,14 +59,10 @@ def connect(readonly=False):
 
 
 def backup(tag='save'):
-    os.makedirs(BACKUP_DIR, exist_ok=True)
-    stamp = time.strftime('%Y%m%d-%H%M%S')
-    dst = os.path.join(BACKUP_DIR, 'my-team.%s.%s.sqlite3' % (tag, stamp))
-    shutil.copy2(SAVE, dst)
-    for sfx in ('-wal', '-shm'):
-        if os.path.isfile(SAVE + sfx):
-            shutil.copy2(SAVE + sfx, dst + sfx)
-    return dst
+    """写前备份（含 -wal/-shm），按统一配置轮转；返回备份路径。"""
+    dst = save_backup.backup(SAVE, BACKUP_DIR, 'my-team.{tag}.{stamp}.sqlite3',
+                             glob_pattern='my-team.*.sqlite3', tag=tag)
+    return str(dst)
 
 
 def _bump_serial(con, serials):

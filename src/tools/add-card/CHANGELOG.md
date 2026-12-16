@@ -1,5 +1,9 @@
 # add-card 变更记录
 
+## 1.20
+
+- 存档备份改为共享机制：写入前备份 `backups\my-team-<时间>.sqlite3`（含 `-wal`/`-shm`），按统一配置保留最老初始 1 份 + 最新 2 份（此前保留最近 10 份）。
+
 ## 1.19
 
 - 发行 ZIP 改用 Studio 统一命名：`养成版{edition_version}--{tool_name}{version}@{author}.zip`。

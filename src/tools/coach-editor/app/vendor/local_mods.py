@@ -42,6 +42,8 @@ import tempfile
 import time
 import zipfile
 
+import save_backup
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -485,13 +487,12 @@ def _strip(text):
 def backup_save_once_per_day():
     if not os.path.isfile(SAVE):
         return None
-    os.makedirs(BACKUP_DIR, exist_ok=True)
-    dst = os.path.join(BACKUP_DIR, '%s-my-team.sqlite3.bak' % time.strftime('%Y%m%d'))
-    if os.path.exists(dst):
-        return dst
-    for suf in ('', '-wal', '-shm'):
-        if os.path.isfile(SAVE + suf):
-            shutil.copy2(SAVE + suf, dst + suf)
+    today = time.strftime('%Y%m%d')
+    dst = os.path.join(BACKUP_DIR, '%s-my-team.sqlite3.bak' % today)
+    if not os.path.exists(dst):
+        dst = str(save_backup.snapshot(SAVE, BACKUP_DIR,
+                                       '{stamp}-my-team.sqlite3.bak', stamp=today))
+    save_backup.prune(BACKUP_DIR, '*-my-team.sqlite3.bak')
     return dst
 
 

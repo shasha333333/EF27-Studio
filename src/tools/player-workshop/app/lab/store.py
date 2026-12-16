@@ -155,6 +155,8 @@ for _p in (os.path.join(ROOT, 'runtime'),
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 
+import save_backup  # noqa: E402
+
 
 def _env_path(name):
     """读取路径覆盖变量：只有模拟模式允许，且必须在本轮隔离根内。"""
@@ -914,8 +916,9 @@ def _repack(c, changes):
 # 按「cpk 备份在前、存档备份在后 3 分钟内」近似配对，配对结果标 `approx`。
 
 BACKUP_INDEX = os.path.join(BACKUP_DIR, 'index.json')
-BASELINE_KEEP = 1        # 最老的一份（加卡前）永远留着
-LATEST_KEEP = 2          # 最新 N 份
+_SAVE_BACKUP_POLICY = save_backup.policy()
+BASELINE_KEEP = _SAVE_BACKUP_POLICY['keep_baseline']   # 最老的初始存档
+LATEST_KEEP = _SAVE_BACKUP_POLICY['keep_latest']       # 最新 N 份
 CPK_BAK_RE = re.compile(r'^(?P<name>.+)\.(?P<stamp>\d{8}-\d{6})\.bak$')
 SAVE_BAK_RE = re.compile(r'^my-team\.(?P<tag>[^.]+)\.(?P<stamp>\d{8}-\d{6})\.sqlite3$')
 
@@ -1126,10 +1129,11 @@ def restore_save(src):
 
 def prune_backups(keep_latest=LATEST_KEEP, keep_baseline=BASELINE_KEEP, dry_run=True):
     """备份轮转：留最老的 `keep_baseline` 份 + 最新 `keep_latest` 份，其余删掉。"""
-    pairs = backup_pairs()
-    keep = set(p['stamp'] for p in pairs[:max(int(keep_latest), 0)])
-    if keep_baseline and pairs:
-        keep.update(p['stamp'] for p in pairs[-int(keep_baseline):])
+    pairs = backup_pairs()             # 新 → 旧
+    ordered = list(reversed(pairs))    # 旧 → 新
+    keep_idx = save_backup.keep_indices(len(ordered), keep_latest=keep_latest,
+                                        keep_baseline=keep_baseline)
+    keep = set(ordered[i]['stamp'] for i in keep_idx)
     drop = [p for p in pairs if p['stamp'] not in keep]
     files = []
     for p in drop:
@@ -2030,14 +2034,9 @@ def _save_state(sha):
 def _backup_save(tag='save', stamp=None, op=None):
     if SIMULATION:
         return None             # 隔离现场不做备份
-    os.makedirs(BACKUP_DIR, exist_ok=True)
     stamp = stamp or _op_stamp()
-    dst = os.path.join(BACKUP_DIR, 'my-team.%s.%s.sqlite3' % (tag, stamp))
-    _assert_sim_path(dst, 'backup:save')
-    shutil.copy2(SAVE, dst)
-    for sfx in ('-wal', '-shm'):
-        if os.path.isfile(SAVE + sfx):
-            shutil.copy2(SAVE + sfx, dst + sfx)
+    dst = os.fspath(save_backup.snapshot(
+        SAVE, BACKUP_DIR, 'my-team.{tag}.{stamp}.sqlite3', stamp=stamp, tag=tag))
     _index_note(stamp, op=op or tag, save=os.path.basename(dst))
     return dst
 

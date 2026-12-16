@@ -7,6 +7,7 @@
 - [x] 统一更新现行 `docs\`、`.dsh\skills\`、工具 README 中的旧路径（`work\ef27-*` → `src\tools\*` / `src\shared\base`）
 - [x] 四个工具发行打包与正式发版：add-card 1.15、card-redraw 0.12、coach-editor 0.5.1、player-workshop 0.12（产物在 `dist\`）
 - [x] SKILLS / AGENT / README / TODO 文档重构落地
+- [x] 统一存档备份机制：共享 `save_backup.py` + `save-backup.json`（写前快照，保留最老初始 1 份 + 最新 2 份），接入 add-card / coach-editor / player-workshop
 - [ ] `src\research\` 历史探针按需恢复路径（当前仅存档）
 
 ## V3 状态待补

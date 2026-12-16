@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 
 import coach_link_edit as cle  # noqa: E402
 import live_publish  # noqa: E402
+import save_backup  # noqa: E402
 
 nc = cle.nc
 LINK = cle.LINK
@@ -87,20 +88,16 @@ def set_save_slot(coach_id, slot, lid, dry_run):
         raise SystemExit('教练 %s 的 ability_id 不合法' % coach_id)
     print('教练 %s ability_id: %s -> %s' % (coach_id, ids, ids[:slot] + [lid] + ids[slot + 1:]))
     if not dry_run:
-        os.makedirs(BACKUPS, exist_ok=True)
-        stamp = time.strftime('%Y%m%d-%H%M%S')
-        bak = os.path.join(BACKUPS, 'my-team.sqlite3.coachlink-%s.bak' % stamp)
-        shutil.copy2(SAVE, bak)
-        for suffix in ('-wal', '-shm'):
-            if os.path.isfile(SAVE + suffix):
-                shutil.copy2(SAVE + suffix, bak + suffix)
+        bak = save_backup.backup(SAVE, BACKUPS,
+                                 'my-team.sqlite3.coachlink-{stamp}.bak',
+                                 glob_pattern='my-team.sqlite3.coachlink-*.bak')
         ids[slot] = lid
         con.execute('UPDATE coaches SET json=? WHERE coach_id=?',
                     (json.dumps(doc, ensure_ascii=False, separators=(',', ':')), coach_id))
         con.commit()
         back = json.loads(con.execute('SELECT json FROM coaches WHERE coach_id=?', (coach_id,)).fetchone()[0])
         print('  回读 ability_id =', back.get('ability_id'))
-        print('  备份', os.path.basename(bak))
+        print('  备份', os.path.basename(str(bak)))
     con.close()
 
 

@@ -5,7 +5,7 @@
 - 工具目录：`src\tools\add-card\`
 - 入口：双击 `打开加卡器.cmd`；CLI 用游戏自带 Python：`python -B addcard.py --help`
 - 安全门：见 `AGENT.md`（写存档/CPK 前必须完全退出游戏与网关）。
-- 共享存档 / serial 实现：`src\shared\base\libs\savekit.py`
+- 共享存档 / serial 实现：`src\shared\base\libs\savekit.py`；写前存档备份：`save_backup.py`（保留策略见同目录 `save-backup.json`）
 - 版本：以 `release.json`、`--version` 和 `CHANGELOG.md` 为准。
 
 批量造卡（名单 → person → 普卡预填 → 卡面）不在加卡器里，见 `src\tools\player-workshop\技术路线.md`。
@@ -49,7 +49,7 @@
 ## 4. 坑
 
 - **写存档要完全权限**：`data\gateway\` 和 `src\tools\add-card\backups\` 在受限沙箱下拒绝写入；`--dry`/`--list` 用副本存档即可。
-- **先退游戏与网关**（8086）；工具会自动备份，但备份后要确认文件真写出来（出过 0 字节备份）。
+- **先退游戏与网关**（8086）；工具会在写前自动备份到 `backups\my-team-<时间>.sqlite3`（含 `-wal`/`-shm`），按统一配置保留最老初始 1 份 + 最新 2 份。
 - **`gameplayer_id.serial` 不能写 0**：症状是「卡能显示、完全升不了级」，网关日志 `GrowthError: 该球员尚未签下`。
 - 只从模板池加卡；参考集有、模板池没有的卡会被拒。
 - 改 `addcard.py` / `club-zh-extra.json` / `league-zh.json` 后要重开工具。

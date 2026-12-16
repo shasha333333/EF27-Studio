@@ -180,7 +180,7 @@ components\custom-link-<编号>.json
 
 ## 存档写入
 
-- 每次写盘前快照到 `_data\backups\coach-editor\my-team-<时间>.sqlite3`（含 `-wal`/`-shm`）；
+- 每次写盘前快照到 `_data\backups\coach-editor\my-team-<时间>.sqlite3`（含 `-wal`/`-shm`）；按统一配置保留最老初始 1 份 + 最新 2 份（`src\shared\base\libs\save_backup.py` + `save-backup.json`）；
 - 写前检查 8086 与 `eFootball.exe`，游戏在运行就拒绝；写后回读校验。
 
 ## 打包

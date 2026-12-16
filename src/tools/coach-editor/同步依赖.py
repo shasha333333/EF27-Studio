@@ -16,6 +16,8 @@ VENDOR = os.path.join(HERE, 'app', 'vendor')
 SOURCES = [
     (os.path.join(STUDIO, 'src', 'shared', 'base', 'libs', 'local_mods.py'), 'local_mods.py'),
     (os.path.join(STUDIO, 'src', 'shared', 'base', 'libs', 'live_publish.py'), 'live_publish.py'),
+    (os.path.join(STUDIO, 'src', 'shared', 'base', 'libs', 'save_backup.py'), 'save_backup.py'),
+    (os.path.join(STUDIO, 'src', 'shared', 'base', 'libs', 'save-backup.json'), 'save-backup.json'),
     (os.path.join(HERE, 'app', 'vendor', 'coach_link_edit.py'), 'coach_link_edit.py'),
 ]
 
