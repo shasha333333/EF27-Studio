@@ -49,10 +49,10 @@ def tool_paths():
         sys.path.insert(0, str(PKG.parent))
     from cardrender import cue_env
     return cue_env
-OUT = STUDIO / 'dist' / 'ef27-add-card-v1.14'
-ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.14.zip'
+OUT = STUDIO / 'dist' / 'ef27-add-card-v1.15'
+ZIP = STUDIO / 'dist' / 'efb27养成版V3--加卡器v1.15.zip'
 
-VERSION = '1.14'
+VERSION = '1.15'
 CUE_KEY = "4552D45005DFE94964893F4925EC747D3D591401E060ED8B3D58BE5721C81295"
 
 # 程序与数据：全部进 app\（HERE = app\，addcard.py 里所有 HERE 相对文件都跟着走）

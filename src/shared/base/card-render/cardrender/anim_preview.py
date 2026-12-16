@@ -23,7 +23,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STUDIO = HERE.parents[4]                                        # 开发树：EF27-Studio
+from cardrender_paths import studio_root
+STUDIO = studio_root(HERE)
 ROOT = Path(os.environ.get('EF27_GAME_ROOT') or HERE.parents[3])   # 发行包里 addcard 用 EF27_GAME_ROOT 指到游戏根（cue4parse -i 要用）
 sys.path.insert(0, str(HERE))
 

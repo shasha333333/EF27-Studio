@@ -14,7 +14,8 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STUDIO = HERE.parents[4]                       # 开发树：EF27-Studio
+from cardrender_paths import studio_root
+STUDIO = studio_root(HERE)
 TOOL_CONFIG = 'src/shared/base/tool-paths.json'
 
 

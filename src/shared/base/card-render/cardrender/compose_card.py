@@ -22,8 +22,9 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('EF27_GAME_ROOT') or HERE.parents[3])   # 游戏根（发行包由入口设置 EF27_GAME_ROOT）
-STUDIO = HERE.parents[4]                                        # 开发树：EF27-Studio
 sys.path.insert(0, str(HERE))
+from cardrender_paths import studio_root
+STUDIO = studio_root(HERE)
 import cardface  # noqa: E402
 
 CACHE = Path(os.environ.get('EF27_CARD_ART_CACHE') or (STUDIO / 'src' / 'tools' / 'add-card' / 'art-cache'))

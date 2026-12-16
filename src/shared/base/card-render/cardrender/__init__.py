@@ -17,7 +17,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STUDIO = HERE.parents[4]          # 开发树：EF27-Studio；发行包由入口设置 EF27_GAME_ROOT
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from cardrender_paths import studio_root
+
+STUDIO = studio_root(HERE)         # 开发树返回 checkout；发行包返回 EF27_GAME_ROOT
 if not os.environ.get('EF27_GAME_ROOT'):
     try:
         _hint = (STUDIO / 'root-path.txt').read_text(encoding='utf-8').strip().strip('"')
@@ -27,8 +31,6 @@ if not os.environ.get('EF27_GAME_ROOT'):
         raise RuntimeError('找不到游戏根目录：设置 EF27_GAME_ROOT，或在 %s\\root-path.txt 写入游戏根' % STUDIO)
     os.environ['EF27_GAME_ROOT'] = _hint
 ROOT = Path(os.environ['EF27_GAME_ROOT'])
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
 
 def _load(name):
