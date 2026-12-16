@@ -15,7 +15,7 @@
   ],
   "version_check": {
     "command": "python app/addcard.py --version",
-    "expected": "v{version}（"
+    "expected": "v{version}"
   },
   "commands": {
     "pack": {
