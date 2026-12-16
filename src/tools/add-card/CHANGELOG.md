@@ -1,5 +1,9 @@
 # add-card 变更记录
 
+## 1.17
+
+- 新增一键满级：按 `growth-card-previews.json` 的 `maximum` 写满级等级、经验曲线、能力数组和 `careerplan` 加点记录；`--max-level`（加卡器新增）/ `--max-level all`（存档全部）/ `--max-level 卡号...`（指定卡），GUI「更多」菜单同入口。缺少满级预览数据或基准不一致的卡会自动跳过。
+
 ## 1.16
 
 - 动效帧缓存改为 WebP（保留透明通道），并新增动效缓存 768 MB、`art-cache` 64 MB 的大小上限与按时间淘汰；解码后清掉 `anim\src` 原始导出。

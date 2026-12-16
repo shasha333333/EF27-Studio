@@ -37,6 +37,8 @@
 
 **增能照抄模板**；要清空模板自带的增能，必须同时改 `parameters[144]/[145]`（及 careerplan 同下标）。
 
+**一键满级**：`--max-level` 处理加卡器新增的卡，`--max-level all` 处理存档全部卡，`--max-level 卡号...` 处理指定卡；GUI 在「更多」菜单。会写入满级 `level_info`、`_level_training_curve`、`parameters` 和 `careerplan` 加点记录（不写 `_overall`）；缺少满级预览数据的卡跳过。
+
 ## 3. 卡种与数据源
 
 - 卡种按 `code = (player_id >> 40) & 0xFF`：0 Standard、16 Legendary、48–51 POTW/POTM/POTS/POTD、64 Featured、80 Epic、81 BigTime、96 Highlight、97 ShowTime（覆盖表 `card-type-codes.json`）。

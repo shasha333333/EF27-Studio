@@ -1427,6 +1427,31 @@ def gui():
         ttk.Button(bar, text="关闭", command=win.destroy).pack(side="right")
         reload2()
 
+    def do_max_level(all_players):
+        label = "存档内全部球员" if all_players else "加卡器新增的球员"
+        if not messagebox.askyesno(
+                "确认一键满级",
+                "把%s写到满级并自动分配训练点？\n（会先备份存档；无预览满级数据或已满级的卡会跳过）" % label):
+            return
+        try:
+            res = max_level_players(all_players=all_players)
+            msg = "已写入 %d 张满级" % len(res.get("changed") or [])
+            bk = res.get("backup")
+            if bk:
+                msg += "\n备份：%s" % bk.name
+            sk = res.get("skipped") or []
+            if sk:
+                counts = {}
+                for _cid, why in sk:
+                    counts[why] = counts.get(why, 0) + 1
+                msg += "\n跳过 %d 张：%s" % (
+                    len(sk), "、".join("%s×%d" % (k, v) for k, v in
+                                      sorted(counts.items(), key=lambda x: -x[1])[:5]))
+            messagebox.showinfo("完成", msg + "\n重启游戏后生效。")
+            refresh()
+        except Exception as e:
+            messagebox.showerror("失败", str(e))
+
     def show_payload():
         """查看选中卡最终将写入的 payload（只读，便于排查字段问题）。"""
         sel = tv.selection()
@@ -1500,6 +1525,9 @@ def gui():
     more.add_command(label="打开备份目录",
                      command=lambda: os.startfile(BACKUPS) if BACKUPS.exists() else None)
     more.add_command(label="打开日志", command=lambda: os.startfile(LOG) if LOG.exists() else None)
+    more.add_separator()
+    more.add_command(label="一键满级：加卡器新增…", command=lambda: do_max_level(False))
+    more.add_command(label="一键满级：存档全部…", command=lambda: do_max_level(True))
     more.add_separator()
     more.add_command(label="撤销全部改队…", command=lambda: do_revert_edits(),
                      foreground=C["danger"])

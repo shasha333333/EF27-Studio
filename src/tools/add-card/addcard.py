@@ -207,7 +207,7 @@ LOG = HERE / "logs" / "app.log"
 KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.16"
+VERSION = "1.17"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
@@ -605,6 +605,148 @@ def level_curve(limit):
     while len(costs) < limit + 1:
         costs.append(costs[-1] + max(1, (costs[-1] - costs[-2]) * 105 // 100))
     return costs
+
+
+def careerplan_cost(count):
+    """训练点数花费：n + max(0,n-4) + max(0,n-8) + ...（每 4 档加价）。"""
+    n = int(count or 0)
+    total = 0
+    while n > 0:
+        total += n
+        n -= 4
+    return total
+
+
+def _max_level_plan(cid, payload, previews):
+    """从成长预览的 maximum 取满级加点与能力；校验预算和基准后返回方案或原因。"""
+    info = payload.get("level_info") or {}
+    limit = info.get("level_limit")
+    if type(limit) is not int or limit <= 1:
+        return None, "等级上限为 1"
+    card = previews.get(str(cid)) if isinstance(previews, dict) else None
+    mx = card.get("maximum") if isinstance(card, dict) else None
+    if not isinstance(mx, dict):
+        return None, "没有预览满级数据"
+    if type(mx.get("level")) is not int or mx.get("level") != limit:
+        return None, "预览满级等级与上限不一致"
+    training = mx.get("training")
+    params = mx.get("parameters")
+    if not isinstance(training, dict) or not _all_ints(params, 147):
+        return None, "预览缺少满级加点或能力"
+    counts = {}
+    for g, n in training.items():
+        if type(n) is not int or n < 0 or n > 40:
+            return None, "预览加点数值异常"
+        if n:
+            counts[g] = n
+    if sum(careerplan_cost(n) for n in counts.values()) != 2 * (limit - 1):
+        return None, "预览加点与等级预算不一致"
+    base = payload.get("_careerplan_base_parameters")
+    if not _all_ints(base, 147):
+        if type(info.get("level")) is not int or info.get("level") != 1:
+            return None, "缺少成长基准"
+        base = list(payload.get("parameters") or [])
+        if not _all_ints(base, 147):
+            return None, "缺少能力数组"
+    try:
+        doc = json.loads(card.get("source") or "[]")
+    except (ValueError, TypeError):
+        doc = None
+    if isinstance(doc, list) and doc and isinstance(doc[0], dict):
+        ba = doc[0].get("base_abilities")
+        if isinstance(ba, dict):
+            for k, v in ba.items():
+                i = int(k)
+                if i < 147 and base[i] != v:
+                    return None, "预览基准与当前能力不一致"
+    ability_indices = set()
+    if isinstance(doc, list) and len(doc) > 1 and isinstance(doc[1], list):
+        for g in doc[1]:
+            if isinstance(g, dict) and isinstance(g.get("indices"), list):
+                ability_indices.update(i for i in g["indices"]
+                                       if type(i) is int and 0 <= i < 147)
+    if not ability_indices or not _all_ints(payload.get("parameters"), 147):
+        return None, "预览缺少训练分组或能力数组"
+    return {"counts": counts, "parameters": params, "base": base,
+            "abilities": ability_indices}, None
+
+
+def max_level_players(ids=None, all_players=False):
+    """把目标球员写到满级并自动分配训练点；ids=None 时默认只处理加卡器新增的卡。"""
+    if game_running():
+        raise RuntimeError("游戏或网关仍在运行，请完全退出")
+    wanted = {int(x) for x in ids} if ids else None
+    with connect(readonly=True) as con:
+        rows = con.execute("select id, serial, source, json from gameplayers order by serial").fetchall()
+        cps = {}
+        for cid, serial, category, points in con.execute(
+                "select id, serial, category, points from careerplan"):
+            cps.setdefault((int(cid), int(serial)), {})[category] = int(points or 0)
+    try:
+        previews = json.load(open(PREVIEWS, encoding="utf-8")).get("cards") or {}
+    except (OSError, ValueError):
+        previews = {}
+    changes, skipped = [], []
+    for cid, serial, source, js in rows:
+        cid, serial = int(cid), int(serial)
+        if wanted is not None:
+            if cid not in wanted:
+                continue
+        elif not all_players and source != "addcard-tool":
+            continue
+        try:
+            payload = json.loads(js or "{}")
+        except ValueError:
+            skipped.append((cid, "payload 无效"))
+            continue
+        info = payload.get("level_info") or {}
+        limit = info.get("level_limit")
+        if type(limit) is not int or limit <= 1:
+            skipped.append((cid, "等级上限为 1"))
+            continue
+        spent = sum(cps.get((cid, serial), {}).values())
+        if (type(info.get("level")) is int and info["level"] >= limit
+                and type(info.get("customize_point")) is int and info["customize_point"] == 0
+                and spent == 2 * (limit - 1)):
+            skipped.append((cid, "已经满级"))
+            continue
+        plan, reason = _max_level_plan(cid, payload, previews)
+        if plan is None:
+            skipped.append((cid, reason))
+            continue
+        curve = level_curve(limit)
+        info = dict(info)
+        info.update(level=limit, level_limit=limit, exp_current_level=0,
+                    exp_to_next_level=0, exp_total=sum(curve[:limit + 1]), customize_point=0)
+        payload["level_info"] = info
+        payload["_careerplan_base_parameters"] = list(plan["base"])
+        params = list(payload["parameters"])
+        for i in plan["abilities"]:
+            params[i] = plan["parameters"][i]
+        payload["parameters"] = params
+        payload["_level_training_curve"] = curve
+        changes.append((cid, serial, payload, plan["counts"]))
+    if not changes:
+        return {"changed": [], "skipped": skipped, "backup": None}
+    bk = backup()
+    con = connect()
+    try:
+        at = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
+        for cid, serial, payload, counts in changes:
+            con.execute("delete from careerplan where id=? and serial=?", (cid, serial))
+            for g, n in counts.items():
+                con.execute("insert into careerplan(id,serial,category,points,at) values(?,?,?,?,?)",
+                            (cid, serial, g, careerplan_cost(n), at))
+            con.execute("update gameplayers set json=? where id=? and serial=?",
+                        (json.dumps(payload, ensure_ascii=False, separators=(",", ":")), cid, serial))
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+    return {"changed": [(cid, serial) for cid, serial, _, _ in changes],
+            "skipped": skipped, "backup": bk}
 
 
 _base_names = None
@@ -2502,6 +2644,14 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "--repair":
         fixed, checked = repair_added()
         print("fixed", fixed, "checked", checked)
+    elif len(sys.argv) > 1 and sys.argv[1] == "--max-level":
+        args = sys.argv[2:]
+        all_players = len(args) == 1 and args[0] == "all"
+        ids = None if (all_players or not args) else args
+        res = max_level_players(ids=ids, all_players=all_players)
+        bk = res.get("backup")
+        print("maxed", res.get("changed"), "skipped", res.get("skipped"),
+              "backup", bk.name if bk else None)
     elif len(sys.argv) > 2 and sys.argv[1] in ("--hide", "--unhide"):
         if sys.argv[1] == "--hide":
             total, added, removed = update_hidden(add_ids=sys.argv[2:])
