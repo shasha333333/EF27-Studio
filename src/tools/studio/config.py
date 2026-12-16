@@ -26,6 +26,12 @@ class StudioConfig:
     def __init__(self, studio_root=None):
         self.studio_root = Path(studio_root or STUDIO_ROOT)
         self.file = self.studio_root / 'config' / 'studio.toml'
+        self.release_file = self.studio_root / 'config' / 'release.json'
+        self.release_example = self.studio_root / 'config' / 'release.example.json'
+        self.author = ''
+        self.edition_version = ''
+        self._release_doc = None
+        self._release_path = None
         if not self.file.is_file():
             raise ConfigError('缺少 Studio 配置：%s（可从 config/studio.example.toml 复制创建）' % self.file)
         try:
@@ -63,6 +69,56 @@ class StudioConfig:
                     raise ConfigError('Studio 配置 paths.%s 必须是绝对路径或使用 {game_root}：%r' % (key, text))
                 text = os.path.normpath(text)
             self._paths[full_key] = text
+        self._load_release_config()
+        self._sync_edition_version()
+
+    def _load_release_config(self):
+        for path in (self.release_file, self.release_example):
+            if not path.is_file():
+                continue
+            try:
+                doc = json.loads(path.read_text(encoding='utf-8'))
+            except (OSError, ValueError) as exc:
+                raise ConfigError('读不了发布配置：%s（%s）' % (path, exc))
+            if not isinstance(doc, dict):
+                raise ConfigError('发布配置必须是对象：%s' % path)
+            for key in ('author', 'edition_version'):
+                if key in doc and not isinstance(doc[key], str):
+                    raise ConfigError('发布配置的 %s 必须是字符串：%s' % (key, path))
+            self._release_doc = dict(doc)
+            self._release_path = path
+            self.author = doc.get('author', '')
+            self.edition_version = doc.get('edition_version', '')
+            return
+
+    def _write_release_config(self):
+        if not isinstance(self._release_doc, dict):
+            return
+        doc = dict(self._release_doc)
+        doc['edition_version'] = self.edition_version
+        tmp = self.release_file.with_name(self.release_file.name + '.tmp')
+        tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        os.replace(tmp, self.release_file)
+
+    def _sync_edition_version(self):
+        """从游戏根 growth-update.json 同步养成版版本号，并维护本地发布配置。"""
+        if self._release_path is None:
+            return
+        update = Path(self.path('paths.game_root')) / 'growth-update.json'
+        try:
+            doc = json.loads(update.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return
+        version = doc.get('version') if isinstance(doc, dict) else None
+        if not isinstance(version, str) or not version.strip():
+            return
+        version = version.strip()
+        changed = version != self.edition_version
+        if not changed and self.release_file.is_file():
+            return
+        self.edition_version = version
+        self._release_doc['edition_version'] = version
+        self._write_release_config()
 
     def path(self, key):
         if key not in self._paths:
@@ -72,11 +128,23 @@ class StudioConfig:
     def keys(self):
         return sorted(self._paths)
 
-    def render(self, text, *, version=None, output=None):
+    def render(self, text, *, version=None, output=None, tool_name=None):
         if not isinstance(text, str):
             raise ConfigError('模板必须是字符串')
         value = text.replace('{game_root}', self.game_root)
         value = value.replace('{studio_root}', str(self.studio_root))
+        if '{edition_version}' in value:
+            if not self.edition_version:
+                raise ConfigError('发布配置缺少 edition_version')
+            value = value.replace('{edition_version}', str(self.edition_version))
+        if '{author}' in value:
+            if not self.author:
+                raise ConfigError('发布配置缺少 author')
+            value = value.replace('{author}', str(self.author))
+        if '{tool_name}' in value:
+            if tool_name is None or not str(tool_name).strip():
+                raise ConfigError('release.json 缺少 name（模板需要 tool_name）')
+            value = value.replace('{tool_name}', str(tool_name))
         if '{version}' in value:
             if version is None:
                 raise ConfigError('模板需要 version 但没有提供：%s' % text)
@@ -90,7 +158,7 @@ class StudioConfig:
             raise ConfigError('模板含不支持的占位符 %s：%s' % (remain.group(0), text))
         return value
 
-    def command(self, template, *, version=None, output=None):
+    def command(self, template, *, version=None, output=None, tool_name=None):
         """把命令模板解析成 argv。占位符先按 token 替换，避免路径空格破坏参数。"""
         if not isinstance(template, str) or not template.strip():
             raise ConfigError('命令模板必须是非空字符串')
@@ -100,7 +168,7 @@ class StudioConfig:
             raise ConfigError('命令模板无法解析：%s（%s）' % (template, exc))
         if not tokens:
             raise ConfigError('命令模板为空')
-        argv = [self.render(tok, version=version, output=output) for tok in tokens]
+        argv = [self.render(tok, version=version, output=output, tool_name=tool_name) for tok in tokens]
         if argv and argv[0].lower() in ('python', 'python.exe'):
             argv[0] = self.path('paths.python')
         return argv
@@ -120,6 +188,8 @@ def _validate_release_spec(spec, release_path):
         raise ConfigError('release.json 必须是对象：%s' % release_path)
     if not isinstance(spec.get('id'), str) or not spec.get('id'):
         raise ConfigError('%s 缺少 id' % release_path)
+    if 'name' in spec and spec.get('name') is not None and not isinstance(spec.get('name'), str):
+        raise ConfigError('%s 的 name 必须是字符串' % release_path)
     for key in ('version', 'package_root', 'entry'):
         if key in spec and spec.get(key) is not None and not isinstance(spec.get(key), str):
             raise ConfigError('%s 的 %s 必须是字符串' % (release_path, key))

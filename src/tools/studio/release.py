@@ -92,13 +92,15 @@ class ReleaseRunner:
                 or not isinstance(pack.get('output'), str):
             raise ConfigError('release.json 的 commands.pack 需要 command/output')
         out_template = pack['output']
-        out_rendered = self.cfg.render(out_template, version=self.version, output=str(staging))
+        out_rendered = self.cfg.render(out_template, version=self.version, output=str(staging),
+                                       tool_name=self.spec.get('name'))
         out_path = Path(out_rendered)
         if not out_path.is_absolute():
             out_path = (staging / out_path).resolve()
         if out_path.exists():
             raise ReleaseError('打包前输出位置已存在同名文件（拒绝覆盖/删除）：%s' % out_path)
-        argv = self.cfg.command(pack['command'], version=self.version, output=str(staging))
+        argv = self.cfg.command(pack['command'], version=self.version, output=str(staging),
+                                tool_name=self.spec.get('name'))
         env = child_env(self.cfg, self.spec, inject_config_env=True)
         proc = run_command(argv, cwd=self.tool_dir, env=env)
         if proc.returncode != 0:
@@ -253,7 +255,8 @@ class ReleaseRunner:
                     if name.startswith(('/', '\\')) or '..' in p.parts or (p.drive and p.drive != ''):
                         raise ReleaseError('ZIP 内含不安全路径：%s' % name)
                 zf.extractall(extract)
-            pkg_rel = self.cfg.render(self.spec['package_root'], version=self.version)
+            pkg_rel = self.cfg.render(self.spec['package_root'], version=self.version,
+                                      tool_name=self.spec.get('name'))
             pkg_root = (extract / pkg_rel).resolve()
             try:
                 common = os.path.commonpath([str(pkg_root), str(extract.resolve())])
@@ -261,15 +264,18 @@ class ReleaseRunner:
                 common = ''
             if os.path.normcase(common) != os.path.normcase(str(extract.resolve())) or not pkg_root.is_dir():
                 raise ReleaseError('ZIP 解压后找不到 package_root：%s' % pkg_rel)
-            entry = self.cfg.render(self.spec['entry'], version=self.version)
+            entry = self.cfg.render(self.spec['entry'], version=self.version,
+                                    tool_name=self.spec.get('name'))
             if not (pkg_root / entry).is_file():
                 raise ReleaseError('包内入口文件不存在：%s' % entry)
             env = child_env(self.cfg, self.spec, inject_config_env=True)
             vc = self.spec['version_check']
-            argv = self.cfg.command(vc['command'], version=self.version)
+            argv = self.cfg.command(vc['command'], version=self.version,
+                                    tool_name=self.spec.get('name'))
             proc = run_command(argv, cwd=pkg_root, env=env)
             out = (proc.stdout or '') + (proc.stderr or '')
-            expected = self.cfg.render(vc['expected'], version=self.version)
+            expected = self.cfg.render(vc['expected'], version=self.version,
+                                       tool_name=self.spec.get('name'))
             if proc.returncode != 0 or expected not in out:
                 raise ReleaseError('包内版本检查失败（退出码 %s）：期望包含 %r；输出：%s'
                                    % (proc.returncode, expected, redact(out)[-1200:]))

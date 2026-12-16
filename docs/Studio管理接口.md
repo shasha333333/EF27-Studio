@@ -14,6 +14,13 @@
 - 键名统一为 `paths.*`，支持 `{game_root}` 与 `{studio_root}` 占位符；其他路径必须是绝对路径或用占位符展开后的绝对路径。
 - 当前键：`paths.game_root`、`paths.python`、`paths.cue4parse`、`paths.ffmpeg`、`paths.usmap`、`paths.oodle`、`paths.native_cpk`、`paths.retoc`、`paths.shared_base`，以及游戏/Studio 路径 `paths.save_db`、`paths.game_cpk_dir`、`paths.game_download_dir`、`paths.game_pak_dir`、`paths.game_mods_dir`、`paths.studio_resources`、`paths.studio_pc_resources`、`paths.game_releases_dir`。
 
+### `config/release.example.json` / `config/release.json`
+
+- 发布命名的统一配置；`release.example.json` 进 git，`release.json` 是本机配置、不进 git。
+- 字段：`format`、`author`、`edition_version`。
+- 每次加载 Studio 配置时，会读取 `paths.game_root\growth-update.json` 的 `version`；与配置不同就自动写回 `release.json` 的 `edition_version`（当前为 `V3.1`），无需手工维护。
+- 提供 ZIP 命名占位符：`{edition_version}`、`{tool_name}`、`{author}`；当前统一命名为 `养成版{edition_version}--{tool_name}{version}@{author}.zip`。
+
 ### `config/dependencies.json`
 
 依赖 ID 的定义和期望状态只维护在这里；`release.json` 只写依赖 ID。
@@ -53,7 +60,7 @@
 
 | 字段 | 说明 |
 |---|---|
-| `id` / `version` | 工具 ID 与版本。本阶段保留多处版本号，Release 预检比对 `release.json`、`addcard.py`、`打包.py`，不一致为 FAIL。 |
+| `id` / `name` / `version` | 工具 ID、发布显示名（用于 `{tool_name}`）与版本。本阶段保留多处版本号，Release 预检比对 `release.json`、`addcard.py`、`打包.py`，不一致为 FAIL。 |
 | `package_root` | ZIP 解压后包根目录模板（支持 `{version}`）。version_check 与 pack_verify 的 cwd 都是它。 |
 | `entry` | 相对 `package_root` 的启动入口文件，例如 `app/addcard.py`。 |
 | `version_sources` | 版本源文件与正则（用于预检一致性），当前为 `addcard.py` 与 `打包.py`。 |

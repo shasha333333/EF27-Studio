@@ -1,5 +1,9 @@
 # add-card 变更记录
 
+## 1.19
+
+- 发行 ZIP 改用 Studio 统一命名：`养成版{edition_version}--{tool_name}{version}@{author}.zip`。
+
 ## 1.18
 
 - 界面新增「加入并一键满级」按钮，位于「加入选中」右侧；加卡后自动调用一键满级。

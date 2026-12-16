@@ -1,6 +1,7 @@
 {
   "id": "add-card",
-  "version": "1.18",
+  "name": "加卡器",
+  "version": "1.19",
   "package_root": "ef27-add-card-v{version}",
   "entry": "app/addcard.py",
   "version_sources": [
@@ -19,8 +20,8 @@
   },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-add-card-v{version} --zip {output}/ef27-add-card-v{version}.zip",
-      "output": "{output}/ef27-add-card-v{version}.zip"
+      "command": "python 打包.py --out {output}/ef27-add-card-v{version} --zip {output}/养成版{edition_version}--{tool_name}{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}{version}@{author}.zip"
     }
   },
   "config": [

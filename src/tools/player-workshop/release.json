@@ -1,5 +1,6 @@
 {
   "id": "player-workshop",
+  "name": "球员工坊",
   "dependencies": [
     "python",
     "pillow",
@@ -122,8 +123,8 @@
   },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-player-workshop-v{version} --zip {output}/ef27-player-workshop-v{version}.zip",
-      "output": "{output}/ef27-player-workshop-v{version}.zip"
+      "command": "python 打包.py --out {output}/ef27-player-workshop-v{version} --zip {output}/养成版{edition_version}--{tool_name}{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}{version}@{author}.zip"
     }
   },
   "forbidden": [

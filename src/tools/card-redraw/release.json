@@ -1,5 +1,6 @@
 {
   "id": "card-redraw",
+  "name": "卡面重绘",
   "version": "0.12",
   "dependencies": [
     "python",
@@ -104,8 +105,8 @@
   },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-card-redraw-v{version} --zip {output}/ef27-card-redraw-v{version}.zip",
-      "output": "{output}/ef27-card-redraw-v{version}.zip"
+      "command": "python 打包.py --out {output}/ef27-card-redraw-v{version} --zip {output}/养成版{edition_version}--{tool_name}{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}{version}@{author}.zip"
     }
   },
   "forbidden": [
