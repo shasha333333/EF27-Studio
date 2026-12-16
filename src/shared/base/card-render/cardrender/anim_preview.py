@@ -18,6 +18,7 @@ CLI：
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -36,6 +37,66 @@ CACHE = Path(os.environ.get('EF27_CARD_ANIM')
              or (STUDIO / 'src' / 'tools' / 'card-redraw' / '_data' / 'cache' / 'anim'))
 FPS = 15
 SIZE = (240, 340)
+
+
+def _frame_files(folder):
+    webp = sorted(folder.glob('f_*.webp'))
+    return webp or sorted(folder.glob('f_*.png'))
+
+
+def _frames_to_webp(files):
+    """预览帧转 WebP（保留透明通道）；转换失败则保留原 PNG。"""
+    try:
+        from PIL import Image
+    except Exception:
+        return list(files)
+    out = []
+    for p in files:
+        if p.suffix.lower() == '.webp':
+            out.append(p)
+            continue
+        wp = p.with_suffix('.webp')
+        try:
+            Image.open(p).convert('RGBA').save(wp, 'WEBP', quality=80, method=4)
+            p.unlink()
+            out.append(wp)
+        except Exception:
+            out.append(p)
+    return sorted(out)
+
+
+def prune_cache(keep=None):
+    """按总大小上限淘汰最旧的动效缓存目录；默认 768 MB（EF27_CARD_ANIM_CACHE_MB）。"""
+    try:
+        limit = int(os.environ.get('EF27_CARD_ANIM_CACHE_MB') or 768) * 1024 * 1024
+    except ValueError:
+        limit = 768 * 1024 * 1024
+    try:
+        entries = []
+        for p in CACHE.iterdir():
+            if not p.is_dir() or p.name == 'src' or p.name == keep:
+                continue
+            size = 0
+            newest = 0.0
+            for f in p.rglob('*'):
+                if not f.is_file():
+                    continue
+                try:
+                    st = f.stat()
+                except OSError:
+                    continue
+                size += st.st_size
+                newest = max(newest, st.st_mtime)
+            entries.append((newest, size, p))
+        total = sum(e[1] for e in entries)
+        for _, size, p in sorted(entries):
+            if total <= limit:
+                break
+            shutil.rmtree(p, ignore_errors=True)
+            shutil.rmtree(CACHE / 'src' / p.name, ignore_errors=True)
+            total -= size
+    except OSError:
+        pass
 MODES = ('背景（人物遮罩）', '加色', '滤色', '正片叠底', '直接覆盖')
 # f10 在预设表里 blend = screen，叠整卡时用滤色
 OVERLAY_BLEND = '滤色'
@@ -322,17 +383,25 @@ def ensure(layer):
     if meta_path.is_file():
         try:
             meta = json.loads(meta_path.read_text('utf-8'))
-            files = sorted(folder.glob('f_*.png'))
+            files = _frame_files(folder)
             if len(files) == meta.get('frames') and files:
                 return files, True
         except (OSError, ValueError):
             pass
+    for old in list(folder.glob('f_*.png')) + list(folder.glob('f_*.webp')):
+        try:
+            old.unlink()
+        except OSError:
+            pass
     src = usm.fetch_layer(layer, CACHE / 'src' / layer)
     files, info = usm.decode(src, folder, fps=FPS, size=SIZE)
+    files = _frames_to_webp(files)
     meta = {'layer': layer, 'fps': FPS, 'size': list(SIZE), 'frames': len(files),
             'src': src.name, 'src_bytes': src.stat().st_size,
             'built': time.strftime('%Y-%m-%d %H:%M:%S')}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), 'utf-8')
+    shutil.rmtree(CACHE / 'src' / layer, ignore_errors=True)
+    prune_cache(keep=layer)
     return files, False
 
 
@@ -370,7 +439,7 @@ def frames_from_file(path):
     if meta_path.is_file():
         try:
             meta = json.loads(meta_path.read_text('utf-8'))
-            files = sorted(folder.glob('f_*.png'))
+            files = _frame_files(folder)
             if files and len(files) == meta.get('frames'):
                 cached = True
             else:
@@ -379,6 +448,7 @@ def frames_from_file(path):
             files = []
     if not cached:
         files, info = usm.decode(p, folder, fps=FPS, size=SIZE)
+        files = _frames_to_webp(files)
         meta = {'source': str(p), 'fps': FPS, 'size': list(SIZE), 'frames': len(files),
                 'src_bytes': st.st_size, 'src_mtime': st.st_mtime_ns,
                 'built': time.strftime('%Y-%m-%d %H:%M:%S')}
@@ -386,6 +456,7 @@ def frames_from_file(path):
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), 'utf-8')
         except OSError:
             pass
+        prune_cache(keep=tag)
     out = [Image.open(f).convert('RGBA') for f in files]
     _mem[tag] = out
     return out, cached

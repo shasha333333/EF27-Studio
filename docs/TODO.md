@@ -5,7 +5,7 @@
 ## 文档 / 迁移收尾
 
 - [x] 统一更新现行 `docs\`、`.dsh\skills\`、工具 README 中的旧路径（`work\ef27-*` → `src\tools\*` / `src\shared\base`）
-- [x] 四个工具发行打包与正式发版：add-card 1.13、card-redraw 0.12、coach-editor 0.5.1、player-workshop 0.12（产物在 `dist\`）
+- [x] 四个工具发行打包与正式发版：add-card 1.15、card-redraw 0.12、coach-editor 0.5.1、player-workshop 0.12（产物在 `dist\`）
 - [x] SKILLS / AGENT / README / TODO 文档重构落地
 - [ ] `src\research\` 历史探针按需恢复路径（当前仅存档）
 

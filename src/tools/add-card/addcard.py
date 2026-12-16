@@ -207,7 +207,7 @@ LOG = HERE / "logs" / "app.log"
 KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.15"
+VERSION = "1.16"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
@@ -1755,6 +1755,35 @@ def _tmp_full_path(card_id):
     return Path(tempfile.gettempdir()) / ("ef27-card-%s-%d_full.png" % (CACHE_VER, int(card_id)))
 
 
+def prune_art_cache(keep=None):
+    """art-cache 超过上限（默认 64 MB，EF27_CARD_ART_CACHE_MB）时删最旧文件；同时清旧版本成品图。"""
+    try:
+        limit = int(os.environ.get("EF27_CARD_ART_CACHE_MB") or 64) * 1024 * 1024
+    except ValueError:
+        limit = 64 * 1024 * 1024
+    try:
+        for p in list(ART_CACHE.glob("p*_full.png")):
+            if not p.name.startswith(CACHE_VER + "_"):
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+        files = [p for p in ART_CACHE.iterdir() if p.is_file() and p.name != keep]
+        files.sort(key=lambda p: p.stat().st_mtime)
+        total = sum(p.stat().st_size for p in files)
+        for p in files:
+            if total <= limit:
+                break
+            try:
+                size = p.stat().st_size
+                p.unlink()
+                total -= size
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
 _redraw = None
 
 
@@ -1890,6 +1919,7 @@ def render_high_res(card_id, row=None):
             tmp = target.with_name(target.name + ".tmp.png")
             img.convert("RGBA").save(tmp)
             tmp.replace(target)
+            prune_art_cache(keep=target.name)
             return target
         except OSError as exc:
             # 缓存目录写不进去（只读/权限/沙箱）：退到系统临时目录，至少预览能显示
@@ -1987,6 +2017,7 @@ def render_custom_high_res(card_id, row=None):
             tmp = target.with_name(target.name + ".tmp.png")
             img.convert("RGBA").save(tmp)
             tmp.replace(target)
+            prune_art_cache(keep=target.name)
             return target
         except OSError as exc:
             alt = _tmp_full_path(cid)
@@ -2173,6 +2204,7 @@ def anim_background_frames(card_id, row=None):
                 tmp = target.with_name(target.name + ".tmp.png")
                 out[0].convert("RGBA").save(tmp)
                 tmp.replace(target)
+                prune_art_cache(keep=target.name)
         except OSError:
             pass
         return out, layer, mode

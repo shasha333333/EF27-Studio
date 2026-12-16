@@ -30,7 +30,7 @@ EF27-Studio\
 - 当前待办：`docs\TODO.md`
 - 架构与依赖：`docs\架构与依赖.md`
 - 资源依赖：`docs\资源依赖.md`
-- V3 当前状态/覆盖率：`docs\当前状态与覆盖率.md`
+- V3 迁移状态/覆盖率（已归档）：`docs\archive\V3迁移_状态与覆盖率.md`
 - Studio 接口：`docs\Studio管理接口.md`
 - 历史：`docs\archive\`
 - Agent 规则：`AGENT.md`

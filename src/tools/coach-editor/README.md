@@ -205,7 +205,7 @@ python -B src\tools\coach-editor\打包.py --with-portraits    # 连 _data\cue �
 
 ## 联动 / 增能数据事实
 
-> 当前 V3 状态见 `docs\当前状态与覆盖率.md`；工具历史与实验记录见
+> V3 迁移状态与验收记录（已归档）见 `docs\archive\V3迁移_状态与覆盖率.md`；工具历史与实验记录见
 > `docs\archive\skills-2026-12-16\ef27-coach-link-editing\HISTORY.md` 与
 > `docs\archive\coach-editor-changes.md`。
 

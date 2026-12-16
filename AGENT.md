@@ -6,9 +6,8 @@
 2. `docs\TODO.md`
 3. `docs\架构与依赖.md`
 4. `docs\资源依赖.md`
-5. `docs\当前状态与覆盖率.md`
-6. `docs\Studio管理接口.md`（涉及 Studio 配置/Release 时）
-7. 对应工具说明：`src\tools\<tool>\README.md`
+5. `docs\Studio管理接口.md`（涉及 Studio 配置/Release 时）
+6. 对应工具说明：`src\tools\<tool>\README.md`
 
 历史过程、旧方案和旧实验在 `docs\archive\` 或各工具 `HISTORY.md`。
 
@@ -19,7 +18,7 @@
 | 现在做什么 | `docs\TODO.md` |
 | 项目结构、依赖方向、路径推导 | `docs\架构与依赖.md` |
 | 游戏资源来源、刷新与敏感性 | `docs\资源依赖.md` |
-| V3 当前状态与覆盖率 | `docs\当前状态与覆盖率.md` |
+| V3 迁移状态与覆盖率（已归档） | `docs\archive\V3迁移_状态与覆盖率.md` |
 | Studio 配置、依赖清单、doctor、release | `docs\Studio管理接口.md` + `config/` + 各工具 `release.json` |
 | 某工具怎么用、行为、约束 | `src\tools\<tool>\README.md` |
 | 工具版本/参数 | `release.json`、`--version`、`--help`；版本记录看 `CHANGELOG.md` |
@@ -32,7 +31,7 @@
 - 主 skill 文件中的 AES key 是工具现有读取路径，原地保留，不复制、不迁移。
 - 工具行为/用法/约束归 `src\tools\<tool>\README.md`；随工具代码一起维护。
 - 版本号归 `release.json` 与代码版本源，参数归 `--help`，变更记录归 `CHANGELOG.md`。
-- 状态与覆盖率归 `docs\当前状态与覆盖率.md`；待办归 `docs\TODO.md`；通用纪律归本文件。
+- 历史 V3 迁移状态与覆盖率归 `docs\archive\V3迁移_状态与覆盖率.md`（已归档）；现行待办归 `docs\TODO.md`；通用纪律归本文件。
 - 更新一个工具时，不改 `.dsh\skills`；只有任务路由或工具边界变化才改入口 skill。
 - 历史文档只追溯，不随新结构更新旧路径；现行文档禁用 `work\ef27-*` 旧布局引用。
 
