@@ -9,7 +9,7 @@
   "type": "全部",
   "stars": "全部",
   "position": "全部",
-  "source": "自制",
+  "source": "原版",
   "club": "bar",
   "nation": "",
   "only_new": false,
@@ -33,7 +33,7 @@
   "limit": 62
  },
  "sort": {
-  "col": "design_code",
+  "col": "card_id",
   "desc": true
  },
  "default_sort": "card_id_desc"
