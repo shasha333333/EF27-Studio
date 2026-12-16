@@ -5,8 +5,8 @@
 ## 迁移后收尾
 
 - [ ] 统一更新 `docs\` 与 `.dsh\skills\` 中的旧路径（`work\ef27-*` → `src\tools\*` / `src\shared\base`）
-- [ ] 重新打包并验证三个发行包（加卡器、卡面重绘、教练修改器），产物放 `dist\`
-- [x] 球员工坊发行打包脚本与包内校验（已带 `retoc.exe` + `templates_v3`，接入 Studio Release；待发版）
+- [x] 四个工具发行打包与正式发版：add-card 1.13、card-redraw 0.12、coach-editor 0.5.1、player-workshop 0.12（产物在 `dist\`）
+- [ ] SKILLS / AGENT / README / TODO 四类文档完整重构（下一段对话执行）
 - [ ] `src\research\` 历史探针按需恢复路径（当前仅存档）
 
 ## 球员工坊卡面槽位
