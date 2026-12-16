@@ -365,21 +365,23 @@ def gui():
     # ---- 底部：操作栏 + 状态栏 ----
     actions = ttk.Frame(root, padding=(12, 10, 12, 6))
     actions.grid(row=2, column=0, sticky="ew")
-    actions.columnconfigure(4, weight=1)
+    actions.columnconfigure(5, weight=1)
     add_btn = ttk.Button(actions, text="加入选中", style="Accent.TButton", width=14)
     add_btn.grid(row=0, column=0)
+    addmax_btn = ttk.Button(actions, text="加入并一键满级")
+    addmax_btn.grid(row=0, column=1, padx=(8, 0))
     club_btn = ttk.Button(actions, text="加入并改俱乐部…")
-    club_btn.grid(row=0, column=1, padx=(8, 0))
+    club_btn.grid(row=0, column=2, padx=(8, 0))
     payload_btn = ttk.Button(actions, text="查看 payload")
-    payload_btn.grid(row=0, column=2, padx=(8, 0))
+    payload_btn.grid(row=0, column=3, padx=(8, 0))
     sel_lbl = ttk.Label(actions, text="未选择", style="Muted.TLabel")
-    sel_lbl.grid(row=0, column=3, padx=(14, 0))
+    sel_lbl.grid(row=0, column=4, padx=(14, 0))
     game_lbl = ttk.Label(actions, text="", style="Danger.TLabel", wraplength=260, justify="right")
-    game_lbl.grid(row=0, column=4, sticky="e", padx=12)
+    game_lbl.grid(row=0, column=5, sticky="e", padx=12)
     manage_btn = ttk.Button(actions, text="管理加卡记录")
-    manage_btn.grid(row=0, column=5)
+    manage_btn.grid(row=0, column=6)
     more_btn = ttk.Menubutton(actions, text="更多", width=5)
-    more_btn.grid(row=0, column=6, padx=(8, 0))
+    more_btn.grid(row=0, column=7, padx=(8, 0))
 
     statusbar = ttk.Frame(root, padding=(12, 0, 12, 8))
     statusbar.grid(row=3, column=0, sticky="ew")
@@ -1284,6 +1286,48 @@ def gui():
         except Exception as e:
             messagebox.showerror("失败", str(e))
 
+    def do_add_max_level():
+        sel = tv.selection()
+        if not sel:
+            messagebox.showinfo("提示", "先选一张或多张卡（单击 / 拖动 / Ctrl+A 全选）")
+            return
+        ids = [tv.item(i, "values")[0] for i in sel]
+        if not messagebox.askyesno(
+                "确认加入并一键满级",
+                "加入 %d 张卡并写到满级？\n（会先备份存档；没有满级预览数据的卡只加入、跳过满级）"
+                % len(ids)):
+            return
+        try:
+            added, skipped, missing, failed, bk = add_cards(ids)
+            msg = "已加入 %d 张" % len(added)
+            if skipped:
+                msg += "\n跳过（已拥有）%d 张" % len(skipped)
+            if missing:
+                msg += "\n跳过（模板池不存在）%d 张" % len(missing)
+            if failed:
+                msg += "\n失败 %d 张" % len(failed)
+            if bk:
+                msg += "\n加卡前备份：%s" % bk.name
+            if added:
+                res = max_level_players(ids=[cid for cid, _ in added])
+                msg += "\n已满级 %d 张" % len(res.get("changed") or [])
+                bk2 = res.get("backup")
+                if bk2:
+                    msg += "\n满级前备份：%s" % bk2.name
+                sk = res.get("skipped") or []
+                if sk:
+                    reasons = {}
+                    for _cid, why in sk:
+                        reasons[why] = reasons.get(why, 0) + 1
+                    msg += "\n跳过满级 %d 张：%s" % (
+                        len(sk), "、".join("%s×%d" % (k, v) for k, v in
+                                          sorted(reasons.items(), key=lambda x: -x[1])[:5]))
+            msg += "\n\n重启游戏后生效。"
+            messagebox.showinfo("完成", msg)
+            refresh()
+        except Exception as e:
+            messagebox.showerror("失败", str(e))
+
     def do_manage():
         win = make_dialog("已加卡记录（可多选删除）", 820, 520)
         win.columnconfigure(0, weight=1)
@@ -1541,6 +1585,7 @@ def gui():
     ctx.add_command(label="复制卡号", command=copy_ids)
 
     add_btn.configure(command=do_add)
+    addmax_btn.configure(command=do_add_max_level)
     club_btn.configure(command=do_add_club)
     payload_btn.configure(command=show_payload)
     manage_btn.configure(command=do_manage)

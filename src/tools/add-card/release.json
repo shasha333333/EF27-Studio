@@ -1,6 +1,6 @@
 {
   "id": "add-card",
-  "version": "1.17",
+  "version": "1.18",
   "package_root": "ef27-add-card-v{version}",
   "entry": "app/addcard.py",
   "version_sources": [

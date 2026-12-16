@@ -207,7 +207,7 @@ LOG = HERE / "logs" / "app.log"
 KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.17"
+VERSION = "1.18"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
