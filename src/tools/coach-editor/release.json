@@ -1,0 +1,66 @@
+{
+  "id": "coach-editor",
+  "version": "0.5.1",
+  "dependencies": [
+    "python",
+    "pillow",
+    "cue4parse",
+    "usmap",
+    "oodle",
+    "native_cpk"
+  ],
+  "shared_base": [
+    "cardrender",
+    "modpack",
+    "libs"
+  ],
+  "game_paths": [
+    "paths.game_root",
+    "paths.save_db",
+    "paths.game_cpk_dir",
+    "paths.game_download_dir",
+    "paths.game_pak_dir",
+    "paths.game_mods_dir",
+    "paths.studio_resources",
+    "paths.studio_pc_resources"
+  ],
+  "config": [
+    {
+      "file": "app/root-path.txt",
+      "format": "text_line",
+      "fields": {
+        "game_root": "paths.game_root"
+      },
+      "env": [
+        {
+          "name": "EF27_COACH_EDITOR_ROOT",
+          "key": "paths.game_root"
+        },
+        {
+          "name": "EF27_GAME_ROOT",
+          "key": "paths.game_root"
+        }
+      ]
+    },
+    {
+      "file": "../../shared/base/tool-paths.json",
+      "format": "json",
+      "fields": {
+        "cue4parse": "paths.cue4parse"
+      },
+      "relative_to": "paths.game_root",
+      "env": [
+        {
+          "name": "EF27_CUE4PARSE",
+          "key": "paths.cue4parse"
+        },
+        {
+          "name": "EF27_CUE_TOOL",
+          "key": "paths.cue4parse",
+          "resolve": "cue_tool"
+        }
+      ]
+    }
+  ],
+  "doctor": null
+}

@@ -173,9 +173,16 @@ def gui():
 
     cfg = load_settings()
     flt = cfg.get("filters") if isinstance(cfg.get("filters"), dict) else {}
+    try:
+        map_state = core.anim_map_state()
+    except Exception as exc:  # noqa: BLE001
+        map_state = {"fallback": True, "reason": str(exc), "rows": {}}
     root = tk.Tk()
-    root.title("ef27 养成版 · 加卡器 v%s · %s（原版/自制 · PID 卡种 / 筛选 / 排序 / 批次撤销）"
-               % (VERSION, core.CACHE_VER))
+    title = ("ef27 养成版 · 加卡器 v%s · %s（原版/自制 · PID 卡种 / 筛选 / 排序 / 批次撤销）"
+             % (VERSION, core.CACHE_VER))
+    if (map_state or {}).get("fallback"):
+        title += " · 正在使用旧表"
+    root.title(title)
     root.geometry(fit_geometry(cfg.get("geometry") or "1460x860",
                                root.winfo_screenwidth(), root.winfo_screenheight()))
     # 用 grid 布局：第 0 列（表格）吃掉多余宽度，按钮列/预览列固定宽度，
@@ -382,6 +389,9 @@ def gui():
     status.grid(row=0, column=0, sticky="ew")
     ttk.Label(statusbar, text="双击/回车 加卡 · 拖动连选 · Ctrl+A 全选 · Ctrl+F 搜索",
               style="Muted.TLabel").grid(row=0, column=1, sticky="e", padx=(12, 0))
+    if (map_state or {}).get("fallback"):
+        ttk.Label(statusbar, text="正在使用旧表", style="Danger.TLabel").grid(
+            row=0, column=2, sticky="e", padx=(12, 0))
 
     rows = []
     ui_lock = {"busy": False}      # 重建下拉值时不触发 apply_filter，避免一次操作跑好几遍

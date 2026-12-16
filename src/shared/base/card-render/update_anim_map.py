@@ -1,25 +1,24 @@
 # -*- coding: utf-8 -*-
-"""重做 `cardrender\\anim-map.csv`：把**基础包**和**更新包**里的 filenameConvTable 合并。
+"""更新内置回退表 `cardrender\\anim-map.csv`（使用 base 的统一 CPK 提取逻辑）。
 
-背景（2026-11-29）：游戏读的换算表在更新包 `game\\ProgramData\\KONAMI\\eFootball\\ST\\Download\\dt*.cpk`
-里，比基础包 `game\\cpk\\dt200_console_all.cpk` 新（实测多 38 行，含 `0601_555_f02 → 0601_493_f02`）。
-只 dump 基础包 → 新期次的卡在预览里会回落成 period 0 的舞台（见 `ef27-card-face` §8.17）。
-
-用法（在游戏根目录）：
-    & .\\python\\python.exe -B work\\ef27-card-render\\update_anim_map.py            # 合并并写回
-    & .\\python\\python.exe -B work\\ef27-card-render\\update_anim_map.py --dry-run  # 只看差异
+数据来源：dt200 基础包 + Download 下按文件名排序的 dt*.cpk 中的
+`common/etc/playercard/filenameConvTable.csv`，后者覆盖前者。
+内置回退表人工维护，排除本机 CPK 里的定制映射；运行时表仍会包含定制映射。
 """
 import argparse
 import csv
 import os
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[3]
+TARGET = HERE / 'cardrender' / 'anim-map.csv'
+FALLBACK_EXCLUDE = {'0601_2030_f02', '0601_2030_f02_v'}
+
+
 def _game_root():
     env = os.environ.get('EF27_GAME_ROOT')
     if env:
@@ -31,52 +30,30 @@ def _game_root():
     if raw:
         return Path(raw)
     raise RuntimeError('找不到游戏根目录：设置 EF27_GAME_ROOT 或在 EF27-Studio\\root-path.txt 写入游戏根')
+
+
 ROOT = _game_root()
-TARGET = HERE / 'cardrender' / 'anim-map.csv'
-DUMP = ROOT / '.tmp' / 'anim-map-dump'
-CPK_PY = ROOT / 'Trians' / 'efb27-删卡器V1.5.0' / '程序' / 'cpk.py'
-RELPATH = 'common/etc/playercard/filenameConvTable.csv'
+sys.path.insert(0, str(HERE / 'cardrender'))
+import runtime_map  # noqa: E402
 
 
-def cpks():
-    """(标签, 路径)：基础包先、更新包后（后面的覆盖前面的）。"""
-    out = [('dt200（基础包）', ROOT / 'game' / 'cpk' / 'dt200_console_all.cpk')]
-    dl = ROOT / 'game' / 'ProgramData' / 'KONAMI' / 'eFootball' / 'ST' / 'Download'
-    if dl.is_dir():
-        for p in sorted(dl.glob('dt*.cpk')):
-            out.append((p.stem, p))
-    return [(tag, p) for tag, p in out if p.is_file()]
-
-
-def dump(tag, cpk):
-    DUMP.mkdir(parents=True, exist_ok=True)
-    dst = DUMP / (cpk.stem + '.csv')
-    log = DUMP / (cpk.stem + '.log')
-    with log.open('w', encoding='utf-8', errors='replace') as fh:
-        subprocess.run([sys.executable, '-B', str(CPK_PY), 'dump', str(cpk), RELPATH, str(dst)],
-                       stdout=fh, stderr=subprocess.STDOUT, timeout=600)
-    if not dst.is_file():
-        raise SystemExit('dump 失败：%s（看 %s）' % (cpk.name, log))
-    rows = list(csv.reader(open(dst, encoding='utf-8-sig')))
-    return {r[0].strip(): r[1].strip() for r in rows[1:] if len(r) >= 2 and r[0].strip()}
+def _read_old(path):
+    if not path.is_file():
+        return {}
+    with open(path, encoding='utf-8-sig') as fh:
+        return runtime_map._parse_rows(fh.read())
 
 
 def main():
-    ap = argparse.ArgumentParser(description='合并基础包 + 更新包的 filenameConvTable')
+    ap = argparse.ArgumentParser(description='更新内置 anim-map.csv 回退表（运行时表由 cardrender 自动提取）')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
-    merged = {}
-    for tag, p in cpks():
-        table = dump(tag, p)
-        added = {k: v for k, v in table.items() if k not in merged}
-        merged.update(table)
-        print('%-22s %5d 行（新增 %d）' % (tag, len(table), len(added)))
-
-    old = {}
-    if TARGET.is_file():
-        rows = list(csv.reader(open(TARGET, encoding='utf-8-sig')))
-        old = {r[0].strip(): r[1].strip() for r in rows[1:] if len(r) >= 2 and r[0].strip()}
+    merged = runtime_map.extract_rows(ROOT)
+    for key in FALLBACK_EXCLUDE:
+        merged.pop(key, None)
+    print('CPK 来源：%s' % ', '.join(p.name for _tag, p in runtime_map.source_files(ROOT)))
+    old = _read_old(TARGET)
     new_only = {k: v for k, v in merged.items() if k not in old}
     changed = {k: (old[k], merged[k]) for k in old if k in merged and old[k] != merged[k]}
     gone = [k for k in old if k not in merged]

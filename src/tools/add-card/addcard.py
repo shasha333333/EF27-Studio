@@ -207,7 +207,7 @@ LOG = HERE / "logs" / "app.log"
 KEEP_BACKUPS = 10
 
 # 版本号唯一来源：界面标题、CLI `--version`、更新说明都跟着它走。
-VERSION = "1.12"
+VERSION = "1.13"
 VERSION_DATE = "2026-12-16"
 CUE_KEY = ""                 # 发行包打包时由 打包.py 替换；开发环境为空
 
@@ -1783,6 +1783,17 @@ def redraw_modules():
             import render as _render
             _redraw = (_preview, _render)
     return _redraw
+
+
+def anim_map_state():
+    """启动时触发 base 的运行时映射表加载/缓存；返回状态供 UI 提示旧表回退。"""
+    try:
+        redraw_modules()
+        import cardrender
+        return cardrender.runtime_map.get_table()
+    except Exception as exc:  # noqa: BLE001
+        return {'rows': {}, 'source': 'fallback', 'fallback': True,
+                'reason': str(exc), 'cache_hit': False}
 
 
 def row_for_render(row):

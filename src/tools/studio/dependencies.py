@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """统一依赖检查：定义来自 config/dependencies.json，工具只声明 ID。"""
+import fnmatch
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -18,6 +20,37 @@ def _item(dep_id, status, message, *, expected=None, actual=None, source=None):
 def _tail(text, limit=800):
     text = redact(text or '').strip()
     return text[-limit:]
+
+
+def _excluded(rel, excludes):
+    if not excludes:
+        return False
+    parts = rel.split('/')
+    for pat in excludes:
+        if any(fnmatch.fnmatchcase(part, pat) for part in parts):
+            return True
+        if fnmatch.fnmatchcase(rel, pat):
+            return True
+    return False
+
+
+def hash_data_path(path, excludes=None):
+    """文件直接 SHA256；目录按相对路径排序 + 每个文件 SHA256 合成一个哈希。"""
+    path = Path(path)
+    if path.is_file():
+        return sha256_file(path)
+    h = hashlib.sha256()
+    for p in sorted(path.rglob('*')):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(path).as_posix()
+        if _excluded(rel, excludes or []):
+            continue
+        h.update(rel.encode('utf-8'))
+        h.update(b'\0')
+        h.update(sha256_file(p).encode('ascii'))
+        h.update(b'\n')
+    return h.hexdigest()
 
 
 def check_dependency(cfg, dep_id, defn):
@@ -115,6 +148,43 @@ def check_dependency(cfg, dep_id, defn):
                          expected=expected_info, actual=info, source=path)
         return _item(dep_id, 'ok', '依赖 OK：%s sha256=%s' % (dep_id, actual[:16] + '…'),
                      expected=expected_info, actual=info, source=path)
+
+    if kind == 'base':
+        base_key = defn.get('base_key', 'paths.shared_base')
+        rel = defn.get('file')
+        if not isinstance(rel, str) or not rel:
+            raise ConfigError('共享底座资源 %s 需要 file' % dep_id)
+        path = Path(cfg.path(base_key)) / rel
+        actual = {'path': str(path)}
+        expected_info = {'path': rel, 'base_key': base_key}
+        if not path.exists():
+            return _item(dep_id, 'fail', '共享底座资源缺失：%s（%s）' % (dep_id, path),
+                         expected=expected_info, actual=actual, source=str(path))
+        return _item(dep_id, 'ok', '共享底座 OK：%s（%s）' % (dep_id, path),
+                     expected=expected_info, actual=actual, source=str(path))
+
+    if kind == 'data':
+        base_key = defn.get('base_key', 'paths.shared_base')
+        rel = defn.get('file')
+        expected_sha = defn.get('sha256')
+        if not isinstance(rel, str) or not isinstance(expected_sha, str) \
+                or not re.fullmatch(r'[0-9a-fA-F]{64}', expected_sha):
+            raise ConfigError('数据资源 %s 需要 file 与 sha256' % dep_id)
+        expected_sha = expected_sha.lower()
+        path = Path(cfg.path(base_key)) / rel
+        expected_info = {'sha256': expected_sha, 'path': rel, 'mode': defn.get('mode', 'manual')}
+        if not path.exists():
+            return _item(dep_id, 'fail', '数据资源缺失：%s（%s）' % (dep_id, path),
+                         expected=expected_info, actual=None, source=str(path))
+        actual_sha = hash_data_path(path, defn.get('exclude') or [])
+        info = {'path': str(path), 'sha256': actual_sha, 'mode': defn.get('mode', 'manual')}
+        if actual_sha.lower() != expected_sha:
+            return _item(dep_id, 'warn',
+                         '数据资源 hash 变化：%s（%s）；请确认文件变更并更新清单期望值'
+                         % (dep_id, path),
+                         expected=expected_info, actual=info, source=str(path))
+        return _item(dep_id, 'ok', '数据资源 OK：%s sha256=%s' % (dep_id, actual_sha[:16] + '…'),
+                     expected=expected_info, actual=info, source=str(path))
 
     raise ConfigError('依赖 %s 的 kind 不支持：%r' % (dep_id, kind))
 

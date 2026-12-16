@@ -41,6 +41,7 @@ def _load(name):
     return importlib.import_module(name)
 
 
+runtime_map = _load('runtime_map')
 layers = _load('layers')
 face = _load('face')
 cardface = _load('cardface')          # compose_card / render 都 `import cardface`

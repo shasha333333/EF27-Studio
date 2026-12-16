@@ -1,0 +1,98 @@
+{
+  "id": "player-workshop",
+  "dependencies": [
+    "python",
+    "pillow",
+    "numpy",
+    "cryptography",
+    "cue4parse",
+    "ffmpeg",
+    "usmap",
+    "retoc",
+    "oodle",
+    "native_cpk"
+  ],
+  "shared_base": [
+    "cardrender",
+    "cardrender.anim-map",
+    "cardrender.native-layers",
+    "cardrender.native-card-presets",
+    "cardrender.anim-overrides",
+    "cardrender.skip-static-bg",
+    "cardrender.design-fallback",
+    "cardrender.black-f01",
+    "cardrender.epic-anim-still",
+    "cardrender.potw-colors",
+    "cardrender.potm-colors",
+    "cardrender.potw-colors-local",
+    "cardrender.potm-colors-local",
+    "cardrender.frames",
+    "modpack",
+    "modpack.templates",
+    "modpack.templates_v3",
+    "movie-pack",
+    "libs"
+  ],
+  "game_paths": [
+    "paths.game_root",
+    "paths.save_db",
+    "paths.game_cpk_dir",
+    "paths.game_download_dir",
+    "paths.game_pak_dir",
+    "paths.game_mods_dir",
+    "paths.game_releases_dir",
+    "paths.studio_pc_resources",
+    "paths.studio_resources"
+  ],
+  "config": [
+    {
+      "file": "root-path.txt",
+      "format": "text_line",
+      "fields": {
+        "game_root": "paths.game_root"
+      },
+      "env": [
+        {
+          "name": "EF27_CARD_LAB_ROOT",
+          "key": "paths.game_root"
+        },
+        {
+          "name": "EF27_GAME_ROOT",
+          "key": "paths.game_root"
+        }
+      ]
+    },
+    {
+      "file": "app/root-path.txt",
+      "format": "text_line",
+      "fields": {
+        "game_root": "paths.game_root"
+      }
+    },
+    {
+      "file": "../../shared/base/tool-paths.json",
+      "format": "json",
+      "fields": {
+        "cue4parse": "paths.cue4parse",
+        "ffmpeg": "paths.ffmpeg"
+      },
+      "relative_to": "paths.game_root",
+      "env": [
+        {
+          "name": "EF27_CUE4PARSE",
+          "key": "paths.cue4parse"
+        },
+        {
+          "name": "EF27_CUE_TOOL",
+          "key": "paths.cue4parse",
+          "resolve": "cue_tool"
+        },
+        {
+          "name": "EF27_FFMPEG",
+          "key": "paths.ffmpeg"
+        }
+      ]
+    }
+  ],
+  "doctor": null
+}

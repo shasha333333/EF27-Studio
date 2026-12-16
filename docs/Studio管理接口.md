@@ -1,7 +1,9 @@
 # Studio 管理接口（最小版）
 
-本阶段范围：统一依赖清单、统一 Doctor、第一个接入 Release 的工具 `add-card`。
-不新增 `deps` 子命令、不增加 lock 文件/复杂 schema/自动快照追踪/CI。
+本阶段范围：共享底座资源登记、四个工具的环境依赖声明、统一依赖清单、统一 Doctor、第一个接入 Release 的工具 `add-card`。
+不新增 `deps` 子命令、不增加 lock 文件/复杂 schema/自动快照追踪/CI；不做复杂资源依赖图、全量快照追踪和自动更新模板/预设。
+
+四个工具指 `add-card`、`card-redraw`、`coach-editor`、`player-workshop`；`movie-pack` 是共享底座模块，不是工具。
 
 ## 1. 配置文件
 
@@ -9,8 +11,8 @@
 
 - `studio.example.toml` 进 git，作为模板。
 - `studio.toml` 是本机配置，已在 `.gitignore` 中忽略。
-- 键名统一为 `paths.*`，支持 `{game_root}` 占位符；其他路径必须是绝对路径或用占位符展开后的绝对路径。
-- 当前键：`paths.game_root`、`paths.python`、`paths.cue4parse`、`paths.ffmpeg`、`paths.usmap`。
+- 键名统一为 `paths.*`，支持 `{game_root}` 与 `{studio_root}` 占位符；其他路径必须是绝对路径或用占位符展开后的绝对路径。
+- 当前键：`paths.game_root`、`paths.python`、`paths.cue4parse`、`paths.ffmpeg`、`paths.usmap`、`paths.oodle`、`paths.native_cpk`、`paths.retoc`、`paths.shared_base`，以及游戏/Studio 路径 `paths.save_db`、`paths.game_cpk_dir`、`paths.game_download_dir`、`paths.game_pak_dir`、`paths.game_mods_dir`、`paths.studio_resources`、`paths.studio_pc_resources`、`paths.game_releases_dir`。
 
 ### `config/dependencies.json`
 
@@ -25,7 +27,11 @@
     "numpy":     {"kind": "python_package", "module": "numpy", "version": "2.3.5"},
     "cue4parse": {"kind": "file", "studio_key": "paths.cue4parse", "file": "cue4parse.exe", "sha256": "..."},
     "ffmpeg":    {"kind": "file", "studio_key": "paths.ffmpeg", "file": "ffmpeg.exe", "sha256": "..."},
-    "usmap":     {"kind": "file", "studio_key": "paths.usmap", "file": "eFootball-6.2.usmap", "sha256": "..."}
+    "usmap":     {"kind": "file", "studio_key": "paths.usmap", "file": "eFootball-6.2.usmap", "sha256": "..."},
+    "native_cpk": {"kind": "file", "studio_key": "paths.native_cpk", "file": "native_cpk.pyd", "sha256": "..."},
+    "cardrender": {"kind": "base", "base_key": "paths.shared_base", "file": "card-render/cardrender"},
+    "cardrender.anim-map": {"kind": "data", "base_key": "paths.shared_base", "file": "card-render/cardrender/anim-map.csv",
+                            "sha256": "...", "mode": "auto", "generator": "src/shared/base/card-render/update_anim_map.py"}
   }
 }
 ```
@@ -33,12 +39,17 @@
 - `kind=python`：Python 可执行文件；检查版本。
 - `kind=python_package`：通过 `paths.python` 执行只读命令读取模块 `__version__`；只记录版本，不记录 SHA256。
 - `kind=file`：检查文件存在、文件名（如声明）与 SHA256；只记录 SHA256。
+- `kind=base`：共享底座代码/目录；检查目录存在，不哈希代码（版本由 git 管理）。
+- `kind=data`：共享底座数据文件或目录；检查 SHA256（目录按相对路径+逐文件 SHA256 合成），并记录 `mode`（`auto`/`manual`）、`generator`、`source`；`exclude` 用于排除运行期缓存目录（例如 `frames/anim-still`）。
+- 版本和 hash 的期望值只由本清单维护，Doctor 只检查、不自动修改。
 - `usmap` 固定到具体文件名 `eFootball-6.2.usmap`，不做 glob 搜索。
-- 依赖缺失、版本/hash 不一致在 Doctor 中为 FAIL。
+- `kind=python`/`python_package`/`file`：缺失或版本/hash 不一致为 FAIL。
+- `kind=data`：缺失为 FAIL；hash 变化为 WARN（需要人工确认/维护的资源，或需要刷新内置生成物后更新清单）。
+- `game_paths` 声明只检查路径是否存在；缺失为 FAIL。
 
 ### `src/tools/<tool>/release.json`
 
-当前接入工具：`src/tools/add-card/release.json`。
+四个工具都有 `src/tools/<tool>/release.json`；`add-card` 额外接入 Release。其它工具暂不填 Release 专属字段（`package_root`/`entry`/`version_check`/`commands`）。
 
 | 字段 | 说明 |
 |---|---|
@@ -52,6 +63,8 @@
 | `commands.pack.output` | 最终 ZIP 的位置模板（支持 `{output}`/`{version}`）；可指向 staging 内，也支持固定位置（Studio 复制到 staging）。 |
 | `config` | 工具实际读取的配置文件与字段映射。`file` 相对工具目录；`fields` 为 `{配置字段: paths.*}`；`format` 支持 `text_line`/`json`；`relative_to` 用于 JSON 中相对某 Studio 路径的值（`tool-paths.json`）；`env` 声明会覆盖它的环境变量及映射（可带 `resolve: cue_tool`）。 |
 | `dependencies` | 依赖 ID 数组，不在 release.json 中重复版本/hash。 |
+| `shared_base` | 共享底座资源 ID 数组（代码组件与数据资源）；每个工具只声明实际使用的。 |
+| `game_paths` | 从 Studio 配置读取的游戏目录/文件，写 `paths.*` 键名；Doctor 检查路径存在。 |
 | `forbidden` | 包内禁止出现的文件/目录模式（如 `__pycache__`、`*.pyc`、`root-path.txt`、`settings.json`、`cache/`）。 |
 | `doctor` | `null` 或 `{"command": "..."}`；`null` 时 Doctor 显示 `专属检查：未配置，未执行`，检查项状态为 `skip`（照常提示，不参与退出码与 `--strict` 判定）。 |
 
@@ -59,6 +72,40 @@ add-card 当前声明的 `config`：
 
 - `root-path.txt`：字段 `game_root` -> `paths.game_root`；环境覆盖 `EF27_ADD_CARD_ROOT`、`EF27_GAME_ROOT`。
 - `../../shared/base/tool-paths.json`：字段 `cue4parse` -> `paths.cue4parse`、`ffmpeg` -> `paths.ffmpeg`；值相对 `paths.game_root`；环境覆盖 `EF27_CUE4PARSE`、`EF27_CUE_TOOL`、`EF27_FFMPEG`。
+
+另外三个工具也声明了各自的环境配置：
+
+| 工具 | 环境配置文件 | 依赖声明要点 |
+|---|---|---|
+| card-redraw | `root-path.txt`、`../../shared/base/tool-paths.json` | cardrender/modpack/movie-pack、templates；cue4parse/ffmpeg/usmap/retoc/oodle/native_cpk 等 |
+| coach-editor | `app/root-path.txt`、`../../shared/base/tool-paths.json` | cardrender/modpack/libs；cue4parse/usmap/oodle/native_cpk 等 |
+| player-workshop | `root-path.txt`、`app/root-path.txt`、`../../shared/base/tool-paths.json` | cardrender/modpack/movie-pack/libs、templates；cue4parse/ffmpeg/usmap/retoc/oodle/native_cpk 等 |
+
+`config` 只登记游戏环境相关配置文件；`settings.json` 等纯 UI 状态不纳入。
+
+### 共享底座资源
+
+工具侧声明在各自 `release.json` 的 `shared_base`，资源定义在 `dependencies.json`。当前关键数据文件与生成/刷新方式：
+
+| 资源 ID | 生成/维护 | 当前使用工具（由 release.json 推导） |
+|---|---|---|
+| `cardrender.anim-map` | 运行时由 `cardrender.runtime_map` 从 CPK 自动提取；内置回退表由 `update_anim_map.py` 生成（排除两条本机定制映射） | add-card、card-redraw、player-workshop |
+| `cardrender.native-layers` | `card-redraw/tools/build_index.py` 从容器目录索引生成，人工重建 | add-card、card-redraw、player-workshop |
+| `cardrender.native-card-presets`、`anim-overrides`、渲染规则 JSON、`frames` | 人工/作者资源维护；`frames/anim-still` 为运行时缓存 | add-card、card-redraw、player-workshop |
+| `cardrender.potw/potm-colors` | 人工/取样维护（开发目录首选表与包内副本） | add-card、card-redraw、player-workshop |
+| `modpack.templates`、`modpack.templates_v3` | 作者工具/人工维护；V3 由官方关卡提取 + retoc to-legacy | card-redraw、player-workshop |
+
+共享底座自身依赖的外部工具/文件：`cue4parse`、`ffmpeg`、`usmap`、`oodle`、`retoc`、`native_cpk`，以及 Python 包 `Pillow`/`numpy`/`cryptography`（具体由各工具声明实际使用）。AES key 只走环境变量/skill，不进清单。
+
+### anim-map 运行时表
+
+- 实现：`src/shared/base/card-render/cardrender/runtime_map.py`；`anim_preview.name_map()` 统一从这里取表。
+- 顺序：`game\cpk\dt200_console_all.cpk`，再按文件名顺序读 `game\ProgramData\KONAMI\eFootball\ST\Download\dt*.cpk`，后者覆盖前者。
+- 签名：基础包 + Download 包集合、文件名、大小、`mtime_ns`；任一变化或包增删即重建。
+- 缓存：默认 `card-render/cache/anim-map-runtime.json`（开发树；发行包为 app 下 cache，忽略于 git）；可用 `EF27_CARD_ANIM_MAP_CACHE` 覆盖。
+- 本机实测（游戏自带 Python 3.12.14）：冷启动首次读取约 0.83 s（含 native_cpk 导入）；本地缓存命中约 0.01 s。
+- 定制映射保留：运行时表包含 CPK 里的本机定制行；内置回退表 `anim-map.csv` 排除 `0601_2030_f02`、`0601_2030_f02_v`，由 `update_anim_map.py` 生成。
+- 回退：读取失败时使用内置 `anim-map.csv`，`runtime_map` 状态 `fallback=true`；add-card 启动时触发加载，回退时窗口标题和状态栏显示“正在使用旧表”。
 
 ## 2. 命令
 
@@ -82,7 +129,7 @@ python -B src\tools\studio\cli.py release add-card
 
 - JSON 输出包含：`tool`、`strict`、`overall`、`exit_code`、`checks`（每项 `id/status/message/details`）、`summary`。
 - `status` 取值：`ok`、`warn`、`fail`、`error`、`skip`（`skip` 只提示，不影响整体状态/退出码/`--strict`；`summary` 单独计数）。
-- `doctor --tool add-card` 只检查：Studio 公共配置、add-card 声明的依赖、add-card 声明的配置文件（和其环境变量覆盖）、add-card 声明的专属检查；不检查其它工具的依赖。
+- `doctor --tool <tool>` 只检查：Studio 公共配置、该工具声明的 `dependencies` 与 `shared_base`、`game_paths`、配置文件（和其环境变量覆盖）、该工具声明的专属检查；不检查其它工具的依赖。
 - `doctor` 不带 `--tool` 时只检查 Studio 公共配置。
 - 配置文件实际值与 Studio 配置不一致，或环境变量覆盖值与 Studio 配置不一致时报告 WARN，并在 message/details 中写明来源（`file:...` / `env:...`）、实际值、Studio 键和期望值。
 - 自定义专属检查退出码：`0=OK`、`10=WARN`、`20=FAIL`、其它=执行错误（Doctor 退出码 3，Release 预检阻断）。
@@ -107,21 +154,21 @@ python -B src\tools\studio\cli.py release add-card
 12. 创建指向实际构建 commit 的 git tag。
 13. tag 创建失败：把正式目录移回 staging 并报告失败；回滚失败：明确报告正式目录/ staging 残留路径与人工恢复方法。
 
-Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`build_environment`、`dependencies`（Python/包记 `version`，文件型记 `sha256`）、`files`（path/size/sha256，含 staging 内所有文件但不含 manifest 自身）。
+Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`build_environment`、`dependencies`（Python/包记 `version`，文件/数据型记 `sha256`）、`files`（path/size/sha256，含 staging 内所有文件但不含 manifest 自身）。
 
 ## 3. 工具能力对照表
 
 | 工具 | 版本查询 | 启动入口 | 打包脚本 | 动态输出 | 可声明只读检查 | 本阶段 Release |
 |---|---|---|---|---|---|---|
-| add-card | `--version`（输出含前缀/日期） | `addcard.py` | `打包.py` | `--out`/`--zip` | 无（`doctor: null`） | 已接入（1.12） |
+| add-card | `--version`（输出含前缀/日期） | `addcard.py` | `打包.py` | `--out`/`--zip` | 无（`doctor: null`） | 已接入（1.12 已发；1.13 代码就绪未发） |
 | card-redraw | 无 `--version` | `redraw_ui.py` | `打包.py` | 无 | 无 | 未接入 |
 | coach-editor | 无 `--version` | `app/coach_editor.py` | `打包.py` | 无 | `--selftest` 非只读且无退出码协议 | 未接入 |
 | player-workshop | CLI `--version`（0.2；源码另有 0.10/0.11） | `app/main.py` / `app/lab/cli.py` | 无 | — | `status`/`verify`（退出码 0/1） | 未接入 |
 
 ## 4. 已知边界
 
-- 本阶段只让 add-card 接入 Release；其余工具没有 release.json。
+- 本阶段只让 add-card 接入 Release；其余工具已有依赖声明用的 release.json，但未接入打包/发版。
 - add-card 的 `settings.json` 是 UI 状态，不纳入配置对比。
-- cue4parse 的 Oodle 依赖尚不能仅凭现有文档/文件确认；按本次决定，依赖清单不包含 `oodle`（Oodle 目前明确用于 mod-pack 读 V3 IoStore）。
+- `oodle` 已作为文件依赖纳入清单；目前明确用于 mod-pack/coach/workshop 读 V3 IoStore。cue4parse 是否还依赖 Oodle 未进一步确认。
 - 现有 `dist/ef27-add-card-v1.11*` 保留不动；1.12 首次按新流程发版。
 - 正在使用的 `dist/add-card-v1.12/` 是本次 Studio 收紧发行目录之前的产物，仍包含包内构建目录；按要求不重新发版、不改动 tag 与产物，后续发版起发行目录不再包含构建目录。

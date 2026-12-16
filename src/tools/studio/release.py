@@ -173,7 +173,7 @@ class ReleaseRunner:
             entry = {'id': dep_id, 'kind': kind}
             if kind in ('python', 'python_package'):
                 entry['version'] = actual.get('version')
-            elif kind == 'file':
+            elif kind in ('file', 'data'):
                 entry['sha256'] = actual.get('sha256')
             out.append(entry)
         return out

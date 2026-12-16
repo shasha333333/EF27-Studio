@@ -33,6 +33,187 @@
       "studio_key": "paths.usmap",
       "file": "eFootball-6.2.usmap",
       "sha256": "62c280f441beab163672e50a73a18a965ffac4807c3bc6ea639f80899214026c"
+    },
+    "cryptography": {
+      "kind": "python_package",
+      "module": "cryptography",
+      "version": "50.0.2"
+    },
+    "oodle": {
+      "kind": "file",
+      "studio_key": "paths.oodle",
+      "file": "oodle-data-shared.dll",
+      "sha256": "cba19529d0a3b5ec9c630e95652af01e123ae29a34a8a5f7507f5bcf23d9e82b"
+    },
+    "retoc": {
+      "kind": "file",
+      "studio_key": "paths.retoc",
+      "file": "retoc.exe",
+      "sha256": "a145f3557ec60b163ed1b78b2f380232d2753fa30350c8013c98e171db3ae7e7"
+    },
+    "native_cpk": {
+      "kind": "file",
+      "studio_key": "paths.native_cpk",
+      "file": "native_cpk.pyd",
+      "sha256": "c2bed245e54ce76c22fc7a32cbc220b5b51135f4fc03fa8466781c0f83e23512"
+    },
+    "cardrender": {
+      "kind": "base",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender"
+    },
+    "modpack": {
+      "kind": "base",
+      "base_key": "paths.shared_base",
+      "file": "mod-pack/modpack"
+    },
+    "movie-pack": {
+      "kind": "base",
+      "base_key": "paths.shared_base",
+      "file": "movie-pack"
+    },
+    "libs": {
+      "kind": "base",
+      "base_key": "paths.shared_base",
+      "file": "libs"
+    },
+    "cardrender.anim-map": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/anim-map.csv",
+      "sha256": "51a3769f9d2140ba5029426a04a8ca2bc80d1de69f899b0c79f3e4bddd47e432",
+      "mode": "auto",
+      "generator": "src/shared/base/card-render/update_anim_map.py（内置回退表；运行时由 cardrender.runtime_map 自动提取缓存）",
+      "source": "dt200_console_all.cpk + Download/dt*.cpk 的 common/etc/playercard/filenameConvTable.csv；内置回退表排除 0601_2030_f02 / 0601_2030_f02_v"
+    },
+    "cardrender.native-layers": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/native-layers.json",
+      "sha256": "290d6ce028081aa7e4018a0640484ac665ac1b754a38920db1a52665672d0fce",
+      "mode": "manual",
+      "generator": "src/tools/card-redraw/tools/build_index.py",
+      "source": "容器目录索引（retoc list --path 的 *.txt -> .tmp/idx）"
+    },
+    "cardrender.native-card-presets": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/native-card-presets.json",
+      "sha256": "9b152a4cff3288b7ee1d98b749d4389cfbbbca1dfa5da6207167bbdfc9d98d70",
+      "mode": "manual",
+      "generator": "人工/作者资源（随游戏版本维护）",
+      "source": "游戏资源预设"
+    },
+    "cardrender.anim-overrides": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/anim-overrides.json",
+      "sha256": "446251e5ed4d8c7805a94ff367362b3eb810d32f44b3cfd19c3faad1d94bcb32",
+      "mode": "manual",
+      "generator": "人工维护",
+      "source": "人工映射表"
+    },
+    "cardrender.skip-static-bg": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/skip-static-bg.json",
+      "sha256": "49a38f41ef5d4f57e1b5280a2f4b62dd153d519e22932490023ed62a65ba60dd",
+      "mode": "manual",
+      "generator": "人工维护",
+      "source": "渲染规则配置"
+    },
+    "cardrender.design-fallback": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/design-fallback.json",
+      "sha256": "533a2642cec9417acc3b696c97b9242b8af9e9f52cc81134a069e747400f314d",
+      "mode": "manual",
+      "generator": "人工维护",
+      "source": "渲染规则配置"
+    },
+    "cardrender.black-f01": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/black-f01.json",
+      "sha256": "019554971e953368a140283d8d077e5e62b1a9fe484909125d0440d6d061a0be",
+      "mode": "manual",
+      "generator": "人工维护",
+      "source": "渲染规则配置"
+    },
+    "cardrender.epic-anim-still": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/epic-anim-still.json",
+      "sha256": "c0f297e162fa9afc9a4de5124d460e914e4f5c9271bf14b4e3ab671d7619c19f",
+      "mode": "manual",
+      "generator": "人工维护",
+      "source": "渲染规则配置"
+    },
+    "cardrender.potw-colors": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/potw-agent-colors.json",
+      "sha256": "37eec8ba9c5d58c0767735f386fe92e03247db6a00fde2f8c4c8c0f302bc51c0",
+      "mode": "manual",
+      "generator": "人工/取样维护",
+      "source": "期次颜色表（开发目录首选）"
+    },
+    "cardrender.potm-colors": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/potm-agent-colors.json",
+      "sha256": "60ccb5787dc84f514d377c75555bcad64a1c8193516700236c5ce81b675b5cf7",
+      "mode": "manual",
+      "generator": "人工/取样维护",
+      "source": "期次颜色表（开发目录首选）"
+    },
+    "cardrender.potw-colors-local": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/potw-agent-colors.json",
+      "sha256": "37eec8ba9c5d58c0767735f386fe92e03247db6a00fde2f8c4c8c0f302bc51c0",
+      "mode": "manual",
+      "generator": "人工/取样维护",
+      "source": "期次颜色表（包内副本）"
+    },
+    "cardrender.potm-colors-local": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/potm-agent-colors.json",
+      "sha256": "60ccb5787dc84f514d377c75555bcad64a1c8193516700236c5ce81b675b5cf7",
+      "mode": "manual",
+      "generator": "人工/取样维护",
+      "source": "期次颜色表（包内副本）"
+    },
+    "cardrender.frames": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "card-render/cardrender/frames",
+      "sha256": "b339a1f0d51dfb4b20b05172e5be4eda2c1614c3e14162c555ea7b1ba3e9bc4c",
+      "mode": "manual",
+      "generator": "人工/作者素材；frames/anim-still 为运行时缓存",
+      "source": "卡框/字体/部件等素材",
+      "exclude": [
+        "anim-still"
+      ]
+    },
+    "modpack.templates": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "mod-pack/templates",
+      "sha256": "5f6b6580ebd942ae9fe6a1ae3d813ec6ba3a9727d1689058420f1fa25451822f",
+      "mode": "manual",
+      "generator": "作者工具/人工维护",
+      "source": "V2 模板"
+    },
+    "modpack.templates_v3": {
+      "kind": "data",
+      "base_key": "paths.shared_base",
+      "file": "mod-pack/templates_v3",
+      "sha256": "640ffe1f6c40eedff817cb2f83566f83aa305a48c16a00d30ea3c58d41d1e503",
+      "mode": "manual",
+      "generator": "V3 官方关卡提取 + retoc to-legacy",
+      "source": "V3 legacy 模板"
     }
   }
 }

@@ -52,26 +52,14 @@ _NAME_MAP = None
 
 
 def name_map():
-    r"""`anim-map.csv`：每张卡的层名 → 实际共用资源名。
+    r"""每张卡的层名 → 实际共用资源名。
 
-    来源：**基础包 + 更新包**里的 `common/etc/playercard/filenameConvTable.csv`
-    （`game\cpk\dt200_console_all.cpk` ∪ `game\ProgramData\...\Download\dt870_console_win.cpk`，
-    用 `work\ef27-card-render\update_anim_map.py` 合并，见 `ef27-card-face` §8.17）。例：`0601_448_f02 → 0601_355_f02`。
+    运行时由 `cardrender.runtime_map` 从 dt200 + Download 下 dt*.cpk 的
+    `common/etc/playercard/filenameConvTable.csv` 提取并缓存；读取失败才用内置
+    `anim-map.csv`（由 `update_anim_map.py` 生成）。例：`0601_448_f02 → 0601_355_f02`。
     """
-    global _NAME_MAP
-    if _NAME_MAP is None:
-        path = HERE / 'anim-map.csv'
-        table = {}
-        if path.is_file():
-            import csv
-            with open(path, encoding='utf-8-sig') as fh:
-                for row in csv.DictReader(fh):
-                    before = (row.get('before') or '').strip()
-                    after = (row.get('after') or '').strip()
-                    if before and after:
-                        table[before] = after
-        _NAME_MAP = table
-    return _NAME_MAP
+    import runtime_map
+    return runtime_map.get_table().get('rows') or {}
 
 
 def mapped(card_id, slot):

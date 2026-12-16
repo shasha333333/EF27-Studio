@@ -162,6 +162,17 @@ def run_doctor(studio_root, tool_id=None, strict=False):
         tool_dir, spec, release_path = load_tool(studio_root, tool_id)
         deps_doc = load_dependencies(studio_root)
         checks.extend(check_dependencies(cfg, deps_doc, spec.get('dependencies', [])))
+        checks.extend(check_dependencies(cfg, deps_doc, spec.get('shared_base', [])))
+        for key in spec.get('game_paths', []):
+            path = cfg.path(key)
+            if os.path.exists(path):
+                checks.append(_item('game_path.' + key, 'ok',
+                                    '游戏路径存在：%s = %s' % (key, path),
+                                    {'key': key, 'path': path}))
+            else:
+                checks.append(_item('game_path.' + key, 'fail',
+                                    '游戏路径不存在：%s = %s' % (key, path),
+                                    {'key': key, 'path': path}))
         checks.extend(_config_checks(cfg, tool_dir, spec))
         checks.extend(_doctor_check(cfg, tool_dir, spec))
 

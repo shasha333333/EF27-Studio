@@ -1,6 +1,6 @@
 {
   "id": "add-card",
-  "version": "1.12",
+  "version": "1.13",
   "package_root": "ef27-add-card-v{version}",
   "entry": "app/addcard.py",
   "version_sources": [
@@ -72,7 +72,8 @@
     "numpy",
     "cue4parse",
     "ffmpeg",
-    "usmap"
+    "usmap",
+    "native_cpk"
   ],
   "forbidden": [
     "root-path.txt",
@@ -81,10 +82,36 @@
     "__pycache__",
     "*.pyc",
     "*.pyo",
+    "*.bak*",
     "cache/",
     "art-cache/",
     "logs/",
     "backups/"
   ],
-  "doctor": null
+  "doctor": null,
+  "shared_base": [
+    "cardrender",
+    "cardrender.anim-map",
+    "cardrender.native-layers",
+    "cardrender.native-card-presets",
+    "cardrender.anim-overrides",
+    "cardrender.skip-static-bg",
+    "cardrender.design-fallback",
+    "cardrender.black-f01",
+    "cardrender.epic-anim-still",
+    "cardrender.potw-colors",
+    "cardrender.potm-colors",
+    "cardrender.potw-colors-local",
+    "cardrender.potm-colors-local",
+    "cardrender.frames"
+  ],
+  "game_paths": [
+    "paths.game_root",
+    "paths.save_db",
+    "paths.game_cpk_dir",
+    "paths.game_download_dir",
+    "paths.game_pak_dir",
+    "paths.game_mods_dir",
+    "paths.studio_resources"
+  ]
 }

@@ -54,6 +54,7 @@ class StudioConfig:
                 text = self.game_root
             else:
                 text = value.replace('{game_root}', self.game_root)
+                text = text.replace('{studio_root}', str(self.studio_root))
                 remain = _PLACEHOLDER_RE.search(text)
                 if remain:
                     raise ConfigError('Studio 配置 paths.%s 含不支持的占位符：%s' % (key, remain.group(0)))
@@ -75,6 +76,7 @@ class StudioConfig:
         if not isinstance(text, str):
             raise ConfigError('模板必须是字符串')
         value = text.replace('{game_root}', self.game_root)
+        value = value.replace('{studio_root}', str(self.studio_root))
         if '{version}' in value:
             if version is None:
                 raise ConfigError('模板需要 version 但没有提供：%s' % text)
@@ -114,17 +116,18 @@ def load_dependencies(studio_root=None):
 
 
 def _validate_release_spec(spec, release_path):
-    def need(key, typ):
-        if key not in spec or not isinstance(spec.get(key), typ):
-            raise ConfigError('%s 缺少或类型错误：%s' % (release_path, key))
-
     if not isinstance(spec, dict):
         raise ConfigError('release.json 必须是对象：%s' % release_path)
-    for key in ('id', 'version', 'package_root', 'entry'):
-        need(key, str)
-    vc = spec.get('version_check')
-    if not isinstance(vc, dict) or not isinstance(vc.get('command'), str) or not isinstance(vc.get('expected'), str):
-        raise ConfigError('%s 的 version_check 必须包含 command/expected 字符串' % release_path)
+    if not isinstance(spec.get('id'), str) or not spec.get('id'):
+        raise ConfigError('%s 缺少 id' % release_path)
+    for key in ('version', 'package_root', 'entry'):
+        if key in spec and spec.get(key) is not None and not isinstance(spec.get(key), str):
+            raise ConfigError('%s 的 %s 必须是字符串' % (release_path, key))
+    if 'version_check' in spec and spec.get('version_check') is not None:
+        vc = spec.get('version_check')
+        if not isinstance(vc, dict) or not isinstance(vc.get('command'), str) \
+                or not isinstance(vc.get('expected'), str):
+            raise ConfigError('%s 的 version_check 必须包含 command/expected 字符串' % release_path)
     config = spec.get('config')
     if not isinstance(config, list):
         raise ConfigError('%s 的 config 必须是数组' % release_path)
@@ -152,6 +155,13 @@ def _validate_release_spec(spec, release_path):
     deps = spec.get('dependencies')
     if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
         raise ConfigError('%s 的 dependencies 必须是依赖 ID 数组' % release_path)
+    for key in ('shared_base', 'game_paths'):
+        vals = spec.get(key, [])
+        if not isinstance(vals, list) or not all(isinstance(v, str) for v in vals):
+            raise ConfigError('%s 的 %s 必须是字符串数组' % (release_path, key))
+    for key in spec.get('game_paths', []):
+        if not key.startswith('paths.'):
+            raise ConfigError('%s 的 game_paths 必须引用 paths.* 键：%s' % (release_path, key))
     doctor = spec.get('doctor')
     if doctor is not None:
         if not isinstance(doctor, dict) or not isinstance(doctor.get('command'), str):
