@@ -1,19 +1,15 @@
 # 球员工坊（ef27 自制球员卡：GUI + CLI）
 
-> **交接/接手请看**：`docs\PROJECT_HANDOFF.md`（项目根）。这里只写工具用法与流程。
+> 交接与全局规则见 `AGENT.md`；当前状态/待办见 `docs\当前状态与覆盖率.md`、`docs\TODO.md`。本文只写工具用法与流程。
 
 自制球员卡的桌面工具：造卡（草稿 → 确认出卡）、改数据、换卡面、备份回滚。
-同一套后端两种入口——**GUI**（`打开球员工坊.cmd`）和**命令行**（`工坊CLI.cmd`，原 `work\ef27-card-lab\`，
+同一套后端两种入口——**GUI**（`打开球员工坊.cmd`）和**命令行**（`工坊CLI.cmd`，原 card-lab，
 2026-12-12 并入本项目）。界面是自家外壳，卡面编辑页仍用「卡面重绘」那套移植过来的代码（已改名成本项目的模块）。
 
 **2026-12-13 起**：单窗口；「新建球员…」打开右侧三步向导；草稿数据/建模/卡面共享同一份内存 Draft；
 「确认出卡」走 `lab.commit` 统一事务（唯一写盘入口）；备份增加体检/保留/删除保护。
 
-> **2026-12-13 18:48 冻结状态**：批次 1 已完成；批次 2 **只完成部分生产代码和隔离模拟，尚未完整验收**。
-> `Draft.original` / changed-only `edit_payload` / 组件 edit+apply 重放仍未验证；批次 2 **不得标记完成**。
-> 模拟环境绕过 `game_running()` 是 P0 安全隐患。接手先读
-> [`docs\PROJECT_HANDOFF.md`](../../docs/PROJECT_HANDOFF.md) §14 和
-> [`docs\SECOND_ROUND_TODO.md`](../../docs/SECOND_ROUND_TODO.md)。
+> 批次 1 已完成；批次 2 尚未完整验收，未验证项与 P0 见 `docs\TODO.md`。
 
 ## 启动
 
@@ -27,12 +23,13 @@
 ## 目录
 
 ```
-work\ef27-player-workshop\
+src\tools\player-workshop\
 ├─ 打开球员工坊.cmd        GUI 启动器
 ├─ 工坊CLI.cmd             命令行启动器（原 cardlab.cmd）
 ├─ README.md               本文（GUI + CLI 说明）
 ├─ 技术路线.md             完整链路：卡号结构 / 三层数据 / 出卡+上脸+卡面 / 坑
-├─ Player.bin字段.md       摘要（完整解析规则在 skill ef27-card-lab）
+├─ 卡池.md                 入池 / 建池 / serial 语义
+├─ Player.bin字段.md       摘要（完整解析规则在技术路线.md）
 ├─ 参数映射与OVR.md        属性下标表 / OVR 预演公式（原 card-lab 的同名文档）
 ├─ app\
 │   ├─ main.py             入口：顶栏 + 左栏三块 + 右侧两页
@@ -77,9 +74,9 @@ work\ef27-player-workshop\
 
 ## 依赖
 
-只引用 `work\ef27-base\`（`cardrender` 渲染库、`modpack` 打包库、`libs` 的
-`native_cpk` / `live_publish` / `savekit` / `facepack`）。**不引用** `work\ef27-card-redraw\`、
-`work\ef27-card-lab\`（后者已整体并入本项目的 `app\lab\`，目录已不存在）。
+只引用 `src\shared\base\`（`cardrender` 渲染库、`modpack` 打包库、`libs` 的
+`native_cpk` / `live_publish` / `savekit` / `facepack`）。**不引用** `src\tools\card-redraw\`、
+旧 card-lab（已整体并入本项目的 `app\lab\`，原目录已删除）。
 `core\shop.py` 里还留了一条工坊原画快照的**缓存兜底路径**（指向卡面重绘项目的 `_data\pc1000`，
 约 557 MB）：要么把它拷到 `cache\pc1000`，要么删掉那条兜底。
 
@@ -257,10 +254,10 @@ agent 差 16 的倍数会撞）；`seed_save()` 借来的 payload 会把 `gamepl
 `add` 的选项：`--short`（短名，默认名字大写）、`--template <卡号>`（克隆来源，默认 Kane `89055610058935`）、
 `--person <号>`（默认自动取下一个空闲）、`--no-save`（只进 cpk，不进球队）。
 
-补卡面（`~mods` 资源，走通用层 `work\ef27-base\libs\facepack.py`）：
+补卡面（`~mods` 资源，走通用层 `src\shared\base\libs\facepack.py`）：
 
 ```
-python -B work\ef27-base\libs\facepack.py --card 89055610056649 --from 89055610058935
+python -B src\shared\base\libs\facepack.py --card 89055610056649 --from 89055610058935
 ```
 
 **名字规则**：`Player.bin` 的名字是 **ASCII 定长**字段，中文写进去游戏显示不出来。中文球员请用拼音/英文
@@ -328,7 +325,7 @@ python -B work\ef27-base\libs\facepack.py --card 89055610056649 --from 890556100
 ```
 
 游戏按**字面名**找这两个文件，缺一个就少一个框。**选纯环 f04**（中心 1/3 不透明率 = 0）：
-`0500_0_f04` 中心 27.9% 是“半空纹”的来源，`0500_316_f04` 才是纯框。细节见 `ef27-card-face` §5。
+`0500_0_f04` 中心 27.9% 是“半空纹”的来源，`0500_316_f04` 才是纯框。细节见 src\shared\base\docs\卡面与层.md §5。
 
 ## 3D 头模：一张外观表 + 一份脸资源（2026-12-12 实机打通）
 
@@ -345,7 +342,7 @@ python -B work\ef27-base\libs\facepack.py --card 89055610056649 --from 890556100
 
 **工具已接入**：`add` 自动插外观块、`remove/remove-many` 自动删块、`verify` 检查对齐；
 历史错位用 `工坊CLI.cmd repair-appearance --dry-run` 看统计、去掉 dry-run 修复。
-脸资源用 `python -B work\ef27-base\libs\facemodel.py --card <新卡号> [--from <同人卡号>]`：
+脸资源用 `python -B src\shared\base\libs\facemodel.py --card <新卡号> [--from <同人卡号>]`：
 自动选源（工坊包优先，其次官方 `pc3600`）、改名、打 `PCFace_<person>v<agent>_P` 进 `~mods`。
 
 ## 造一张完整自制卡：四步（2026-12-13 实战流程）
@@ -361,7 +358,7 @@ python -B work\ef27-base\libs\facepack.py --card 89055610056649 --from 890556100
 #    --conv-from/--conv-hash 会自动补 _f02 / _f02_v，并在该设计有设计级 m06 时补 _m06
 
 # 2) 卡面 5 层（_ / _b / _m / _l / f）→ ~mods\CardFace
-python -B work\ef27-base\libs\facepack.py --card <新卡号> --frame <图目录>
+python -B src\shared\base\libs\facepack.py --card <新卡号> --frame <图目录>
 #    或 --from <模板卡号> 整套搬
 
 # 3) 卡框两个资源（缺一个就少一个框；f04 要选纯环）
@@ -369,7 +366,7 @@ python -B work\ef27-base\libs\facepack.py --card <新卡号> --frame <图目录>
 #    Variation2022/<设计>_<agent>_m06  ← 设计级 <设计>_m06
 
 # 4) 3D 脸
-python -B work\ef27-base\libs\facemodel.py --card <新卡号>
+python -B src\shared\base\libs\facemodel.py --card <新卡号>
 
 # 5) 自检
 工坊CLI.cmd verify
@@ -381,7 +378,7 @@ python -B work\ef27-base\libs\facemodel.py --card <新卡号>
 
 - 名字只能 ASCII（`Player.bin` 是 ASCII 定长；中文名游戏不读）。
 - 存档是活数据：改 `gameplayers.json` 的属性和球衣号立即生效；`_overall` 只是缓存，OVR 由 `parameters` 重算。
-- cpk 里的数值字段已解（见 skill 解析规则），`--set` 可写；但 **`gk_flag` / `rarity` / `unk368` / `unk446` 禁写**，
+- cpk 里的数值字段已解（见 `技术路线.md` 的解析规则），`--set` 可写；但 **`gk_flag` / `rarity` / `unk368` / `unk446` 禁写**，
   且 `form`/`injury` 只用 0..2、`theme` 0..33、`celebration` 0..342 等实测域（越域会被 `check_write` 直接拒）。
 - **零基线出卡**（`add --scratch`）已实机跑过：记录/外观/类型文字都正常；卡框与存档 payload 无关，
   只看 `~mods\CardFace` 里的 `f04`/`m06` 两个资源（见上）。
@@ -390,22 +387,7 @@ python -B work\ef27-base\libs\facemodel.py --card <新卡号>
 
 ## 待办
 
-1. **卡面设计层（f04 / m06）做成 GUI 可选 + 预览**（2026-12-13 定）：CLI 只负责“给定文件正确写入”；
-   GUI 给下拉框（只列**纯环** f04，标注尺寸 / 透明率）+ 实时预览，避免选中带中心花纹的版本
-   （`0500_0_f04` 中心 27.9% 不透明 = 那层“半空纹”）。规则见 `ef27-card-face` §5。
-2. **自制卡预览逻辑仍有问题**（从卡面重绘移植过来的），现象待补；排查入口：
-   `core\shop.py` 的 `compare / land_preview / small_preview` 与 `main.py` 的 `_ART_ALIAS`。
-3. **GUI 草稿流程还没接上已验证的路线**：块 1 现在是设计+agent+person+名字+头像，出卡仍走五层 + 模板原画；
-   要补的是「5 层 + `f04`/`m06` 卡框 + conv 两行 + 影片 pak」这一整套（CLI 侧已全部打通：
-   `add --conv-from/--conv-hash`、`pack4 --f04-file`、`facepack --frame`），GUI 只需组装参数。
-4. 草稿目前只支持一张；多草稿未做。
-5. 自绘半透明 `f04`、自绘 `f09` 实测不显示（原因待查）→ 目前用复制现成设计级材质的办法绕过。
-6. **AI 比赛风格写两处都不显示**（记录位 + `ai_playing_styles` 都试过）—— 未解，可能还有第三个读取位置。
-7. **跨 person 的 3D 脸**：`facemodel.py` 目前强制源 person 相同，需要加 `--face-from`。
-8. **头模可视化预览**（2026-12-13 定，暂缓）：GUI 的「头模/外观…」和 CLI 的 `faces` 目前只给**参数**
-   （组/agent/来源/发丝、外观指纹/张数/代表卡/107 字段）。要看到"长什么样"得解 uasset 网格 +
-   SRO/BaseColor 贴图自己渲染（工具链里没有），或先做贴图缩略图（需批准读图）。
-   真正的**注入**（`--face-from` / `--source-agent` → 组件 `face` 字段 → apply 重放 `~mods` 容器）仍未做。
+统一在 `docs\TODO.md` 维护；本文件不再列待办。
 
 ## 已解决（2026-12-13，别再当待办）
 

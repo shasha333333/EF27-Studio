@@ -1,12 +1,15 @@
 # ef27-movie-pack（影片 pak：格式已拆完 + **能覆盖官方影片**）
 
+> **冻结（2026-12-15 用户定）**：本模块不再迁移/尝试（不自制 USM、不做新影片 pak）；
+> 工坊/自制卡替换动效统一走修改 conv。本文仅供追溯。
+
 2026-11-29 建；同日把索引逐字段对完；**同日晚上打通并游戏内验收**。
 
 目标：**把自定义动态背景（USM 影片）打进游戏**。
 
 > **2026-11-29 用户定案（动效语义）**：`f02` = 主体动效、`f05` = 辅助动效、`f10` = 卡面流光。
 > **换 USM 只换 f02**：`movielib.build_pak()` 会强制 `DEFAULT_SLOT='f02'`（target 写 `_f05` 也落成 f02）；
-> GUI 的「动效影片」块也标注了这一点。见 `ef27-card-face` §8.19。
+> GUI 的「动效影片」块也标注了这一点。见 src\shared\base\docs\卡面与层.md §8.19。
 
 状态（2026-11-29 晚）：**通了**。`~mods` 里放一个**合法**的影片 pak，就能覆盖 `game\pak\pc7000` 里的
 同名 `*.usm` —— 实测把阿扎尔（`88045755863174` / `0500-316`）的 `0500_316_f02_v.usm` 换成 281 那段
@@ -14,7 +17,7 @@
 
 > **旧结论已作废**：2026-11-29 白天那六轮「pak 能进游戏但覆盖无效」，根因不是优先级，而是
 > `maker.py` 当时生成的 pak **根本不合法**（见下面「两处致命格式坑」），引擎从来没挂载过它们。
-> 同理，`ef27-card-face` §8.13 里「ManaTexture 覆盖全黑」那条也是被同一个 bug 带偏的。
+> 同理，src\shared\base\docs\卡面与层.md §8.13 里「ManaTexture 覆盖全黑」那条也是被同一个 bug 带偏的。
 
 ## 两处致命格式坑（2026-11-29 定位，已修）
 
@@ -70,7 +73,7 @@
 
 ```powershell
 # 1) 出包：mount 与目标基础包一致，payload 换成要播的 USM
-& .\python\python.exe -B work\ef27-movie-pack\maker.py --build .tmp\ZZMv316_P.pak `
+& .\python\python.exe -B src\shared\base\movie-pack\maker.py --build .tmp\ZZMv316_P.pak `
     "PlayerCard/0500_316_f02_v.usm=<新.usm>" `
     --mount "../../../PesConsole/Content/Movies/" --seed 0x770e347a
 # 2) 只把这一个 .pak 放进 game\PesConsole\Content\Paks\~mods\（无 utoc/ucas）
@@ -87,15 +90,15 @@
 `cli.py`（双击 `影片工具.cmd` 看用法）。全部只读操作不需要动手改游戏；只有 `install/apply` 会写 `~mods`。
 
 ```
-python work\ef27-movie-pack\cli.py periods [--design 0500]     # 基础包里有哪些影片期次
-python work\ef27-movie-pack\cli.py info 0500/316               # 这一期播哪段、影响你队里多少张卡
-python work\ef27-movie-pack\cli.py extract 0500/316 [-o x.usm] # 取原片（压缩条目会回落历史缓存）
-python work\ef27-movie-pack\cli.py build 0500/316 新片.usm     # 出 pak（自检通过才放行）
-python work\ef27-movie-pack\cli.py apply 0500/316 新片.usm     # 出包 + 装进 ~mods
-python work\ef27-movie-pack\cli.py movies [--slot f05] [--grep 0500]   # 影片库：全部 406 支 / 按槽位 / 按名字
-python work\ef27-movie-pack\cli.py fetch 0501_295_f02_v.usm    # 取某一支到 _data\movies\
-python work\ef27-movie-pack\cli.py status [--scan]             # 看装了哪些；--scan 用 cue4parse 判挂载
-python work\ef27-movie-pack\cli.py uninstall --all             # 一键还原（只删本工具打的，作者包不动）
+python src\shared\base\movie-pack\cli.py periods [--design 0500]     # 基础包里有哪些影片期次
+python src\shared\base\movie-pack\cli.py info 0500/316               # 这一期播哪段、影响你队里多少张卡
+python src\shared\base\movie-pack\cli.py extract 0500/316 [-o x.usm] # 取原片（压缩条目会回落历史缓存）
+python src\shared\base\movie-pack\cli.py build 0500/316 新片.usm     # 出 pak（自检通过才放行）
+python src\shared\base\movie-pack\cli.py apply 0500/316 新片.usm     # 出包 + 装进 ~mods
+python src\shared\base\movie-pack\cli.py movies [--slot f05] [--grep 0500]   # 影片库：全部 406 支 / 按槽位 / 按名字
+python src\shared\base\movie-pack\cli.py fetch 0501_295_f02_v.usm    # 取某一支到 _data\movies\
+python src\shared\base\movie-pack\cli.py status [--scan]             # 看装了哪些；--scan 用 cue4parse 判挂载
+python src\shared\base\movie-pack\cli.py uninstall --all             # 一键还原（只删本工具打的，作者包不动）
 ```
 
 ### 影片库：现成能选的片子有 406 支（2026-11-29）
@@ -137,7 +140,7 @@ python work\ef27-movie-pack\cli.py uninstall --all             # 一键还原（
 | `pak_dump_index.py` | 只读：把 index / PHI / FDI / 编码条目区解密落盘（`_data/blobs/`） |
 | `pak_footer_probe.py` | 只读：批量扫一目录的 pak，解析 footer + index 头 |
 | `patch_base_movie.py` | **已停用**：改 pc7000 的「追加+改指」。见下 |
-| `_data\probe_*.py` / `diff_pak.py` / `bisect_test.py` / `roundtrip_test.py` / `make_preview.py` | 一次性排查与预览脚本（作用见 `ef27-card-face` §8.14 的表） |
+| `_data\probe_*.py` / `diff_pak.py` / `bisect_test.py` / `roundtrip_test.py` / `make_preview.py` | 一次性排查与预览脚本（作用见 src\shared\base\docs\卡面与层.md §8.14 的表） |
 | `_data\` | `out\` 产物、`compare\` 对照图、`backups\` 备份、`exports\` 临时导出、`blobs\` 解密段、`*.txt` 扫描报告 |
 
 **`patch_base_movie.py` 为什么停用**：它假设 pc7000 的编码条目区是固定 12 字节（`0xE0000000, offset, size`）。
@@ -156,7 +159,7 @@ python work\ef27-movie-pack\cli.py uninstall --all             # 一键还原（
         │
         ├─① 别名换算  filenameConvTable.csv
         │     游戏内：game\cpk\dt200_console_all.cpk → common/etc/playercard/filenameConvTable.csv
-        │     导出副本：work\ef27-card-render\cardrender\anim-map.csv（9,862 行，before → after）
+        │     导出副本：src\shared\base\card-render\cardrender\anim-map.csv（9,862 行，before → after）
         │     实测 0500_316_f02 **没有别名叫** → 原名直接用（有别名的例子：0500_310_f02 → 0500_281_f02）
         │
         ├─② ManaTexture  Thumbnail/Player/Variation2022/<层名>.uasset（~2 KB，IoStore/pc1000）
@@ -184,13 +187,13 @@ python work\ef27-movie-pack\cli.py uninstall --all             # 一键还原（
   ④ `Movies/PlayerCard/0500_316_f02_v.uasset`（FileManaMovie，`FilePath` 就在它里面）不在 pc0000/pc7000 的
   名录里 → 在 IoStore（pc1000），要改成 utoc/ucas 覆盖，但**改了也只影响整期**。
   → 想要"单卡动效"只剩两条极端的路：改**卡号位域**（period 一变，卡框/设计一起变，不是同一张卡了），
-  或照工坊那套做**自制卡**（`<hash>_v` 的 ManaTexture 是每卡的，见 `ef27-card-face` §4），都不是"改现有卡"。
+  或照工坊那套做**自制卡**（`<hash>_v` 的 ManaTexture 是每卡的，见 src\shared\base\docs\卡面与层.md §4），都不是"改现有卡"。
 - **另一个"改引用"的思路（2026-11-29 量过，未做）**：② 和 ③ 里都有**等长改名位**——
   ③ FileManaMovie 的 `FilePath` 是 `PlayerCard/0500_316_f02_v.usm`（29 字符），
   ② ManaTexture 的软引用是 `/Game/Movies/PlayerCard/0500_316_f02_v`（37 字符），
   都能等长替换成别的期次（如 `0500_281_f02_v`，pc7000 里现成），**包只有 1.3~2.1 KB、零素材**。
-  门槛在工具：两个资产都只在 **IoStore**（`pcXXXX.utoc/ucas`），而 `work\ef27-mod-pack` 目前**只支持单 export 的
-  Texture2D**（见其 `说明.md`「边界」），`FileManaMovie` 不是贴图写不了，要扩库才行。
+  门槛在工具：两个资产都只在 **IoStore**（`pcXXXX.utoc/ucas`），而 `src\shared\base\mod-pack` 目前**只支持单 export 的
+  Texture2D**（见 `src\shared\base\mod-pack\说明.md`「边界」），`FileManaMovie` 不是贴图写不了，要扩库才行。
   粒度仍是**整期**，救不了单卡；收益是"不遮蔽官方 `.usm`、可指向现成影片、不占体积"。
 - 量测/统计脚本：`_data\trace_anim_path.py`（只读；查别名行、算区间覆盖、列受影响卡号）。
   存档是 WAL，直接以 ro 打开会失败 —— 先拷一份再读（`EF27_SAVE_DB` 指向副本）。
@@ -207,7 +210,7 @@ period = (cid >> 28) & 0xFFFF                                 # → 316
 
 例：`88045755863174` = `0x5013c0009086` → 0500 / 316 → `0500_316_f02_v.usm`（阿扎尔）。
 
-**必须查别名表**（`work\ef27-card-render\cardrender\anim-map.csv`，9,862 行；游戏自己用的换算）：
+**必须查别名表**（`src\shared\base\card-render\cardrender\anim-map.csv`，9,862 行；游戏自己用的换算）：
 
 ```
 0500_310_f02 → 0500_281_f02
@@ -222,11 +225,11 @@ period = (cid >> 28) & 0xFFFF                                 # → 316
 
 **取原片**：`maker.extract(pak, name)` 返回 `(payload, 记录偏移, 大小)`，只支持**未压缩(stored)**条目。
 pc7000 里 316/309/313/256 是 Zlib 压缩条目（块表未啃），但
-`work\ef27-card-redraw\_data\cache\anim\src\<层名>\PesConsole\Content\Movies\PlayerCard\<层名>.usm`
+`src\tools\card-redraw\_data\cache\anim\src\<层名>\PesConsole\Content\Movies\PlayerCard\<层名>.usm`
 里有历史解压缓存可直接用（阿扎尔 316：240×344、**1603 帧**、13.86 MB）。
 
 **导出对比**：`usm.info(bytes)` 看分辨率/帧数 → `usm.video_stream(bytes)` 出 `.m2v` →
-`_dist\ef27-add-card-v1.7\app\ffmpeg\ffmpeg.exe -i x.m2v -c:v libx264 -crf 26 x.mp4`；
+`dist\ef27-add-card-v1.7\app\ffmpeg\ffmpeg.exe -i x.m2v -c:v libx264 -crf 26 x.mp4`；
 4 帧拼图用 `-vf "select='eq(n\,0)+eq(n\,N)+…',tile=4x1" -frames:v 1`。产物放 `_data\compare\`。
 `_data\make_preview.py` 能直接出「改前/改后」的帧表 + 合到卡面上的效果图。
 
@@ -263,4 +266,3 @@ pc7000 里 316/309/313/256 是 Zlib 压缩条目（块表未啃），但
 - `game\PesConsole\Content\Movies` 磁盘上不存在，影片全在 pak 里。
 - 索引哈希是**明文索引**的 SHA1（与"是否加密存储"无关）。
 - 当前 `~mods` 里装着的测试包是 `ZZMv316_P.pak`（316 播 281 的片子）；正式用之前记得换成自己的内容或删掉。
-

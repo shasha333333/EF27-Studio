@@ -1,8 +1,8 @@
 # Player.bin 字段（摘要）
 
-> **完整解析规则已定稿并写进 `.dsh\skills\ef27-card-lab\SKILL.md` 的「Player.bin 400 B 解析规则」一节**。
-> 本文件只保留摘要，避免两处不一致；旧版逐段猜测和 A/B 结论已作废，考古见
-> `.dsh\skills\ef27-card-lab\HISTORY.md`。
+> 完整解析规则在 `技术路线.md` 的「Player.bin 400 B 解析规则」一节；本文件只保留摘要。
+> 旧版逐段猜测和 A/B 结论已作废，考古见
+> `docs\archive\skills-2026-12-16\ef27-card-lab\HISTORY.md`。
 
 | 区域 | 含义 |
 |---|---|

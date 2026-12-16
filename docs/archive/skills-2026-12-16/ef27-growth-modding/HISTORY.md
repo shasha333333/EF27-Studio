@@ -458,7 +458,7 @@ PowerShell 的**反引号是转义符**：`` `0 `` → NUL、`` `e `` → ESC、
 ## AES 密钥（唯一来源，工具从这里读）
 
 ```
-0x4552D45005DFE94964893F4925EC747D3D591401E060ED8B3D58BE5721C81295
+0x<redacted>
 ```
 
 用途：解密原生 UE 容器块（`retoc --aes-key`）、cue4parse `-k`。勿外传、勿复制到其它文件。

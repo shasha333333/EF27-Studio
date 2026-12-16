@@ -7,21 +7,33 @@ ef27 养成版离线改包工具集（V3 / eFootball 6.2 / UE5.7）。
 ```text
 EF27-Studio\
 ├─ README.md / AGENT.md
-├─ .dsh\skills\           DSH skills
-├─ docs\                  阶段记录、依赖盘点、TODO
+├─ .dsh\skills\           唯一入口 skill（任务路由；保留工具读取的 AES key）
+├─ docs\                  现行文档 + archive\ 历史归档
 ├─ src\
 │  ├─ tools\              可独立运行/发行的工具
 │  │  ├─ add-card\        加卡器
 │  │  ├─ card-redraw\     卡面重绘
 │  │  ├─ coach-editor\    教练修改器
-│  │  └─ player-workshop\ 球员工坊
+│  │  ├─ player-workshop\ 球员工坊
+│  │  └─ studio\          Studio 统一管理（doctor / release）
 │  ├─ shared\
-│  │  └─ base\            共享底座（card-render / mod-pack / movie-pack / libs）
+│  │  └─ base\            共享底座（card-render / mod-pack / movie-pack / libs / bin）
 │  └─ research\           历史探针与归档，不进发行
+├─ config\                Studio 配置
 ├─ data\                  根级运行数据/备份（不进 git）
 ├─ dist\                  发行包产物（不进 git）
 └─ root-path.txt          本机游戏根配置（不进 git）
 ```
+
+## 文档入口
+
+- 当前待办：`docs\TODO.md`
+- 架构与依赖：`docs\架构与依赖.md`
+- 资源依赖：`docs\资源依赖.md`
+- V3 当前状态/覆盖率：`docs\当前状态与覆盖率.md`
+- Studio 接口：`docs\Studio管理接口.md`
+- 历史：`docs\archive\`
+- Agent 规则：`AGENT.md`
 
 ## 环境与根路径
 
@@ -46,13 +58,10 @@ src\tools\player-workshop\工坊CLI.cmd --version
 ## 数据与产物
 
 - `data\`：根级备份、local-mods 状态等。
-- `dist\`：各工具发行包（当前旧包已从原 `_dist` 迁入）。
-- 每个工具自己的 `_data\`、`cache\`、`backups\` 仍留在工具目录内，均不进 git。
-- `src\research\` 是原 `lab` 的历史探针存档，路径可能仍是旧布局，按需手动更新，不进入发行包。
+- `dist\`：各工具发行包与 manifest。
+- 每个工具自己的 `_data\`、`cache\`、`backups\` 仍留在工具目录内，均不进 git / 发行包。
+- `src\research\` 是历史探针存档，路径可能仍是旧布局，按需手动更新，不进入发行包。
 
-## 红线
+## 安全提示
 
-- 写 CPK/存档前先完全退出游戏与网关，并先备份。
-- AES key 只从环境变量或 skill 手册读取，不打印、不写入新文件。
-- `release-*`、`*.sig`、`runtime\`、`python\`、`studio\` 不要批量删除或改写。
-- 读图、截图、贴预览图前先确认。
+完整规则见 `AGENT.md`。写 CPK/存档前先完全退出游戏与网关并备份；AES key 只从环境变量或主 skill 手册读取；读图、截图、贴预览图前先确认。
