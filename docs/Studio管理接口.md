@@ -144,7 +144,7 @@ python -B src\tools\studio\cli.py release add-card
 - 配置文件实际值与 Studio 配置不一致，或环境变量覆盖值与 Studio 配置不一致时报告 WARN，并在 message/details 中写明来源（`file:...` / `env:...`）、实际值、Studio 键和期望值。
 - 自定义专属检查退出码：`0=OK`、`10=WARN`、`20=FAIL`、其它=执行错误（Doctor 退出码 3，Release 预检阻断）。
 - 专属检查要求：不写文件、不修复环境、不执行业务写入。当前 add-card 为 `null`。
-- 密钥类环境变量（名字含 KEY/TOKEN/SECRET/PASSWORD/AES）的值会在日志、JSON 输出和错误文本中替换为 `***`；manifest 不记录环境变量值。
+- 密钥类环境变量（名字含 KEY/TOKEN/SECRET/PASSWORD/AES）的值会在日志、JSON 输出和错误文本中替换为 `***`。
 
 ### Release（`studio release add-card`）
 
@@ -153,18 +153,15 @@ python -B src\tools\studio\cli.py release add-card
 1. 检查工作树干净，记录当前 commit。
 2. Doctor 预检（只接受无 FAIL/ERROR；WARN 不阻断）。
 3. 比对 `release.json`、`addcard.py`、`打包.py` 版本，不一致即失败。
-4. 确认正式发行目录 `dist/<id>-v<version>/` 不存在、目标 tag `<id>-v<version>` 不存在。
+4. 确认正式发行位置 `dist/压缩包目录/<id>/<ZIP文件名>`、`dist/<id>/<ZIP 内解压出的顶层目录>/` 不存在，且目标 tag `<id>-v<version>` 不存在。
 5. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
 6. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
 7. 清理 staging：只保留声明的最终 ZIP（及其父目录），打包产生的构建目录等临时产物不进入发行目录。
-8. 在 staging 生成 `<zip>.sha256`（内容为 `<hex>  <zip文件名>`）和 `release-manifest.json`。
-9. 解压最终 ZIP 到独立临时目录，定位 `package_root`，在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
-10. 校验 ZIP、`.sha256`、manifest 完整性（manifest 自身不参与自身 SHA256，也不在 files 清单中）。
-11. 整体移动 staging 到正式发行目录；正式发行目录只含 ZIP、`.sha256`、`release-manifest.json`。
-12. 创建指向实际构建 commit 的 git tag。
-13. tag 创建失败：把正式目录移回 staging 并报告失败；回滚失败：明确报告正式目录/ staging 残留路径与人工恢复方法。
-
-Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`build_environment`、`dependencies`（Python/包记 `version`，文件/数据型记 `sha256`）、`files`（path/size/sha256，含 staging 内所有文件但不含 manifest 自身）。
+8. 将最终 ZIP 解压回短名 staging，忽略 ZIP CRC 不匹配；仍检查 ZIP 格式、路径安全，并在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
+9. 发布到正式位置：ZIP 移到 `dist/压缩包目录/<id>/`，解压内容移到 `dist/<id>/`；同一工具的不同版本在对应工具目录下并存。同名目标已存在时拒绝覆盖。
+10. 不生成 `.zip.sha256` 或 `release-manifest.json`，也不校验 ZIP CRC、SHA256 或 manifest。
+11. 创建指向实际构建 commit 的 git tag。
+12. tag 创建失败：把已发布的 ZIP 和解压输出移回 staging 并报告失败；回滚失败：明确报告未能回滚的正式输出/ staging 残留路径与人工恢复方法。
 
 ## 3. 工具能力对照表
 
@@ -182,3 +179,4 @@ Manifest 字段：`tool_id`、`version`、`git_commit`、`worktree_status`、`bu
 - `oodle` 已作为文件依赖纳入清单；目前明确用于 mod-pack/coach/workshop 读 V3 IoStore。cue4parse 是否还依赖 Oodle 未进一步确认。
 - 现有 `dist/ef27-add-card-v1.11*` 保留不动；1.12 首次按新流程发版。
 - 正在使用的 `dist/add-card-v1.12/` 是本次 Studio 收紧发行目录之前的产物，仍包含包内构建目录；按要求不重新发版、不改动 tag 与产物，后续发版起发行目录不再包含构建目录。
+- Release 正式输出为 `dist/压缩包目录/<id>/<ZIP>` 与 `dist/<id>/<解压后的版本目录>/`，不再生成 `.sha256` 或 `release-manifest.json`；历史 `dist/<id>-v<version>/` 及其旧校验文件保留不动，不自动迁移或删除。

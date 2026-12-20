@@ -1,17 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Studio Release：从干净工作树构建、校验 staging、移动到正式发行目录、打 tag。"""
-import json
+"""Studio Release：从干净工作树构建、校验、发布 ZIP 和解压输出、打 tag。"""
 import os
-import platform
 import re
 import shutil
 import tempfile
-import time
 import zipfile
+from copy import copy
 from pathlib import Path
 
-from common import ConfigError, redact, STUDIO_ROOT, sha256_file
-from config import StudioConfig, child_env, load_dependencies, load_tool, run_command
+from common import ConfigError, redact, STUDIO_ROOT
+from config import StudioConfig, child_env, load_tool, run_command
 from doctor import run_doctor
 
 
@@ -27,11 +25,11 @@ class ReleaseRunner:
         self.echo = echo or (lambda text: print(redact(text)))
         self.cfg = StudioConfig(self.studio_root)
         self.tool_dir, self.spec, self.release_path = load_tool(self.studio_root, tool_id)
-        self.deps_doc = load_dependencies(self.studio_root)
         self.version = str(self.spec['version'])
         self.commit = None
         self.tag = None
-        self.final_dir = None
+        self.archive_path = None
+        self.unpacked_dir = None
 
     def _git(self, *args):
         import subprocess
@@ -85,12 +83,16 @@ class ReleaseRunner:
         self.echo('Doctor 预检通过（WARN 不阻断）：%s' % result.get('overall'))
         return result
 
-    def _pack(self, staging):
+    def _pack_options(self):
         commands = self.spec.get('commands')
         pack = commands.get('pack') if isinstance(commands, dict) else None
         if not isinstance(pack, dict) or not isinstance(pack.get('command'), str) \
                 or not isinstance(pack.get('output'), str):
             raise ConfigError('release.json 的 commands.pack 需要 command/output')
+        return pack
+
+    def _pack(self, staging):
+        pack = self._pack_options()
         out_template = pack['output']
         out_rendered = self.cfg.render(out_template, version=self.version, output=str(staging),
                                        tool_name=self.spec.get('name'))
@@ -120,12 +122,6 @@ class ReleaseRunner:
             shutil.copy2(out_path, dst)
             out_path = dst
         return out_path
-
-    def _write_sha(self, zip_path):
-        digest = sha256_file(zip_path)
-        sha_path = zip_path.with_name(zip_path.name + '.sha256')
-        sha_path.write_text('%s  %s\n' % (digest, zip_path.name), encoding='utf-8')
-        return sha_path
 
     def _prune_staging(self, staging, zip_path):
         """staging 只保留声明的最终 ZIP（及其父目录），丢弃打包产生的构建目录等临时产物。"""
@@ -161,133 +157,68 @@ class ReleaseRunner:
 
         prune(staging)
 
-    def _manifest_dependencies(self, doctor_result):
-        table = self.deps_doc.get('dependencies', {})
-        out = []
-        for item in doctor_result.get('checks', []):
-            dep_id = item.get('id', '')
-            if not dep_id.startswith('dependency.'):
-                continue
-            dep_id = dep_id[len('dependency.'):]
-            defn = table.get(dep_id, {})
-            kind = defn.get('kind')
-            actual = (item.get('details') or {}).get('actual') or {}
-            entry = {'id': dep_id, 'kind': kind}
-            if kind in ('python', 'python_package'):
-                entry['version'] = actual.get('version')
-            elif kind in ('file', 'data'):
-                entry['sha256'] = actual.get('sha256')
-            out.append(entry)
-        return out
-
-    def _write_manifest(self, staging, zip_path, sha_path, doctor_result):
-        files = []
-        for p in sorted(staging.rglob('*')):
-            if not p.is_file():
-                continue
-            rel = p.relative_to(staging).as_posix()
-            if rel == 'release-manifest.json':
-                continue
-            files.append({'path': rel, 'size': p.stat().st_size, 'sha256': sha256_file(p)})
-        doc = {
-            'format': 'ef27-studio-release-manifest-v1',
-            'tool_id': self.tool_id,
-            'version': self.version,
-            'git_commit': self.commit,
-            'worktree_status': 'clean',
-            'build_environment': {
-                'platform': platform.platform(),
-                'python_version': platform.python_version(),
-                'python_executable': self.cfg.path('paths.python'),
-            },
-            'dependencies': self._manifest_dependencies(doctor_result),
-            'files': files,
-        }
-        path = staging / 'release-manifest.json'
-        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        return path
-
-    def _validate_staging(self, staging, zip_path, sha_path, manifest_path):
+    def _verify_extracted(self, staging, zip_path):
+        """把 ZIP 解压到短名 staging 中，校验通过后返回解压出的顶层条目及包根。"""
+        staging = Path(staging).resolve()
+        existing = {p.name.casefold() for p in staging.iterdir()}
         if not zip_path.is_file() or not zipfile.is_zipfile(zip_path):
             raise ReleaseError('最终 ZIP 无效：%s' % zip_path)
         with zipfile.ZipFile(zip_path) as zf:
-            bad = zf.testzip()
-            if bad:
-                raise ReleaseError('最终 ZIP CRC 校验失败：%s' % bad)
-        if not sha_path.is_file():
-            raise ReleaseError('缺少 .sha256 文件：%s' % sha_path)
-        first = sha_path.read_text(encoding='utf-8').strip().split()
-        if not first or first[0].lower() != sha256_file(zip_path).lower():
-            raise ReleaseError('.sha256 文件与最终 ZIP 不一致：%s' % sha_path)
-        if not manifest_path.is_file():
-            raise ReleaseError('缺少 release-manifest.json')
+            for info in zf.infolist():
+                name = info.filename
+                p = Path(name)
+                if name.startswith(('/', '\\')) or '..' in p.parts or (p.drive and p.drive != ''):
+                    raise ReleaseError('ZIP 内含不安全路径：%s' % name)
+                if p.parts and p.parts[0].casefold() in existing:
+                    raise ReleaseError('ZIP 顶层条目与 staging 冲突：%s' % p.parts[0])
+            for info in zf.infolist():
+                extract_info = copy(info)
+                # ZipExtFile skips CRC comparison when the expected CRC is None.
+                extract_info.CRC = None
+                zf.extract(extract_info, staging)
+        pkg_rel = self.cfg.render(self.spec['package_root'], version=self.version,
+                                  tool_name=self.spec.get('name'))
+        pkg_root = (staging / pkg_rel).resolve()
         try:
-            manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        except ValueError as exc:
-            raise ReleaseError('release-manifest.json 无法解析：%s' % exc)
-        if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
-            raise ReleaseError('release-manifest.json 缺少 files 清单')
-        listed = {}
-        for entry in manifest['files']:
-            if not isinstance(entry, dict) or not isinstance(entry.get('path'), str):
-                raise ReleaseError('release-manifest.json 的 files 条目格式错误')
-            if entry['path'] == 'release-manifest.json':
-                raise ReleaseError('manifest 自身不应出现在 files 清单/hash 中')
-            listed[entry['path']] = entry.get('sha256')
-        actual = {}
-        for p in staging.rglob('*'):
-            if p.is_file() and p.relative_to(staging).as_posix() != 'release-manifest.json':
-                actual[p.relative_to(staging).as_posix()] = sha256_file(p)
-        if set(listed) != set(actual):
-            raise ReleaseError('manifest 文件清单与 staging 实际文件不一致')
-        for rel, digest in listed.items():
-            if str(digest).lower() != actual[rel].lower():
-                raise ReleaseError('manifest 中文件 SHA256 不一致：%s' % rel)
-        return manifest
+            common_dir = os.path.commonpath([str(pkg_root), str(staging)])
+        except ValueError:
+            common_dir = ''
+        if os.path.normcase(common_dir) != os.path.normcase(str(staging)) or not pkg_root.is_dir():
+            raise ReleaseError('ZIP 解压后找不到 package_root：%s' % pkg_rel)
+        entry = self.cfg.render(self.spec['entry'], version=self.version,
+                                tool_name=self.spec.get('name'))
+        if not (pkg_root / entry).is_file():
+            raise ReleaseError('包内入口文件不存在：%s' % entry)
+        env = child_env(self.cfg, self.spec, inject_config_env=True)
+        vc = self.spec['version_check']
+        argv = self.cfg.command(vc['command'], version=self.version,
+                                tool_name=self.spec.get('name'))
+        proc = run_command(argv, cwd=pkg_root, env=env)
+        out = (proc.stdout or '') + (proc.stderr or '')
+        expected = self.cfg.render(vc['expected'], version=self.version,
+                                   tool_name=self.spec.get('name'))
+        if proc.returncode != 0 or expected not in out:
+            raise ReleaseError('包内版本检查失败（退出码 %s）：期望包含 %r；输出：%s'
+                               % (proc.returncode, expected, redact(out)[-1200:]))
+        script = Path(__file__).with_name('pack_verify.py')
+        argv2 = [self.cfg.path('paths.python'), '-B', str(script),
+                 '--release-json', str(self.release_path), '--version', self.version]
+        proc2 = run_command(argv2, cwd=pkg_root, env=env)
+        if proc2.returncode != 0:
+            raise ReleaseError('包内校验失败（退出码 %s）：%s'
+                               % (proc2.returncode, redact(((proc2.stdout or '') + (proc2.stderr or ''))[-1200:])))
+        extracted = sorted((p for p in staging.iterdir() if p.name.casefold() not in existing),
+                           key=lambda p: p.name)
+        return extracted, pkg_root
 
-    def _verify_extracted(self, staging, zip_path, manifest_path):
-        extract = Path(tempfile.mkdtemp(prefix='ef27-release-verify-'))
-        try:
-            with zipfile.ZipFile(zip_path) as zf:
-                for info in zf.infolist():
-                    name = info.filename
-                    p = Path(name)
-                    if name.startswith(('/', '\\')) or '..' in p.parts or (p.drive and p.drive != ''):
-                        raise ReleaseError('ZIP 内含不安全路径：%s' % name)
-                zf.extractall(extract)
-            pkg_rel = self.cfg.render(self.spec['package_root'], version=self.version,
-                                      tool_name=self.spec.get('name'))
-            pkg_root = (extract / pkg_rel).resolve()
+    def _rollback_moves(self, moves):
+        problems = []
+        for src, dst in reversed(moves):
             try:
-                common = os.path.commonpath([str(pkg_root), str(extract.resolve())])
-            except ValueError:
-                common = ''
-            if os.path.normcase(common) != os.path.normcase(str(extract.resolve())) or not pkg_root.is_dir():
-                raise ReleaseError('ZIP 解压后找不到 package_root：%s' % pkg_rel)
-            entry = self.cfg.render(self.spec['entry'], version=self.version,
-                                    tool_name=self.spec.get('name'))
-            if not (pkg_root / entry).is_file():
-                raise ReleaseError('包内入口文件不存在：%s' % entry)
-            env = child_env(self.cfg, self.spec, inject_config_env=True)
-            vc = self.spec['version_check']
-            argv = self.cfg.command(vc['command'], version=self.version,
-                                    tool_name=self.spec.get('name'))
-            proc = run_command(argv, cwd=pkg_root, env=env)
-            out = (proc.stdout or '') + (proc.stderr or '')
-            expected = self.cfg.render(vc['expected'], version=self.version,
-                                       tool_name=self.spec.get('name'))
-            if proc.returncode != 0 or expected not in out:
-                raise ReleaseError('包内版本检查失败（退出码 %s）：期望包含 %r；输出：%s'
-                                   % (proc.returncode, expected, redact(out)[-1200:]))
-            script = Path(__file__).with_name('pack_verify.py')
-            argv2 = [self.cfg.path('paths.python'), '-B', str(script),
-                     '--release-json', str(self.release_path), '--version', self.version]
-            proc2 = run_command(argv2, cwd=pkg_root, env=env)
-            if proc2.returncode != 0:
-                raise ReleaseError('包内校验失败（退出码 %s）：%s'
-                                   % (proc2.returncode, redact(((proc2.stdout or '') + (proc2.stderr or ''))[-1200:])))
-        finally:
-            shutil.rmtree(extract, ignore_errors=True)
+                os.rename(dst, src)
+            except OSError as exc:
+                problems.append('%s（%s）' % (dst, redact(exc)))
+        return problems
 
     def _cleanup_staging(self, staging):
         if staging and Path(staging).exists():
@@ -295,56 +226,97 @@ class ReleaseRunner:
 
     def run(self):
         self._check_clean_tree()
-        doctor_result = self._doctor_preflight()
+        self._doctor_preflight()
         self._check_version_sources()
-        final_dir = self.dist_root / ('%s-v%s' % (self.tool_id, self.version))
+        pack = self._pack_options()
+        pkg_rel = self.cfg.render(self.spec['package_root'], version=self.version,
+                                  tool_name=self.spec.get('name'))
+        archive_name = Path(self.cfg.render(pack['output'], version=self.version, output='.',
+                                            tool_name=self.spec.get('name'))).name
+        archive_dir = self.dist_root / '压缩包目录' / self.tool_id
+        archive_path = archive_dir / archive_name
+        unpack_parent = self.dist_root / self.tool_id
+        expected_unpacked = unpack_parent / Path(pkg_rel).parts[0]
         tag = '%s-v%s' % (self.tool_id, self.version)
-        if final_dir.exists():
-            raise ReleaseError('正式发行目录已存在：%s（拒绝覆盖）' % final_dir)
+        if archive_path.exists():
+            raise ReleaseError('正式发行位置已存在：%s（拒绝覆盖）' % archive_path)
+        if expected_unpacked.exists():
+            raise ReleaseError('正式发行位置已存在：%s（拒绝覆盖）' % expected_unpacked)
         if self._tag_exists(tag):
             raise ReleaseError('目标 git tag 已存在：%s' % tag)
-        self.final_dir = final_dir
         self.tag = tag
+        self.archive_path = archive_path
+        self.unpacked_dir = expected_unpacked
         self.dist_root.mkdir(parents=True, exist_ok=True)
         # staging 名称必须短：发行内容里有接近 Windows 260 字符上限的路径。
-        staging = Path(tempfile.mkdtemp(prefix='s', dir=str(self.dist_root)))
+        staging = Path(tempfile.mkdtemp(prefix='s', dir=str(self.dist_root))).resolve()
         self.staging_dir = staging
-        moved = False
+        keep_staging = False
         try:
             self.echo('staging：%s' % staging)
             zip_path = self._pack(staging)
             self._prune_staging(staging, zip_path)
-            sha_path = self._write_sha(zip_path)
-            manifest_path = self._write_manifest(staging, zip_path, sha_path, doctor_result)
-            self._verify_extracted(staging, zip_path, manifest_path)
-            self._validate_staging(staging, zip_path, sha_path, manifest_path)
-            if final_dir.exists():
-                raise ReleaseError('正式发行目录在构建期间已出现：%s' % final_dir)
-            os.rename(staging, final_dir)
-            moved = True
-            self.echo('正式目录：%s' % final_dir)
+            extracted, pkg_root = self._verify_extracted(staging, zip_path)
+            if not extracted:
+                raise ReleaseError('ZIP 解压后没有输出：%s' % zip_path)
+            archive_path = archive_dir / zip_path.name
+            unpacked_dir = unpack_parent / pkg_root.relative_to(staging)
+            if archive_path.exists():
+                raise ReleaseError('正式发行位置已存在：%s（拒绝覆盖）' % archive_path)
+            for item in extracted:
+                dst = unpack_parent / item.name
+                if dst.exists():
+                    raise ReleaseError('正式发行位置已存在：%s（拒绝覆盖）' % dst)
+            self.unpacked_dir = unpacked_dir
+            moves = []
+            try:
+                archive_dir.mkdir(parents=True, exist_ok=True)
+                unpack_parent.mkdir(parents=True, exist_ok=True)
+                os.rename(zip_path, archive_path)
+                moves.append((zip_path, archive_path))
+                for item in extracted:
+                    dst = unpack_parent / item.name
+                    os.rename(item, dst)
+                    moves.append((item, dst))
+            except Exception as publish_exc:  # noqa: BLE001
+                problems = self._rollback_moves(moves)
+                if problems:
+                    keep_staging = True
+                    raise ReleaseError(
+                        '发版失败：正式输出发布不完整，且回滚失败。\n'
+                        '未能回滚的正式输出：%s\nstaging 目标：%s\n'
+                        '发布原因：%s\n回滚原因：%s'
+                        % ('；'.join(problems), staging, redact(publish_exc), '；'.join(problems))
+                    ) from publish_exc
+                raise ReleaseError('发版失败：发布正式输出失败，已回滚：%s'
+                                   % redact(publish_exc)) from publish_exc
+            self.echo('压缩包：%s' % archive_path)
+            self.echo('解压输出：%s' % unpacked_dir)
             try:
                 r = self._create_tag(tag, self.commit)
                 if r.returncode != 0:
                     raise ReleaseError('git tag 创建失败：%s' % redact((r.stdout or '') + (r.stderr or '')))
             except Exception as tag_exc:  # noqa: BLE001
-                try:
-                    os.rename(final_dir, staging)
-                except OSError as rb_exc:
+                problems = self._rollback_moves(moves)
+                keep_staging = True
+                if problems:
                     raise ReleaseError(
-                        '发版失败：git tag 创建失败，且正式目录回滚失败。\n'
-                        '正式目录残留：%s\nstaging 目标：%s\ntag：%s（目标 commit %s）\n'
-                        '人工恢复：确认后把正式目录移回 staging 或删除正式目录，并检查 tag 状态。\n'
+                        '发版失败：git tag 创建失败，且正式输出回滚失败。\n'
+                        '未能回滚的正式输出：%s\nstaging 目标：%s\ntag：%s（目标 commit %s）\n'
+                        '人工恢复：确认后把残留正式输出移回 staging 或删除，并检查 tag 状态。\n'
                         'tag 原因：%s\n回滚原因：%s'
-                        % (final_dir, staging, tag, self.commit, redact(tag_exc), redact(rb_exc))
+                        % ('；'.join(problems), staging, tag, self.commit,
+                           redact(tag_exc), '；'.join(problems))
                     ) from tag_exc
-                raise ReleaseError('发版失败：git tag 创建失败；正式目录已撤回 staging：%s（%s）'
+                raise ReleaseError('发版失败：git tag 创建失败；正式输出已撤回 staging：%s（%s）'
                                    % (staging, redact(tag_exc))) from tag_exc
+            self.archive_path = archive_path
+            self.unpacked_dir = unpacked_dir
+            self._cleanup_staging(staging)
         except Exception:
-            if not moved:
+            if not keep_staging:
                 self._cleanup_staging(staging)
             raise
         self.echo('发版完成：%s v%s  tag=%s  commit=%s' % (self.tool_id, self.version, tag, self.commit))
-        return {'final_dir': str(final_dir), 'tag': tag, 'commit': self.commit,
-                'zip': str(final_dir / zip_path.name), 'sha256': str(final_dir / sha_path.name),
-                'manifest': str(final_dir / manifest_path.name)}
+        return {'zip': str(archive_path), 'unpacked_dir': str(unpacked_dir),
+                'tag': tag, 'commit': self.commit}

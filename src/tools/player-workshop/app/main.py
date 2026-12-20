@@ -113,6 +113,7 @@ import textutil  # noqa: E402  （名字自动 ASCII 化）
 from ui import fields_editor as fields_ui  # noqa: E402  （草稿字段编辑器，数据页用）
 from ui import modelpage as model_ui     # noqa: E402  （建模区域：头模 / 外观 / 11 项建模参数）
 from ui import newplayer as newplayer_ui  # noqa: E402  （三步新建球员向导）
+from ui import sidebar as sidebar_ui     # noqa: E402  （改版侧栏：搜索 / 筛选 / 卡表）
 
 ATTRS = [
     ('offensive_awareness', '进攻意识'), ('defensive_awareness', '防守意识'),
@@ -980,31 +981,70 @@ class App(redraw_ui.App):
         root.configure(bg=BG)
         root.protocol('WM_DELETE_WINDOW', self._on_close)   # 写盘时关窗口先拦一下
 
-        bar = ttk.Frame(root, padding=(8, 6))
-        bar.pack(side='top', fill='x')
-        ttk.Button(bar, text='应用数据修改', command=self.apply_data).pack(side='left')
-        ttk.Button(bar, text='批量删卡…', command=self.open_batch).pack(side='left', padx=6)
-        ttk.Button(bar, text='头模/外观…', command=self.open_faces).pack(side='left', padx=6)
-        ttk.Separator(bar, orient='vertical').pack(side='left', fill='y', padx=6)
-        ttk.Button(bar, text='备份/回滚…', command=self.open_backups).pack(side='left')
-        ttk.Separator(bar, orient='vertical').pack(side='left', fill='y', padx=6)
-        ttk.Button(bar, text='删卡', command=self.delete_card).pack(side='left')
-        ttk.Button(bar, text='卸卡面', command=self.uninstall_face).pack(side='left', padx=6)
+        ui_layout.apply_style(root)
+        _apply_extra_styles(root)
+        scale = max(root.winfo_fpixels('1i') / 96.0, 1.0)
+
+        # ---- 顶栏（改版：品牌 + 常用动作 + 游戏状态 + 帮助）
+        top = tk.Frame(root, bg=ui_layout.PANEL, height=58)
+        top.pack(side='top', fill='x')
+        top.pack_propagate(False)
+        mark = tk.Label(top, text='球', width=2, height=1, bg=ui_layout.ACCENT,
+                        fg=ui_layout.C['accent_fg'], font=('Microsoft YaHei UI', 15, 'bold'))
+        mark.pack(side='left', padx=(14, 8))
+        brand = tk.Frame(top, bg=ui_layout.PANEL)
+        brand.pack(side='left')
+        tk.Label(brand, text='球员工坊', bg=ui_layout.PANEL, fg=ui_layout.FG,
+                 font=('Microsoft YaHei UI', 10, 'bold')).pack(anchor='w')
+        tk.Label(brand, text='PLAYER WORKSHOP · EF27', bg=ui_layout.PANEL,
+                 fg=ui_layout.MUTED, font=('Microsoft YaHei UI', 7)).pack(anchor='w')
+        ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=12, pady=12)
+        ttk.Button(top, text='↻ 刷新卡表', command=self.refresh_cards).pack(side='left', padx=(0, 6))
+        ttk.Button(top, text='头模 / 外观', command=self.open_faces).pack(side='left', padx=6)
+        ttk.Button(top, text='备份管理', command=self.open_backups).pack(side='left', padx=6)
+        ttk.Button(top, text='批量删卡…', command=self.open_batch).pack(side='left', padx=6)
         self.game_var = tk.StringVar(value='')
-        ttk.Label(bar, textvariable=self.game_var, foreground=WARN).pack(side='right')
+        tk.Label(top, textvariable=self.game_var, bg=ui_layout.PANEL,
+                 fg=ui_layout.WARN if hasattr(ui_layout, 'WARN') else '#f0b14a').pack(side='right', padx=(0, 8))
+        ttk.Button(top, text='?', width=3, command=self._show_help).pack(side='right', padx=10)
 
         body = ttk.Frame(root)
-        body.pack(fill='both', expand=True, padx=6, pady=(0, 6))
-        left_host = ttk.Frame(body)
-        left_host.pack(side='left', fill='y')
-        right_host = ttk.Frame(body)
-        right_host.pack(side='left', fill='both', expand=True)
+        body.pack(fill='both', expand=True, padx=8, pady=8)
 
-        # 提示信息固定在**右侧正下方**（生成进度、草稿提示、错误都往这里写）
+        # ---- 左栏：球员库
+        sidebar = tk.Frame(body, bg=ui_layout.PANEL, highlightthickness=1,
+                           highlightbackground=ui_layout.BORDER,
+                           width=int(ui_layout.LEFT_WIDTH * scale))
+        sidebar.pack(side='left', fill='y')
+        sidebar.pack_propagate(False)
+        left_host = ttk.Frame(sidebar)
+        left_host.pack(fill='both', expand=True)
+
+        right_host = ttk.Frame(body)
+        right_host.pack(side='left', fill='both', expand=True, padx=(8, 0))
+
+        # ---- 右侧：球员头部 + 页签 + 底部草稿栏
+        self._build_workspace_header(right_host)
+
+        footer = ttk.Frame(right_host, padding=(0, 6, 0, 0))
+        footer.pack(side='bottom', fill='x')
+        frow = ttk.Frame(footer)
+        frow.pack(fill='x')
+        self.draft_state_var = tk.StringVar(value='草稿干净')
+        self.draft_mode_var = tk.StringVar(value='未选择球员')
+        tk.Label(frow, textvariable=self.draft_state_var, bg=ui_layout.BG,
+                 fg=ui_layout.ACCENT, font=('Microsoft YaHei UI', 9, 'bold')).pack(side='left')
+        ttk.Label(frow, text=' · ', foreground=ui_layout.MUTED).pack(side='left')
+        ttk.Label(frow, textvariable=self.draft_mode_var, style='Muted.TLabel').pack(side='left')
+        self.footer_primary = ttk.Button(frow, text='应用数据修改', style='Accent.TButton',
+                                         command=self._footer_primary)
+        self.footer_primary.pack(side='right')
+        self.footer_discard = ttk.Button(frow, text='放弃改动', command=self._footer_discard)
+        self.footer_discard.pack(side='right', padx=(0, 6))
         self.add_var = tk.StringVar(value='')
-        self.hint_label = ttk.Label(right_host, textvariable=self.add_var,
-                                    foreground=MUTED, justify='left')
-        self.hint_label.pack(side='bottom', fill='x', pady=(4, 0))
+        self.hint_label = ttk.Label(footer, textvariable=self.add_var, foreground=MUTED,
+                                    justify='left')
+        self.hint_label.pack(fill='x', pady=(4, 0))
         self.hint_label.bind('<Configure>', lambda e: self.hint_label.configure(
             wraplength=max(e.width - 8, 200)))
 
@@ -1017,29 +1057,264 @@ class App(redraw_ui.App):
         self.tab_data = ttk.Frame(self.nb, padding=10)
         self.tab_model = ttk.Frame(self.nb, padding=10)
         self.tab_face = ttk.Frame(self.nb)
-        self.nb.add(self.tab_data, text='数据')
-        self.nb.add(self.tab_model, text='建模')
-        self.nb.add(self.tab_face, text='卡面')
+        self.nb.add(self.tab_data, text='数据  39')
+        self.nb.add(self.tab_model, text='建模 / 外观  107')
+        self.nb.add(self.tab_face, text='卡面  资源')
         self._build_data_tab(self.tab_data)
         self.model_page = model_ui.ModelPage(self.tab_model, on_change=self._on_model_change)
         self.model_page.pack(fill='both', expand=True)
         self.wizard_page = newplayer_ui.WizardPage(self.right_stack, self)
         self._right_mode = 'edit'
 
-        # 左栏三块：新建球员 / 目标预览 / 卡表；右侧 = 向导页 + 草稿编辑页（数据/建模/卡面）
         self._upd = None
         self._upd_cid = None
         self._status_map = {}
-        scale = max(root.winfo_fpixels('1i') / 96.0, 1.0)
-        ui_layout.apply_style(root)
-        _apply_extra_styles(root)
-        self._build_left_stack(left_host, scale)
-        self._build_left_extras()
+        self._build_left_stack_v2(left_host, scale)
+        face_head = ttk.Frame(self.tab_face, padding=(12, 10, 12, 0))
+        face_head.pack(fill='x')
+        ttk.Label(face_head, text='卡面工坊',
+                  font=('Microsoft YaHei UI', 11, 'bold')).pack(side='left')
+        ttk.Label(face_head, text='选图 / 预览 / 出包到 ~mods · 沿用原卡面流程',
+                  style='Muted.TLabel').pack(side='left', padx=10)
         ui_layout.build_right(self, self.tab_face, scale)
         self.tree.bind('<<TreeviewSelect>>', lambda e: self._land_show('card'), add='+')
         self._sync_game_state()
+        self._refresh_header()
+        self._refresh_draft_bar()
         # 2026-12-13 第二批整改：启动默认进入“首页/新建球员”向导。
         self.root.after_idle(self.show_wizard)
+
+    def _show_help(self):
+        messagebox.showinfo(
+            '球员工坊',
+            '球员工坊 v%s\n\n'
+            '· 左侧球员库：搜索/筛选/新建球员/打开草稿\n'
+            '· 右侧：数据 / 建模与外观 / 卡面\n'
+            '· 写入类操作前请完全退出游戏和网关\n'
+            '· 卡面页保留原有选图、预览、出包流程' % VERSION)
+
+    def _build_workspace_header(self, parent):
+        head = ttk.Frame(parent)
+        head.pack(side='top', fill='x', pady=(0, 6))
+        crumb = ttk.Frame(head)
+        crumb.pack(fill='x')
+        ttk.Label(crumb, text='工坊', style='Muted.TLabel').pack(side='left')
+        ttk.Label(crumb, text='  ·  球员库  ·  ', style='Muted.TLabel').pack(side='left')
+        self.h_crumb = tk.StringVar(value='球员详情')
+        ttk.Label(crumb, textvariable=self.h_crumb).pack(side='left')
+        row = ttk.Frame(head)
+        row.pack(fill='x', pady=(4, 0))
+        self.h_monogram = tk.Label(row, text='—', width=3, height=1, bg=ui_layout.C['field'],
+                                   fg=ui_layout.ACCENT, font=('Microsoft YaHei UI', 18, 'bold'))
+        self.h_monogram.pack(side='left', padx=(0, 10))
+        title = ttk.Frame(row)
+        title.pack(side='left', fill='x', expand=True)
+        self.h_name = tk.StringVar(value='球员详情')
+        tk.Label(title, textvariable=self.h_name, bg=ui_layout.BG, fg=ui_layout.FG,
+                 font=('Microsoft YaHei UI', 15, 'bold')).pack(anchor='w')
+        self.h_sub = tk.StringVar(value='')
+        ttk.Label(title, textvariable=self.h_sub, style='Muted.TLabel').pack(anchor='w')
+        self.h_tags = tk.StringVar(value='')
+        ttk.Label(title, textvariable=self.h_tags, style='Muted.TLabel').pack(anchor='w')
+        right = ttk.Frame(row)
+        right.pack(side='right')
+        self.h_ovr = tk.StringVar(value='—')
+        tk.Label(right, textvariable=self.h_ovr, bg=ui_layout.BG, fg=ui_layout.ACCENT,
+                 font=('Microsoft YaHei UI', 18, 'bold')).pack(side='left', padx=(0, 10))
+        ttk.Button(right, text='删卡', command=self.delete_card).pack(side='left', padx=3)
+        ttk.Button(right, text='卸卡面', command=self.uninstall_face).pack(side='left', padx=3)
+
+    def _refresh_header(self):
+        if not hasattr(self, 'h_name'):
+            return
+        draft = getattr(self, '_draft', None)
+        cid = getattr(self, 'current', None)
+        name = pid = type_text = pos = ovr = tags = ''
+        if draft is not None and str(cid) == str(self._draft_id()):
+            name = draft.name or '（未命名草稿）'
+            pid = str(self._draft_id())
+            type_text = self._design_label(draft.style)
+            pos = (draft.record or {}).get('position')
+            pos = lab_draft.fields.POSITION_NAMES.get(pos, '') if pos is not None else ''
+            ovr = getattr(draft, 'ovr', '') or '—'
+            tags = '草稿 · 未出卡'
+        elif cid:
+            card = next((c for c in self.cards if c['id'] == str(cid)), {})
+            cd = getattr(self, '_card_draft', None)
+            name = card.get('name') or getattr(cd, 'name', '') or '—'
+            pid = str(cid)
+            type_text = card.get('tlabel') or getattr(cd, 'design_name', '') or ''
+            pos = card.get('position') or ''
+            if not pos and cd is not None:
+                p = (cd.record or {}).get('position')
+                pos = lab_draft.fields.POSITION_NAMES.get(p, '') if p is not None else ''
+            ovr = card.get('ovr') or '—'
+            tag_bits = []
+            if card.get('replace'):
+                tag_bits.append(card['replace'])
+            if card.get('layers'):
+                tag_bits.append('%s 层卡面' % card['layers'])
+            tags = ' · '.join(tag_bits)
+        else:
+            name = '球员详情'
+        self.h_name.set(name)
+        self.h_crumb.set(name)
+        self.h_sub.set(' · '.join(x for x in (pid, type_text, pos) if x))
+        self.h_tags.set(tags)
+        self.h_ovr.set(str(ovr))
+        self.h_monogram.configure(text=(name[:1] or '—').upper())
+        try:
+            if draft is not None and str(cid) == str(self._draft_id()):
+                self.identity_meta_var.set(
+                    '设计 %s · Agent %s · Person %s · VD 设计名 %s · Subtype %s'
+                    % (self._design_label(draft.style), draft.agent or '—',
+                       draft.person_final or '—', draft.design_name or '—',
+                       draft.subtype or '—'))
+            elif cid and getattr(self, '_card_draft', None) is not None:
+                cd = self._card_draft
+                self.identity_meta_var.set(
+                    '设计 %s · Agent %s · Person %s · VD 设计名 %s · Subtype %s'
+                    % (self._design_label(cd.style), cd.agent or '—',
+                       cd.person_final or '—', cd.design_name or '—',
+                       cd.subtype or '—'))
+            else:
+                self.identity_meta_var.set('')
+        except Exception:                 # noqa: BLE001
+            pass
+
+    def _refresh_draft_bar(self):
+        if not hasattr(self, 'footer_primary'):
+            return
+        draft = getattr(self, '_draft', None)
+        card_draft = getattr(self, '_card_draft', None)
+        if draft is not None and self._draft_active():
+            dirty = bool(getattr(draft, 'dirty', False))
+            self.draft_state_var.set('存在未提交改动' if dirty else '草稿干净')
+            self.draft_mode_var.set('新建草稿 · 内存中')
+            self.footer_primary.configure(text='确认出卡')
+        else:
+            dirty = bool(card_draft is not None and getattr(card_draft, 'dirty', False))
+            self.draft_state_var.set('存在未提交改动' if dirty else '草稿干净')
+            self.draft_mode_var.set('真卡编辑缓冲' if card_draft is not None else '未选择球员')
+            self.footer_primary.configure(text='应用数据修改')
+
+    def _footer_primary(self):
+        if getattr(self, '_draft', None) is not None and self._draft_active():
+            self.commit_draft()
+        else:
+            self.apply_data()
+
+    def _footer_discard(self):
+        if getattr(self, '_draft', None) is not None and self._draft_active():
+            self.discard_draft()
+        else:
+            self._sync_data()
+            self._status('已重新读取存档值')
+
+    def _nav_draft(self):
+        if getattr(self, '_draft', None) is None:
+            messagebox.showinfo('草稿', '还没有草稿。点「新建球员」开始。')
+            return
+        self.select_draft()
+
+    def _build_left_stack_v2(self, host, scale):
+        """改版侧栏：导航头 + 搜索/筛选/卡表；旧目标预览保留为隐藏控件。"""
+        self._off_labels = []
+        self._off_persons = []
+        self._new_face_path = None
+        self._sim_job = None
+        self._land_source = 'card'
+        self._land_key = None
+        self._land_job = None
+        self._land_photo = None
+        self._land_cache = {}
+        self._adding = False
+        self._draft = None
+        self._card_draft = None
+
+        wrap = ttk.Frame(host)
+        wrap.pack(fill='both', expand=True)
+
+        head = ttk.Frame(wrap, padding=(12, 10, 10, 6))
+        head.pack(side='top', fill='x')
+        title_row = ttk.Frame(head)
+        title_row.pack(fill='x')
+        ttk.Label(title_row, text='球员库', font=('Microsoft YaHei UI', 11, 'bold')).pack(side='left')
+        self._library_count_var = tk.StringVar(value='')
+        ttk.Label(title_row, textvariable=self._library_count_var,
+                  style='Muted.TLabel').pack(side='left', padx=8)
+        ttk.Button(title_row, text='↻', width=2, command=self.refresh_cards).pack(side='right')
+        nav = ttk.Frame(head)
+        nav.pack(fill='x', pady=(8, 0))
+        ttk.Button(nav, text='▤ 球员列表', command=self.refresh_cards).pack(
+            side='left', fill='x', expand=True)
+        ttk.Button(nav, text='◷ 草稿', command=self._nav_draft).pack(
+            side='left', fill='x', expand=True, padx=4)
+        ttk.Button(nav, text='＋ 新建球员', style='Accent.TButton',
+                   command=self.show_wizard).pack(side='left', fill='x', expand=True)
+
+        # 兼容旧变量/隐藏草稿入口
+        self._designs = lab_draft.design_choices() or list(DESIGNS)
+        default_label = next((label for label, st in self._designs if st == 0x50),
+                             self._designs[0][0])
+        self.design_var = tk.StringVar(value=default_label)
+        self.agent_var = tk.StringVar()
+        self.face_var = tk.StringVar(value='未选')
+        self.sim_var = tk.StringVar(value='')
+        draft_box = ttk.Frame(wrap)
+        self.draft_var = tk.StringVar(value='')
+        ttk.Label(draft_box, textvariable=self.draft_var, style='Muted.TLabel').pack(anchor='w')
+        self._draft_row = ttk.Frame(draft_box)
+        self.b_draft_edit = ttk.Button(self._draft_row, text='编辑这张', width=8,
+                                       state='disabled', command=self.select_draft)
+        self.b_draft_edit.pack(side='left')
+        self.b_draft_config = ttk.Button(self._draft_row, text='身份设置', width=8,
+                                         state='disabled', command=self.open_new_player)
+        self.b_draft_config.pack(side='left', padx=4)
+        self.b_draft_commit = ttk.Button(self._draft_row, text='确认出卡', width=8,
+                                         style='Accent.TButton', state='disabled',
+                                         command=self.commit_draft)
+        self.b_draft_commit.pack(side='left', padx=4)
+        self.b_draft_discard = ttk.Button(self._draft_row, text='丢弃', width=6,
+                                          state='disabled', command=self.discard_draft)
+        self.b_draft_discard.pack(side='left')
+        self.b_add = None
+
+        # 旧目标预览（保留控件给向导/刷新逻辑，不显示）
+        mid = ttk.Frame(wrap)
+        head2 = ttk.Frame(mid)
+        head2.pack(fill='x')
+        self.target_head = head2
+        ttk.Label(head2, text='目标预览', style='Muted.TLabel').pack(side='left')
+        self.target_state = tk.StringVar(value='')
+        ttk.Label(head2, textvariable=self.target_state, style='Muted.TLabel').pack(side='right')
+        self.land_open = tk.BooleanVar(value=False)
+        self.b_land = ttk.Button(head2, text='▸卡面', width=6, command=self._toggle_land)
+        self.b_land.pack(side='right', padx=(0, 6))
+        self.target_body = ttk.Frame(mid)
+        self.target_body.pack(fill='x', pady=(2, 0))
+        self.target_prev = tk.Label(self.target_body, bg=ui_layout.PANEL, bd=0)
+        self.target_prev.pack(side='left')
+        tinfo = ttk.Frame(self.target_body)
+        tinfo.pack(side='left', fill='x', expand=True, padx=(6, 0))
+        self.target_person = tk.StringVar(value='')
+        self.target_name = tk.StringVar(value='')
+        self.target_note = tk.StringVar(value='')
+        ttk.Label(tinfo, textvariable=self.target_person).pack(anchor='w')
+        ttk.Label(tinfo, textvariable=self.target_name, wraplength=180,
+                  justify='left').pack(anchor='w', pady=(1, 2))
+        ttk.Label(tinfo, textvariable=self.target_note, style='Muted.TLabel',
+                  wraplength=180, justify='left').pack(anchor='w')
+        self.land_body = ttk.Frame(mid)
+        self.land_var = tk.StringVar(value='')
+        ttk.Label(self.land_body, textvariable=self.land_var,
+                  style='Muted.TLabel').pack(anchor='w')
+        self.land_prev = tk.Label(self.land_body, bg=ui_layout.PANEL, bd=0)
+        self.land_prev.pack(anchor='w', pady=(2, 0))
+
+        sidebar_ui.build_left(self, wrap, scale)
+        self._draft_ui()
+        self.refresh_target()
 
     # ---------------------------------------------------------------- 左栏三块
     def _build_left_stack(self, host, scale):
@@ -1705,6 +1980,8 @@ class App(redraw_ui.App):
         self._draft_ui()
         self._clear_target()
         self.add_var.set('草稿已丢弃')
+        self._refresh_header()
+        self._refresh_draft_bar()
         if was_active:
             self.current = None
             self.images = {}
@@ -1838,13 +2115,35 @@ class App(redraw_ui.App):
         head.pack(fill='x')
         self.data_head = tk.StringVar(value='（在卡表里选一张卡）')
         ttk.Label(head, textvariable=self.data_head, foreground=MUTED,
-                  justify='left', wraplength=900).pack(side='left', anchor='w')
+                  justify='left').pack(side='left', anchor='w')
         self.ovr_var = tk.StringVar(value='')
         ttk.Label(head, textvariable=self.ovr_var, foreground=WARN).pack(side='right')
+        self.identity_meta_var = tk.StringVar(value='')
 
-        form = ttk.Frame(parent)
-        form.pack(fill='x', pady=(8, 0))
-        ttk.Label(form, text='姓名').grid(row=0, column=0, sticky='w')
+        scroll = fields_ui.ScrollFrame(parent, height=1)
+        scroll.pack(fill='both', expand=True, pady=(6, 0))
+        body = ttk.Frame(scroll.body)
+        body.pack(fill='both', expand=True)
+        body.columnconfigure(0, weight=3)
+        body.columnconfigure(1, weight=2)
+        left = ttk.Frame(body)
+        left.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        right = ttk.Frame(body)
+        right.grid(row=0, column=1, sticky='nsew')
+        left.columnconfigure(0, weight=1)
+        right.columnconfigure(0, weight=1)
+
+        bar = ttk.Frame(left)
+        bar.pack(fill='x', pady=(0, 6))
+        ttk.Label(bar, text='球员数据', font=('Microsoft YaHei UI', 11, 'bold')).pack(side='left')
+        ttk.Button(bar, text='丢弃改动', command=self._footer_discard).pack(side='right')
+        ttk.Button(bar, text='校验草稿', command=self._validate_ui).pack(side='right', padx=(0, 6))
+
+        idbox = ttk.LabelFrame(left, text='球员身份与设计', padding=8)
+        idbox.pack(fill='x', pady=(0, 8))
+        form = ttk.Frame(idbox)
+        form.pack(fill='x')
+        ttk.Label(form, text='球员名称').grid(row=0, column=0, sticky='w')
         self.name_var = tk.StringVar()
         ttk.Entry(form, textvariable=self.name_var, width=26).grid(row=0, column=1, padx=4)
         ttk.Label(form, text='短名').grid(row=0, column=2, sticky='w', padx=(12, 0))
@@ -1852,13 +2151,14 @@ class App(redraw_ui.App):
         ttk.Entry(form, textvariable=self.short_var, width=18).grid(row=0, column=3, padx=4)
         ttk.Button(form, text='随机名', width=7,
                    command=self._random_name).grid(row=0, column=4, padx=(10, 0))
+        ttk.Button(form, text='身份设置', width=8,
+                   command=self.open_new_player).grid(row=0, column=5, padx=(6, 0))
+        ttk.Label(form, textvariable=self.identity_meta_var, style='Muted.TLabel',
+                  justify='left', wraplength=520).grid(row=1, column=0, columnspan=6,
+                                                       sticky='w', pady=(6, 0))
 
-        ttk.Label(parent, text='属性写存档（游戏按 parameters 重算 OVR）；门将 5 项仅门将卡有效；'
-                               'cpk 里的数值字段仍不改。',
-                  foreground=MUTED).pack(anchor='w', pady=(8, 4))
-
-        box = ttk.LabelFrame(parent, text='26 项属性', padding=(10, 6))
-        box.pack(anchor='w', fill='x')
+        box = ttk.LabelFrame(left, text='能力值 · 26 项（40–99）', padding=8)
+        box.pack(fill='x', pady=(0, 8))
         self.entries = {}
 
         def cell(key, label, r, c):
@@ -1878,8 +2178,8 @@ class App(redraw_ui.App):
         for i, (key, label) in enumerate((a for a in ATTRS if a[0] in GK_KEYS)):
             cell(key, label, row + 1 + i // 3, i % 3)
 
-        tools = ttk.Frame(parent)
-        tools.pack(fill='x', pady=(10, 0))
+        tools = ttk.Frame(left)
+        tools.pack(fill='x', pady=(0, 8))
         ttk.Label(tools, text='随机填充', style='Muted.TLabel').pack(side='left')
         self.arch_var = tk.StringVar(value='前锋 CF')
         arch = ttk.Combobox(tools, textvariable=self.arch_var, width=10, state='readonly',
@@ -1888,30 +2188,60 @@ class App(redraw_ui.App):
         ttk.Button(tools, text='随机属性', command=self._random_fill).pack(side='left')
         ttk.Button(tools, text='清零', command=self._zero_attrs).pack(side='left', padx=6)
         ttk.Button(tools, text='还原成存档值', command=self._sync_data).pack(side='left')
-        ttk.Button(tools, text='应用数据修改', style='Accent.TButton',
-                   command=self.apply_data).pack(side='right')
 
-        # 草稿专用：记录 39 项 / 适性 / 技能 / Com（真卡不显示，保持原流程）
-        self.draft_editor = fields_ui.DraftEditor(parent, on_change=self._on_draft_editor_change)
+        rbox = ttk.LabelFrame(left, text='记录字段（39 项）', padding=8)
+        rbox.pack(fill='x', pady=(0, 8))
+        self.record_editor = fields_ui.RecordEditor(rbox, on_change=self._on_draft_editor_change)
+        self.record_editor.pack(fill='x')
+
+        sbox = ttk.LabelFrame(right, text='资料与技能', padding=8)
+        sbox.pack(fill='both', expand=True)
+        self.side_editor = fields_ui.SideEditor(sbox, on_change=self._on_draft_editor_change)
+        self.side_editor.pack(fill='both', expand=True)
+        ttk.Label(right, text='位置适性 / 增能槽 / 球员技巧 / Com Skill；修改实时进内存草稿。',
+                  style='Muted.TLabel', wraplength=360, justify='left').pack(fill='x', pady=(6, 0))
 
     def _show_draft_editor(self, draft):
         try:
-            if not self.draft_editor.winfo_manager():
-                self.draft_editor.pack(fill='x', anchor='w', pady=(8, 0))
-            self.draft_editor.load(draft)
+            for ed in (getattr(self, 'record_editor', None),
+                       getattr(self, 'side_editor', None)):
+                if ed is not None:
+                    ed.load(draft)
         except Exception:                 # noqa: BLE001
             pass
 
     def _hide_draft_editor(self):
         try:
-            self.draft_editor.pack_forget()
+            for ed in (getattr(self, 'record_editor', None),
+                       getattr(self, 'side_editor', None)):
+                if ed is not None:
+                    ed.load(None)
         except Exception:                 # noqa: BLE001
             pass
+
+    def _validate_ui(self):
+        draft = getattr(self, '_draft', None)
+        if draft is None or not self._draft_active():
+            draft = getattr(self, '_card_draft', None)
+        if draft is None:
+            messagebox.showinfo('校验草稿', '先选一张卡或新建草稿。')
+            return
+        res = lab_draft.validate_draft(draft)
+        errors = res.get('errors') or []
+        warnings = res.get('warnings') or []
+        if errors:
+            messagebox.showerror('校验未通过', '\n'.join(errors[:10]))
+        elif warnings:
+            messagebox.showinfo('校验通过（有提醒）', '\n'.join(warnings[:10]))
+        else:
+            messagebox.showinfo('校验通过', '没有错误或提醒。')
 
     def _on_draft_editor_change(self, path):
         """字段编辑器实时写进了草稿；位置变化要重算 OVR 预演。"""
         if path.startswith('record.'):
             self._update_ovr()
+        self._refresh_draft_bar()
+        self._refresh_header()
 
     def _on_model_change(self, path):
         """建模区域改的是同一份草稿/真卡编辑缓冲，这里只更新状态行。"""
@@ -1919,6 +2249,8 @@ class App(redraw_ui.App):
             self._status('建模区域：%s 已更新（仅内存草稿，未写盘）' % path)
         elif getattr(self, '_card_draft', None):
             self._status('真卡建模：%s 已更新（仅内存，未写盘）' % path)
+        self._refresh_draft_bar()
+        self._refresh_header()
 
     def _update_title(self, dirty):
         extra = ('\u3000\u25cf %d 张未出包' % len(dirty)) if dirty else ''
@@ -1936,6 +2268,14 @@ class App(redraw_ui.App):
         self.root.after(4000, self._sync_game_state)
 
     def _sync_data(self):
+        self._sync_data_impl()
+        try:
+            self._refresh_header()
+            self._refresh_draft_bar()
+        except Exception:                 # noqa: BLE001
+            pass
+
+    def _sync_data_impl(self):
         cid = getattr(self, 'current', None)
         if not cid:
             return
@@ -2241,6 +2581,7 @@ class App(redraw_ui.App):
         """向导每次改动后立刻同步主窗口的草稿摘要（不写盘、不切页）。"""
         if not self._draft:
             self.refresh_target()
+            self._refresh_draft_bar()
             return
         self._draft_ui()
         try:
@@ -2249,6 +2590,8 @@ class App(redraw_ui.App):
         except Exception:                     # noqa: BLE001
             pass
         self.refresh_target()
+        self._refresh_header()
+        self._refresh_draft_bar()
 
     def after_wizard(self, draft):
         """向导关闭/完成：把同一份草稿接回主窗口（不写盘）。"""
@@ -2270,12 +2613,16 @@ class App(redraw_ui.App):
             pass
         if not self._draft_id():
             self._status('向导：还没选到 Person/agent，草稿未成形')
+            self._refresh_header()
+            self._refresh_draft_bar()
             return
         if str(getattr(self, 'current', '')) != str(self._draft_id()):
             self.select_draft()
         else:
             self._sync_data()
         self.refresh_target()
+        self._refresh_header()
+        self._refresh_draft_bar()
         self._status('向导：%s · 卡号 %s · person %s · agent %s（内存草稿，未写盘）'
                      % (draft.name or '?', self._draft_id(), draft.person_final, draft.agent))
 

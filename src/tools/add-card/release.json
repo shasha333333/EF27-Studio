@@ -16,12 +16,12 @@
   ],
   "version_check": {
     "command": "python app/addcard.py --version",
-    "expected": "v{version}"
+    "expected": "V{version}"
   },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-add-card-v{version} --zip {output}/养成版{edition_version}--{tool_name}{version}@{author}.zip",
-      "output": "{output}/养成版{edition_version}--{tool_name}{version}@{author}.zip"
+      "command": "python 打包.py --out {output}/ef27-add-card-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip"
     }
   },
   "config": [

@@ -1,6 +1,6 @@
 {
  "ui": 2,
- "geometry": "1680x968+100+43",
+ "geometry": "1680x968+65+72",
  "lang_zh": false,
  "preview_quality": "high",
  "preview_anim": true,
@@ -9,10 +9,10 @@
   "type": "全部",
   "stars": "全部",
   "position": "全部",
-  "source": "原版",
+  "source": "自制",
   "club": "",
   "nation": "",
-  "only_new": true,
+  "only_new": false,
   "only_ref": false
  },
  "columns": {

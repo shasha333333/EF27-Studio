@@ -190,7 +190,7 @@ def _undo_publish(moved, backups):
 
 # ---------------------------------------------------------------- 主流程
 
-def run(draft, progress=None):
+def run(draft, progress=None, allow_no_face=False):
     """执行一次完整生成。`progress(stage, text)` 用于 GUI 状态行。"""
     if store.SIMULATION:
         raise CommitError('模拟模式禁止 commit：卡面/发布链（shop/facepack/~mods）尚未隔离，'
@@ -253,18 +253,33 @@ def run(draft, progress=None):
                                   % (key, expect, actual))
         say('T2', 'dry-run 通过（card=%d，person=%d）' % (card_id, person))
 
-        # ---------------- T3 预置卡面
-        stamp = time.strftime('%H%M%S')
-        staging = STAGING_ROOT / ('commit-%d-%s' % (card_id, stamp))
-        try:
-            files, art_source = _stage_art(draft, card_id, staging)
-            _check_art_files(files)
-        except Exception:
-            shutil.rmtree(staging, ignore_errors=True)
-            raise
-        result['staging'] = str(staging)
-        result['art'] = {'source': art_source, 'files': [str(f) for f in files]}
-        say('T3', '卡面预置完成：%d 件（%s）' % (len(files), art_source))
+        # ---------------- T3 预置卡面（没有图层/来源时允许跳过）
+        files = []
+        has_face = bool(draft.images or draft.save_from
+                        or (draft.prefill or {}).get('from_card'))
+        if has_face:
+            stamp = time.strftime('%H%M%S')
+            staging = STAGING_ROOT / ('commit-%d-%s' % (card_id, stamp))
+            try:
+                files, art_source = _stage_art(draft, card_id, staging)
+                _check_art_files(files)
+            except Exception as exc:
+                shutil.rmtree(staging, ignore_errors=True)
+                if allow_no_face and not draft.images:
+                    files = []
+                    staging = None
+                    say('T3', '跳过卡面预置：来源卡面不可用（%s）'
+                        % str(exc).replace('\n', ' ')[:160])
+                else:
+                    raise
+            if files:
+                result['staging'] = str(staging)
+                result['art'] = {'source': art_source, 'files': [str(f) for f in files]}
+                say('T3', '卡面预置完成：%d 件（%s）' % (len(files), art_source))
+        elif allow_no_face:
+            say('T3', '跳过卡面预置：草稿没有用户图层，也没有来源卡')
+        else:
+            raise CommitError('没有卡面来源：既没有用户图片，也没有存档/预填充来源卡')
 
         # ---------------- T4 正式生成
         args_run = D.add_args(draft, dry_run=False, resolved=resolved)
@@ -279,11 +294,14 @@ def run(draft, progress=None):
         say('T4', '已写入 cpk/存档/球队：card=%d' % card_id)
 
         # ---------------- T5 发布卡面
-        if store.game_running():
-            raise CommitError('发布卡面前发现游戏又启动了，已取消发布')
-        backup_dir = staging / 'backup'
-        _publish(files, builder.mod_dir(), backup_dir, moved, backups)
-        say('T5', '卡面已发布：%d 件 -> %s' % (len(moved), builder.mod_dir()))
+        if files:
+            if store.game_running():
+                raise CommitError('发布卡面前发现游戏又启动了，已取消发布')
+            backup_dir = staging / 'backup'
+            _publish(files, builder.mod_dir(), backup_dir, moved, backups)
+            say('T5', '卡面已发布：%d 件 -> %s' % (len(moved), builder.mod_dir()))
+        else:
+            say('T5', '跳过卡面发布：本次没有生成卡面文件')
 
         # ---------------- T6 自检
         check_rows = store.verify_components()
@@ -298,12 +316,16 @@ def run(draft, progress=None):
             raise CommitError('生成后的卡视图不一致：%s' % {
                 'in_cpk': view.get('in_cpk'), 'person': view.get('person'),
                 'agent': view.get('agent'), 'style': view.get('style')})
-        if not all((builder.mod_dir() / (_art_name(card_id) + ext)).is_file()
-                   for ext in EXTS):
-            raise CommitError('~mods 里的卡面资源不完整')
-        say('T6', '自检通过：%d 项组件 + 卡视图 + 卡面三件' % len(check_rows))
+        if files:
+            if not all((builder.mod_dir() / (_art_name(card_id) + ext)).is_file()
+                       for ext in EXTS):
+                raise CommitError('~mods 里的卡面资源不完整')
+            say('T6', '自检通过：%d 项组件 + 卡视图 + 卡面三件' % len(check_rows))
+        else:
+            say('T6', '自检通过：%d 项组件 + 卡视图（无卡面包）' % len(check_rows))
 
-        shutil.rmtree(staging, ignore_errors=True)
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
         result.update(ok=True, card_id=card_id, person=person, agent=agent,
                       style=style, staging=None, error=None)
         log.add('OK', '生成完成 card=%d' % card_id)

@@ -54,6 +54,14 @@ import backups as _backups    # 备份体检 / 保留标记 / 删除（不改轮
 VERSION = '0.13'
 
 
+def _rel_to_root(path):
+    """Windows 上组件/备份在 D:、游戏根在 E: 时 relpath 会抛 ValueError。"""
+    try:
+        return os.path.relpath(path, store.ROOT)
+    except ValueError:
+        return str(path)
+
+
 def _die(msg):
     print('[cardlab] 失败：%s' % msg)
     return 1
@@ -588,7 +596,7 @@ def cmd_add(args):
     }
     path = store.write_component(doc)
     if not args.json:
-        print('组件        %s' % os.path.relpath(path, store.ROOT))
+        print('组件        %s' % _rel_to_root(path))
 
     try:
         res = store.apply()
@@ -604,7 +612,7 @@ def cmd_add(args):
         print('  cpk       ' + line)
     if res.get('status') == 'applied':
         print('  cpk       新哈希 %s' % (res.get('sha256') or '')[:16])
-        print('  备份       %s' % os.path.relpath(res['backup'], store.ROOT))
+        print('  备份       %s' % _rel_to_root(res['backup']))
     else:
         print('  cpk       %s' % res.get('status'))
 
@@ -651,7 +659,7 @@ def cmd_add(args):
 
 def cmd_adopt(args):
     path = store.import_component(args.card_id, args.template)
-    _ok('已登记组件：%s' % os.path.relpath(path, store.ROOT))
+    _ok('已登记组件：%s' % _rel_to_root(path))
     _ok('以后 apply / list / verify 都会带上它。')
     return 0
 
@@ -1641,7 +1649,7 @@ def cmd_backups(args):
         print(json.dumps(pairs, ensure_ascii=False, default=str))
         return 0
     if not pairs:
-        print('（%s 里没有备份）' % os.path.relpath(store.BACKUP_DIR, store.ROOT))
+        print('（%s 里没有备份）' % _rel_to_root(store.BACKUP_DIR))
         return 0
     print('%-17s %-20s %-8s %-4s %-4s %10s  %s'
           % ('时间戳', '时间', '操作', 'cpk', '存档', '占用', '备注'))
@@ -1672,7 +1680,7 @@ def cmd_backup_audit(args):
         print(json.dumps(rows, ensure_ascii=False, default=str))
         return 0
     if not rows:
-        print('（%s 里没有备份）' % os.path.relpath(store.BACKUP_DIR, store.ROOT))
+        print('（%s 里没有备份）' % _rel_to_root(store.BACKUP_DIR))
         return 0
     print('%-17s %-20s %10s %-14s %-6s %s'
           % ('时间戳', '时间', '占用', '状态', '配对', '备注'))
@@ -1919,7 +1927,7 @@ def cmd_conv(args):
         print('  ' + line)
     if res['status'] == 'applied':
         print('  cpk       新哈希 %s' % (res.get('sha256') or '')[:16])
-        print('  备份      %s' % os.path.relpath(res['backup'], store.ROOT))
+        print('  备份      %s' % _rel_to_root(res['backup']))
     elif res['status'] == 'dry-run':
         print('DRY RUN —— 没有写任何文件。')
     else:

@@ -145,6 +145,13 @@ def apply_style(root):
                     gripcount=0, **flat)
     style.map('Vertical.TScrollbar', background=[('active', hover)])
 
+    # 页签（改版头部）
+    style.configure('TNotebook', background=BG, borderwidth=0)
+    style.configure('TNotebook.Tab', background=PANEL2, foreground=MUTED, padding=(16, 7))
+    style.map('TNotebook.Tab',
+              background=[('selected', PANEL), ('active', hover)],
+              foreground=[('selected', FG)])
+
 
 def _auto_wrap(label):
     """标签换行宽度跟随自身宽度（标签须 fill='x'）。"""

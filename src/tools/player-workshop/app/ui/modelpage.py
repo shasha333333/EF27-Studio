@@ -42,22 +42,27 @@ class ModelPage(ttk.Frame):
         self._variant_rows = {}
         self._loading = False
 
-        # height=1：请求高度最小，靠 fill/expand 直接铺满整个建模页
-        scroll = fe.ScrollFrame(self, height=1)
-        scroll.pack(fill='both', expand=True)
-        host = scroll.body
-        self.host = host
-
-        head = ttk.Frame(host)
-        head.pack(fill='x', pady=(4, 6))
+        head = ttk.Frame(self)
+        head.pack(fill='x', pady=(0, 6))
         self.title_var = tk.StringVar(value='建模：未选择草稿或球员')
         ttk.Label(head, textvariable=self.title_var).pack(side='left')
         ttk.Button(head, text='重新枚举', command=self.reload).pack(side='right')
 
+        cols = ttk.Frame(self)
+        cols.pack(fill='both', expand=True)
+        left = ttk.Frame(cols)
+        left.pack(side='left', fill='y', padx=(0, 8))
+        right = ttk.Frame(cols)
+        right.pack(side='left', fill='both', expand=True)
+
+        scroll = fe.ScrollFrame(left, height=1)
+        scroll.pack(fill='both', expand=True)
+        host = scroll.body
+        self.host = host
         self._build_face(host)
         self._build_appearance(host)
         self._build_model(host)
-        self._build_physical(host)
+        self._build_physical(right)
 
     # ---------------------------------------------------------------- 头模
     def _build_face(self, host):
@@ -295,10 +300,13 @@ class ModelPage(ttk.Frame):
     # ---------------------------------------------------------------- 身体 / 外观 107
     def _build_physical(self, host):
         """数据页移过来的「身体 3 项 + 外观 107 字段」；与建模参数同一份 Draft。"""
-        box = ttk.LabelFrame(host, text='身体 / 外观 107 字段（从数据页移入）', padding=8)
-        box.pack(fill='x', pady=(0, 8))
-        self.physical = fe.PhysicalEditor(box, on_change=self._on_physical)
-        self.physical.pack(fill='x')
+        box = ttk.LabelFrame(host, text='外观参数 · 107 字段', padding=8)
+        box.pack(fill='both', expand=True)
+        scroll = fe.ScrollFrame(box, height=1)
+        scroll.pack(fill='both', expand=True)
+        self._physical_scroll = scroll
+        self.physical = fe.PhysicalEditor(scroll.body, on_change=self._on_physical)
+        self.physical.pack(fill='both', expand=True)
 
     def _on_physical(self, path):
         self._refresh_app_status()

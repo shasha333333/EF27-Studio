@@ -203,6 +203,30 @@ class ChoiceRow(ttk.Frame):
         self.badge.configure(text='!', foreground='#ff6b6b')
 
 
+class BoosterRow(IntRow):
+    """增能槽：数字仍可编辑，右侧显示映射名称；未命中只显示数字。"""
+
+    def __init__(self, parent, label, key, value, lo, hi, on_change,
+                 soft=None, width=6, row=0):
+        super().__init__(parent, label, key, value, lo, hi, on_change,
+                         soft=soft, width=width, row=row)
+        self.name_label = ttk.Label(self, text='', style='Muted.TLabel', anchor='w')
+        self.name_label.grid(row=row, column=4, sticky='w', padx=(6, 0))
+        self._refresh_name()
+
+    def _refresh_name(self):
+        value = self._value()
+        self.name_label.configure(text='' if value is None else D.fields.booster_label(value))
+
+    def set(self, value, source):
+        super().set(value, source)
+        self._refresh_name()
+
+    def _edited(self):
+        super()._edited()
+        self._refresh_name()
+
+
 class EnumRow(ttk.Frame):
     """枚举字段（显示文字、写回原码）；未知码显示“未知（n）”且不擅自改值。"""
 
@@ -368,7 +392,7 @@ class SkillPicker(ttk.Frame):
                 continue
             var = tk.BooleanVar(value=False)
             var.trace_add('write', lambda *a: self._toggled())
-            box = ttk.Checkbutton(self.inner, text=name, variable=var)
+            box = ttk.Checkbutton(self.inner, text=D.fields.skill_label(name), variable=var)
             box.pack(anchor='w')
             self.vars[name] = (var, box)
 
@@ -401,7 +425,7 @@ class SkillPicker(ttk.Frame):
     def _filter(self):
         needle = (self.query.get() or '').strip().upper()
         for name, (_var, box) in self.vars.items():
-            if not needle or needle in name:
+            if not needle or needle in name.upper() or needle in D.fields.skill_label(name).upper():
                 box.pack(anchor='w')
             else:
                 box.pack_forget()
@@ -449,6 +473,9 @@ class PhysicalEditor(ttk.Frame):
         self.on_change = on_change or (lambda *a: None)
         self._loading = False
         self.rows = {}
+        self.app_rows = {}
+        self.app_cats = {}
+        self.app_names = {}
 
         body = Collapsible(self, '身体（身高 / 体重 / 年龄）', open_=True)
         body.pack(fill='x', pady=(0, 6))
@@ -459,8 +486,27 @@ class PhysicalEditor(ttk.Frame):
             row.pack(fill='x')
             self.rows['record.' + key] = row
 
-        app = Collapsible(self, '外观 107 字段（模型 / 脸 / 发型 / 配件）', open_=False)
+        app = Collapsible(self, '外观 107 字段（模型 / 脸 / 发型 / 配件）', open_=True)
         app.pack(fill='x')
+        cats = {'appearance_cat_body': '身体', 'appearance_cat_equip': '装备',
+                'appearance_cat_face': '脸型', 'appearance_cat_eyes': '眼睛',
+                'appearance_cat_eyebrows': '眉毛', 'appearance_cat_nose': '鼻子',
+                'appearance_cat_mouth': '嘴', 'appearance_cat_ears': '耳朵',
+                'appearance_cat_hair': '头发', 'appearance_cat_facialhair': '胡须'}
+        self._cat_labels = cats
+        bar = ttk.Frame(app.body)
+        bar.pack(fill='x', pady=(2, 6))
+        self.app_query = tk.StringVar()
+        ttk.Label(bar, text='搜索', style='Muted.TLabel').pack(side='left')
+        ent = ttk.Entry(bar, textvariable=self.app_query, width=18)
+        ent.pack(side='left', padx=(4, 8))
+        ent.bind('<KeyRelease>', lambda e: self._apply_app_filter())
+        self.app_cat = tk.StringVar(value='全部')
+        cat_values = ['全部'] + [cats.get(c, c) for c in sorted({v[2] for v in D.appearance.FIELDS.values()})]
+        sel = ttk.Combobox(bar, textvariable=self.app_cat, state='readonly', width=10,
+                           values=cat_values)
+        sel.pack(side='left')
+        sel.bind('<<ComboboxSelected>>', lambda e: self._apply_app_filter())
         for key in sorted(D.appearance.FIELDS):
             _bit, _width, _cat, name = D.appearance.FIELDS[key]
             alo, ahi = D.appearance_hard(key)
@@ -468,6 +514,21 @@ class PhysicalEditor(ttk.Frame):
                          self._write_appearance, width=4, row=0)
             row.pack(fill='x')
             self.rows['appearance.' + key] = row
+            self.app_rows[key] = row
+            self.app_cats[key] = cats.get(_cat, _cat)
+            self.app_names[key] = ('%s %s' % (key, name)).lower()
+
+    def _apply_app_filter(self):
+        needle = (self.app_query.get() or '').strip().lower()
+        chosen = self.app_cat.get()
+        for key, row in self.app_rows.items():
+            ok = (chosen in ('全部', '') or self.app_cats.get(key) == chosen)
+            ok = ok and (not needle or needle in self.app_names.get(key, key))
+            if ok:
+                if not row.winfo_manager():
+                    row.pack(fill='x')
+            else:
+                row.pack_forget()
 
     # ---------------------------------------------------------------- 写入
     def _write_record(self, key, value):
@@ -583,6 +644,9 @@ class DraftEditor(ttk.Frame):
                 elif key in ('club2', 'youth_id'):
                     row = ReadOnlyNameRow(body, D.RECORD_LABELS[key], key, 0,
                                           identity_map('clubs'), row=0)
+                elif key in ('booster0', 'booster1', 'booster2'):
+                    row = BoosterRow(body, D.RECORD_LABELS.get(key, key), key, 0,
+                                     lo, hi, self._write_int, soft=soft, row=0)
                 elif enum_for(key):
                     row = EnumRow(body, D.RECORD_LABELS.get(key, key), key, 0,
                                   enum_for(key), self._write_int, row=0)
@@ -668,6 +732,185 @@ class DraftEditor(ttk.Frame):
 
     def mark(self, result):
         """把 lab.validate_draft 的错误落到具体字段上。"""
+        bad = ' '.join(result.get('errors') or [])
+        for path, row in self.rows.items():
+            key = path.split('.', 1)[1]
+            if key in bad:
+                row.mark_error(bad)
+
+
+class RecordEditor(ttk.Frame):
+    """改版数据页左栏：记录字段分组（不含身体 3 项与增能槽，它们在别处）。"""
+
+    def __init__(self, parent, on_change=None):
+        super().__init__(parent)
+        self.draft = None
+        self.on_change = on_change or (lambda *a: None)
+        self._loading = False
+        self.rows = {}
+        for title, keys in D.RECORD_GROUPS:
+            if title == '身体':
+                continue
+            keys = tuple(k for k in keys if k not in ('booster0', 'booster1', 'booster2'))
+            open_ = title in ('位置', '状态')
+            box = Collapsible(self, title + '（%d）' % len(keys), open_=open_)
+            box.pack(fill='x', anchor='w')
+            for key in keys:
+                lo, hi = D.field_bits(key)
+                official = D.fields.RANGES.get(key)
+                if official:
+                    lo, hi = official
+                soft = D.field_soft(key)
+                if key == 'position':
+                    row = ChoiceRow(box.body, D.RECORD_LABELS[key], key, 0,
+                                    POSITION_NAMES, D.fields.POSITION_CODES,
+                                    self._write_int, row=0)
+                elif key == 'nation':
+                    row = SearchComboRow(box.body, D.RECORD_LABELS[key], key, 0,
+                                         identity_map('nations'), self._write_int, row=0)
+                elif key == 'club':
+                    row = SearchComboRow(box.body, D.RECORD_LABELS[key], key, 0,
+                                         identity_map('clubs'), self._write_int, row=0)
+                elif key == 'nation2':
+                    row = ReadOnlyNameRow(box.body, D.RECORD_LABELS[key], key, 0,
+                                          identity_map('nations'), row=0)
+                elif key in ('club2', 'youth_id'):
+                    row = ReadOnlyNameRow(box.body, D.RECORD_LABELS[key], key, 0,
+                                          identity_map('clubs'), row=0)
+                elif enum_for(key):
+                    row = EnumRow(box.body, D.RECORD_LABELS.get(key, key), key, 0,
+                                  enum_for(key), self._write_int, row=0)
+                else:
+                    row = IntRow(box.body, D.RECORD_LABELS.get(key, key), key, 0, lo, hi,
+                                 self._write_int, soft=soft, row=0)
+                row.pack(fill='x')
+                self.rows['record.' + key] = row
+
+    def _guarded(self, fn, *args):
+        if self._loading:
+            return
+        fn(*args)
+
+    def _write_int(self, key, value):
+        self._guarded(self._write_field, 'record.' + key, value)
+
+    def _write_field(self, path, value):
+        D.set_value(self.draft, path, value, 'user')
+        self.draft.dirty = True
+        self.on_change(path)
+
+    def load(self, draft):
+        self.draft = draft
+        self._loading = True
+        try:
+            for path, row in self.rows.items():
+                value = ((draft.record or {}).get(path.split('.', 1)[1], 0)
+                         if draft is not None else 0)
+                row.set(value, D.source_of(draft, path) if draft is not None else 'default')
+        finally:
+            self._loading = False
+
+    def mark(self, result):
+        bad = ' '.join(result.get('errors') or [])
+        for path, row in self.rows.items():
+            key = path.split('.', 1)[1]
+            if key in bad:
+                row.mark_error(bad)
+
+
+class SideEditor(ttk.Frame):
+    """改版数据页右栏：位置适性 / 增能槽 / 球员技巧 / Com Skill。"""
+
+    def __init__(self, parent, on_change=None):
+        super().__init__(parent)
+        self.draft = None
+        self.on_change = on_change or (lambda *a: None)
+        self._loading = False
+        self.rows = {}
+
+        apt_box = Collapsible(self, '位置适性（13）', open_=True)
+        apt_box.pack(fill='x', anchor='w')
+        grid = ttk.Frame(apt_box.body)
+        grid.pack(fill='x')
+        for i, key in enumerate(D.fields.APTITUDES):
+            if enum_for('apt'):
+                row = EnumRow(grid, key, key, 0, enum_for('apt'), self._write_apt,
+                              width=5)
+            else:
+                row = IntRow(grid, key, key, 0, 0, 2, self._write_apt, width=4)
+            row.grid(row=i // 2, column=i % 2, sticky='w', padx=(0, 8), pady=1)
+            self.rows['apt.' + key] = row
+
+        b_box = Collapsible(self, '增能槽（3）', open_=True)
+        b_box.pack(fill='x', anchor='w')
+        for key in ('booster0', 'booster1', 'booster2'):
+            lo, hi = D.field_bits(key)
+            row = BoosterRow(b_box.body, D.RECORD_LABELS.get(key, key), key, 0,
+                             lo, hi, self._write_booster, row=0)
+            row.pack(fill='x')
+            self.rows['record.' + key] = row
+
+        skill_box = Collapsible(self, '球员技巧', open_=False)
+        skill_box.pack(fill='x', anchor='w')
+        self.skills = SkillPicker(skill_box.body, self._write_skills)
+        self.skills.pack(fill='both', expand=True, pady=(2, 4))
+
+        com_box = Collapsible(self, 'Com Skill（AI 比赛风格）', open_=False)
+        com_box.pack(fill='x', anchor='w')
+        self.com = ComPicker(com_box.body, self._write_com)
+        self.com.pack(fill='x', pady=(2, 4))
+
+    def _write_apt(self, key, value):
+        if self._loading:
+            return
+        D.set_value(self.draft, 'apt.' + key, value, 'user')
+        self.draft.dirty = True
+        self.on_change('apt.' + key)
+
+    def _write_booster(self, key, value):
+        if self._loading:
+            return
+        D.set_value(self.draft, 'record.' + key, value, 'user')
+        self.draft.dirty = True
+        self.on_change('record.' + key)
+
+    def _write_skills(self, names):
+        if self._loading or self.draft is None:
+            return
+        self.draft.skills = list(names)
+        self.draft.sources['skills'] = 'user'
+        self.draft.dirty = True
+        self.on_change('skills')
+
+    def _write_com(self, names):
+        if self._loading or self.draft is None:
+            return
+        self.draft.com = list(names)
+        self.draft.sources['com'] = 'user'
+        self.draft.dirty = True
+        self.on_change('com')
+
+    def load(self, draft):
+        self.draft = draft
+        self._loading = True
+        try:
+            for path, row in self.rows.items():
+                group, _, key = path.partition('.')
+                if draft is None:
+                    value, source = 0, 'default'
+                elif group == 'record':
+                    value = (draft.record or {}).get(key, 0)
+                    source = D.source_of(draft, path)
+                else:
+                    value = (draft.apt or {}).get(key, 0)
+                    source = D.source_of(draft, path)
+                row.set(value, source)
+            self.skills.load(draft.skills or [] if draft is not None else [])
+            self.com.load(draft.com or [] if draft is not None else [])
+        finally:
+            self._loading = False
+
+    def mark(self, result):
         bad = ' '.join(result.get('errors') or [])
         for path, row in self.rows.items():
             key = path.split('.', 1)[1]

@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球员工坊 · UI</title>
+<style>
+:root{
+  --bg:#11151c;--panel:#181e28;--panel-2:#1c2430;--field:#222b39;--hover:#2b3647;
+  --border:#2e394b;--text:#e6ebf2;--muted:#8f9db3;--zebra:#1c2330;
+  --accent:#35c77a;--accent-hi:#52d891;--accent-fg:#06180e;--select:#23704d;
+  --warn:#f0b14a;--danger:#f27474;--blue:#7ea8ef;--shadow:0 16px 42px #0006;
+  --radius:10px;--sidebar:344px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.45 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #35c77a88;outline-offset:1px}
+button:disabled{opacity:.42;cursor:not-allowed}
+input,select,textarea{background:var(--field);border:1px solid var(--border);border-radius:7px;padding:7px 9px;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+input[readonly],input:disabled,select:disabled{opacity:.62;cursor:not-allowed}
+button{background:var(--field);border:1px solid var(--border);border-radius:7px;padding:7px 11px;transition:background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){background:var(--hover);border-color:#52627a}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:750}
+button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi)}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button.ghost:hover:not(:disabled){color:var(--text);background:var(--hover);border-color:var(--border)}
+button.danger{color:var(--danger);border-color:#6d393d;background:#2a1c23}
+button.danger:hover:not(:disabled){background:#432329;border-color:var(--danger)}
+button.small{padding:5px 8px;font-size:12px}
+button.icon-btn{width:32px;height:32px;padding:0;display:grid;place-items:center}
+svg{display:block}
+.app{height:100vh;display:flex;flex-direction:column;min-width:1000px}
+.topbar{height:58px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--border);box-shadow:0 4px 18px #0002;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;min-width:205px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#45db8b,#16884f);display:grid;place-items:center;color:#062212;font-weight:900;font-size:18px;box-shadow:0 5px 18px #35c77a30}
+.brand-name{font-size:14px;font-weight:750;letter-spacing:.3px}
+.brand-sub{color:var(--muted);font-size:10px;margin-top:1px}
+.top-divider{height:26px;width:1px;background:var(--border)}
+.top-actions{display:flex;gap:7px;align-items:center}
+.top-spacer{flex:1}
+.connection{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#141a23;color:var(--muted);white-space:nowrap}
+.dot{height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #35c77a1a}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 3px #f0b14a1a}
+.connection strong{color:var(--text);font-size:12px;font-weight:600}
+.connection small{font-size:11px}
+.prototype-tag{font-size:10px;letter-spacing:.3px;padding:3px 6px;border:1px solid #5b4b2d;color:#e5bc74;border-radius:5px;background:#2a2419}
+.shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:8px;padding:8px;height:calc(100vh - 58px);min-height:0}
+.sidebar{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.sidebar-head{padding:15px 14px 10px;border-bottom:1px solid var(--border)}
+.sidebar-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.sidebar-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:8px}
+.count{font-size:11px;color:var(--muted);background:var(--field);padding:2px 7px;border-radius:10px;font-weight:500}
+.nav-row{display:grid;grid-template-columns:1fr .82fr 1fr;gap:6px}
+.nav-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 7px;font-size:12px;color:var(--muted);background:transparent}
+.nav-btn.active{background:#1e352b;border-color:#28563e;color:var(--accent-hi);font-weight:650}
+.search-area{padding:11px 12px 9px;border-bottom:1px solid var(--border)}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:9px 32px 9px 34px;background:#141b25;border-color:#344155}
+.search-icon{position:absolute;left:11px;top:10px;color:var(--muted);pointer-events:none}
+.search-shortcut{position:absolute;right:9px;top:8px;color:#64738a;border:1px solid #344155;border-radius:4px;padding:1px 5px;font-size:10px;pointer-events:none}
+.filters{display:flex;gap:6px;margin-top:8px}
+.filters select{flex:1;width:0;padding:6px 7px;font-size:11px;color:#c8d0dd}
+.filter-extras{display:flex;align-items:center;gap:12px;margin-top:9px;color:var(--muted);font-size:11px}
+.check-inline{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.check-inline input{accent-color:var(--accent);margin:0}
+.ovr-filter{display:flex;align-items:center;gap:6px;margin-left:auto}
+.ovr-filter input{width:46px;padding:4px 5px;text-align:center;font-size:11px}
+.list-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 7px;color:var(--muted);font-size:11px}
+.list-head strong{font-weight:500;color:#c4ccda}
+.card-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a4658 transparent}
+.player-card{position:relative;display:grid;grid-template-columns:43px minmax(0,1fr) 44px;gap:0 10px;padding:11px 12px;border-bottom:1px solid #252f3d;cursor:pointer;transition:background .12s}
+.player-card:nth-child(even){background:#1a212c}
+.player-card:hover{background:var(--hover)}
+.player-card.selected{background:#1b382b;box-shadow:inset 3px 0 var(--accent)}
+.player-avatar{width:43px;height:47px;border-radius:7px;background:linear-gradient(145deg,#344a48,#1c2d31);display:grid;place-items:center;color:#b4d5c2;font-size:12px;font-weight:750;grid-row:1/3;border:1px solid #425b54}
+.player-info{min-width:0;align-self:center}
+.player-name{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-id{font-size:10px;color:#8290a5;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.player-meta{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-ovr{grid-column:3;grid-row:1/2;text-align:right;align-self:center;font-size:20px;line-height:1;font-weight:800;color:var(--accent-hi);font-variant-numeric:tabular-nums}
+.player-ovr small{display:block;font-size:9px;color:var(--muted);font-weight:500;margin-top:3px}
+.player-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.mini-tag{padding:1px 5px;border-radius:4px;font-size:9px;color:#aebbd0;border:1px solid #3d495a;background:#242e3b}
+.mini-tag.green{color:var(--accent-hi);border-color:#2c6245;background:#193326}
+.mini-tag.warn{color:#e6bc72;border-color:#604b2b;background:#30281b}
+.sidebar-foot{padding:9px 12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
+.workspace-head{padding:14px 18px 0;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#1b2330,#181e28)}
+.crumbs{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;margin-bottom:11px}
+.crumbs .current{color:#dbe4ef}
+.crumb-dot{width:3px;height:3px;border-radius:50%;background:#65748a}
+.player-heading{display:flex;align-items:center;gap:13px;min-height:57px;padding-bottom:13px}
+.player-monogram{width:47px;height:47px;border-radius:10px;border:1px solid #426456;background:linear-gradient(145deg,#345448,#1d302e);display:grid;place-items:center;color:#d0f0dc;font-size:15px;font-weight:800;flex:none}
+.player-title{min-width:0}
+.player-title h1{font-size:17px;margin:0;font-weight:750;letter-spacing:.2px}
+.player-subline{display:flex;align-items:center;gap:7px;margin-top:4px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+.player-subline .sep{color:#536176}
+.header-tags{display:flex;gap:5px;margin-left:4px}
+.header-tag{font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #354255;color:#afbbce;background:#202a38}
+.heading-spacer{flex:1}
+.ovr-block{text-align:right;padding:0 12px;border-right:1px solid var(--border);margin-right:2px}
+.ovr-block strong{font-size:23px;color:var(--accent-hi);line-height:1;font-variant-numeric:tabular-nums}
+.ovr-block span{display:block;font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:.8px}
+.tabs{display:flex;align-items:center;gap:4px;margin:0 -2px}
+.tab-btn{position:relative;padding:10px 16px 11px;color:var(--muted);background:transparent;border:0;border-radius:6px 6px 0 0;font-size:12px}
+.tab-btn:hover{background:#ffffff08;color:var(--text);border-color:transparent}
+.tab-btn.active{color:var(--text);font-weight:700}
+.tab-btn.active:after{content:"";position:absolute;height:2px;left:12px;right:12px;bottom:0;background:var(--accent);border-radius:2px}
+.tab-count{font-size:9px;margin-left:5px;color:#8d9bb0;background:#263142;padding:1px 5px;border-radius:8px}
+.content-scroll{min-height:0;flex:1;overflow:auto;padding:16px 18px 22px;scrollbar-width:thin;scrollbar-color:#3a4658 transparent}
+.page{display:none;animation:fadein .18s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:.75;transform:translateY(2px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 10px}
+.section-head h2{font-size:14px;margin:0;font-weight:750}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.section-actions{display:flex;align-items:center;gap:6px}
+.surface{background:#1b2330;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.surface-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:#1d2633}
+.surface-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.surface-title .sub{font-size:10px;color:var(--muted);font-weight:400}
+.surface-body{padding:12px}
+.data-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.9fr);gap:12px;align-items:start}
+.left-stack,.right-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.attr-topline{display:flex;align-items:center;gap:9px}
+.attr-topline .hint{font-size:10px;color:var(--muted)}
+.attr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.attr-card{background:#202a38;border:1px solid #303c4e;border-radius:7px;padding:8px 9px;min-width:0}
+.attr-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.attr-row label{color:#c6d0df;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attr-row input{width:45px;padding:3px 4px;text-align:center;font-size:12px;font-weight:750;border-radius:5px;font-variant-numeric:tabular-nums}
+.attr-track{height:3px;background:#354154;border-radius:3px;overflow:hidden}
+.attr-track span{display:block;height:100%;background:linear-gradient(90deg,#228d59,var(--accent-hi));border-radius:3px}
+.attr-category{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px;color:#d9e1ec;font-size:11px;font-weight:700}
+.attr-category small{color:var(--muted);font-size:10px;font-weight:400}
+.attr-grid+.attr-category{margin-top:13px}
+.group{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#1b2330}
+.group+.group{margin-top:9px}
+.group summary{list-style:none;cursor:pointer;padding:9px 11px;background:#202a38;display:flex;align-items:center;gap:8px;font-weight:700;font-size:11px;color:#d8e0eb}
+.group summary::-webkit-details-marker{display:none}
+.group summary:before{content:"";width:6px;height:6px;border-right:1.5px solid #91a0b5;border-bottom:1.5px solid #91a0b5;transform:rotate(-45deg);transition:transform .15s;margin:0 2px 2px 0}
+.group[open] summary:before{transform:rotate(45deg);margin-bottom:4px}
+.group summary .group-count{color:var(--muted);font-weight:400;font-size:10px}
+.group summary .source-legend{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px;font-weight:400}
+.group-body{padding:10px 11px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 13px}
+.field-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0}
+.field-row label{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field-row input,.field-row select{width:100%;padding:6px 7px;font-size:11px;height:29px}
+.field-row .enum-select{padding-right:18px}
+.field-row .source-badge{font-size:9px;white-space:nowrap;color:#8391a7;min-width:34px;text-align:right}
+.source-badge.user{color:var(--accent-hi)}
+.source-badge.special{color:#c39bef}
+.source-badge.card{color:#8cb7f3}
+.source-badge.person_card{color:#7dc8dc}
+.source-badge.default{color:#9aa6b8}
+.field-row .readonly-mark{font-size:9px;color:#76859a;white-space:nowrap}
+.apt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.apt-item{background:#202a38;border:1px solid #303c4e;border-radius:7px;padding:7px 6px;text-align:center}
+.apt-item label{display:block;font-size:10px;color:#c1cbda;margin-bottom:5px}
+.apt-item select{width:100%;padding:5px 4px;font-size:10px;text-align:center}
+.apt-key{font-size:9px;color:#78879c;margin-top:4px}
+.source-legend-list{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+.legend-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px;background:#8cb7f3}
+.legend-dot.purple{background:#c39bef}.legend-dot.green{background:var(--accent)}.legend-dot.gray{background:#9aa6b8}
+.booster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.booster-card{background:#202a38;border:1px solid #303c4e;border-radius:7px;padding:9px}
+.booster-card label{display:block;font-size:10px;color:var(--muted);margin-bottom:6px}
+.booster-line{display:flex;align-items:center;gap:6px}
+.booster-line input{width:65px;text-align:center;font-size:12px;padding:5px}
+.booster-name{min-width:0;font-size:10px;color:#c2d0de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.booster-name.empty{color:#77869b}
+.skill-tools{display:flex;gap:7px;align-items:center;margin-bottom:9px}
+.skill-tools input{flex:1;padding:7px 9px;font-size:11px}
+.skill-tools select{width:125px;padding:7px;font-size:11px}
+.skill-count{font-size:10px;color:var(--muted);white-space:nowrap}
+.skill-cloud{display:flex;gap:6px;flex-wrap:wrap;max-height:230px;overflow:auto;padding:2px 2px 3px;scrollbar-width:thin;scrollbar-color:#3a4658 transparent}
+.skill-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #39475b;border-radius:16px;background:#202a38;color:#b9c6d8;padding:5px 9px;font-size:10px;cursor:pointer;user-select:none}
+.skill-chip:before{content:"";width:6px;height:6px;border:1px solid #78879c;border-radius:2px;display:inline-block}
+.skill-chip.selected{background:#193627;border-color:#31784f;color:#a6efc2}
+.skill-chip.selected:before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px #173324}
+.skill-chip.disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.skill-chip[hidden]{display:none}
+.com-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.com-item{display:flex;align-items:center;gap:7px;padding:7px 8px;background:#202a38;border:1px solid #303c4e;border-radius:7px;font-size:10px;color:#c1ccdc}
+.com-item input{accent-color:var(--accent);margin:0}
+.com-item code{font-size:9px;color:#7f90a7;margin-left:auto}
+.note{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:7px;background:#202b35;border:1px solid #344859;color:#9fb4c4;font-size:10px}
+.note .note-icon{color:#79b6d0;flex:none;font-weight:800}
+.note.warn{background:#2c261c;border-color:#58462b;color:#d7bd8c}.note.warn .note-icon{color:var(--warn)}
+.note.danger-note{background:#2c2024;border-color:#5a363b;color:#d9a5a8}.note.danger-note .note-icon{color:var(--danger)}
+.draft-bar{height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-top:1px solid var(--border);background:#171e28}
+.draft-state{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.draft-state strong{font-weight:600;color:#dce5f0}
+.draft-state .state-dot{width:6px;height:6px;border-radius:50%;background:#77869c}
+.draft-state.dirty .state-dot{background:var(--warn);box-shadow:0 0 0 3px #f0b14a18}
+.draft-hint{color:#77869a;font-size:10px;margin-left:4px}
+.draft-spacer{flex:1}
+.draft-actions{display:flex;align-items:center;gap:7px}
+.model-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px;align-items:start}
+.model-side{display:flex;flex-direction:column;gap:10px}
+.preview-stage{height:280px;border:1px solid #344254;border-radius:9px;background:radial-gradient(ellipse at 50% 40%,#293c3a 0,#182329 48%,#121922 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.preview-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(transparent,#000 25%,#000 78%,transparent)}
+.avatar-silhouette{position:relative;width:105px;height:180px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 12px 18px #0008)}
+.avatar-head{height:45px;width:39px;border-radius:48% 48% 43% 43%;background:linear-gradient(110deg,#82948e,#3f5650);border:1px solid #a5bbb0}
+.avatar-neck{height:14px;width:19px;background:#52685f;margin-top:-2px}
+.avatar-body{width:98px;height:92px;background:linear-gradient(100deg,#415b53,#213b37 55%,#152a28);clip-path:polygon(28% 0,72% 0,100% 16%,85% 100%,15% 100%,0 16%);border:1px solid #789087}
+.avatar-legs{display:flex;gap:9px;margin-top:-1px}
+.avatar-legs span{width:35px;height:42px;background:linear-gradient(90deg,#4e615a,#2d4039);clip-path:polygon(10% 0,90% 0,76% 100%,0 100%)}
+.preview-label{position:absolute;bottom:11px;left:12px;right:12px;text-align:center;color:#9dafaa;font-size:10px}
+.preview-chip-row{display:flex;gap:5px;flex-wrap:wrap}
+.preview-chip{border:1px solid #3b4b5d;border-radius:5px;padding:3px 6px;font-size:9px;color:#acb9ca;background:#202a38}
+.preview-chip.ok{color:#96d9b1;border-color:#315e45;background:#1b3027}
+.source-choice{display:flex;gap:5px}
+.source-choice button{flex:1;padding:7px 5px;font-size:10px;color:var(--muted)}
+.source-choice button.selected{background:#1d352b;border-color:#2c704a;color:var(--accent-hi)}
+.model-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.param-row{display:grid;grid-template-columns:90px minmax(0,1fr) 28px;align-items:center;gap:7px}
+.param-row label{font-size:10px;color:#bac7d7;white-space:nowrap}
+.param-row input[type=range]{width:100%;padding:0;background:transparent;border:0;accent-color:var(--accent)}
+.param-row output{text-align:right;font-size:10px;color:var(--accent-hi);font-variant-numeric:tabular-nums}
+.appearance-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.appearance-toolbar input{flex:1;font-size:11px;padding:8px 9px}
+.appearance-toolbar .count{white-space:nowrap}
+.appearance-categories{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.category-btn{font-size:10px;padding:5px 8px;color:var(--muted);background:#202a38}
+.category-btn.active{border-color:#32754e;background:#1b3529;color:#a8e9c0}
+.appearance-group{margin-bottom:8px}
+.appearance-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.appearance-field{display:grid;grid-template-columns:minmax(0,1fr) 68px 38px;align-items:center;gap:7px}
+.appearance-field label{font-size:10px;color:#aebbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appearance-field input{width:100%;padding:5px 6px;font-size:10px;text-align:center}
+.appearance-field[hidden],.appearance-group[hidden]{display:none}
+.face-layout{display:grid;grid-template-columns:290px minmax(0,1fr) 250px;gap:12px;align-items:start}
+.asset-panel,.face-preview-panel,.face-props{min-width:0}
+.asset-type-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.asset-type-row button{font-size:10px;padding:7px 5px}
+.asset-type-row button.active{border-color:#32754e;background:#1b3529;color:var(--accent-hi)}
+.asset-search{width:100%;font-size:11px;margin-bottom:9px}
+.layer-list{display:flex;flex-direction:column;gap:5px}
+.layer-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;background:#202a38;border:1px solid #303c4e;font-size:10px}
+.layer-item input{accent-color:var(--accent);margin:0}
+.layer-item span{flex:1;color:#c1ccda}
+.layer-item small{color:#78879d;font-size:9px}
+.asset-placeholder{height:90px;border:1px dashed #45566b;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8796ab;text-align:center;font-size:10px;background:#151d27;margin-top:9px}
+.face-preview-wrap{background:#141c26;border:1px solid var(--border);border-radius:9px;padding:13px;min-height:480px}
+.face-preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#c5d0df;font-size:11px}
+.compare-toggle{display:flex;gap:5px}
+.compare-toggle button{font-size:9px;padding:4px 7px}
+.face-canvas{min-height:405px;display:flex;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,#27313d,#151d27 70%);border-radius:8px;position:relative;overflow:hidden}
+.card-mock{width:205px;height:296px;border:5px solid #b5a77a;border-radius:10px;background:linear-gradient(145deg,#a9a279,#3a6559 42%,#162c31 75%,#a37d4b);box-shadow:0 18px 30px #0009;position:relative;overflow:hidden;color:#f7f4e9}
+.card-mock:before{content:"";position:absolute;inset:6px;border:1px solid #e7d7a7aa;border-radius:5px;pointer-events:none}
+.card-mock .card-type{position:absolute;top:13px;left:13px;font-size:9px;letter-spacing:1.5px;text-shadow:0 1px 4px #000}
+.card-mock .mock-player{position:absolute;left:0;right:0;top:58px;text-align:center;font-size:54px;font-weight:900;letter-spacing:-5px;color:#e8eee6;text-shadow:0 3px 12px #000b}
+.card-mock .mock-name{position:absolute;left:13px;right:13px;bottom:45px;font-size:15px;font-weight:900;text-shadow:0 2px 6px #000}
+.card-mock .mock-ovr{position:absolute;right:12px;bottom:13px;font-size:24px;font-weight:900}
+.card-mock .mock-position{position:absolute;left:13px;bottom:17px;font-size:10px;font-weight:700}
+.card-mock .light-streak{position:absolute;inset:-40% 45% -40% -20%;background:linear-gradient(110deg,transparent,#ffffff55,transparent);transform:rotate(10deg)}
+.face-compare-label{font-size:9px;color:#77869a;position:absolute;bottom:10px}
+.face-meta{display:flex;gap:6px;justify-content:center;margin-top:11px;flex-wrap:wrap}
+.face-meta span{font-size:9px;color:#91a0b5;border:1px solid #334155;border-radius:4px;padding:3px 6px}
+.prop-group{border-bottom:1px solid #2b3647;padding:10px 0}
+.prop-group:first-child{padding-top:0}
+.prop-group:last-child{border-bottom:0}
+.prop-title{font-size:11px;font-weight:700;margin-bottom:8px;color:#d6dfeb}
+.prop-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
+.prop-row label{font-size:10px;color:var(--muted)}
+.prop-row input,.prop-row select{width:90px;padding:5px 6px;font-size:10px;text-align:right}
+.prop-row input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.drop-zone{border:1px dashed #4a5b70;border-radius:7px;padding:12px;text-align:center;font-size:10px;color:#8292a8;background:#151d27;margin-top:8px}
+.drop-zone strong{display:block;color:#bdc9d9;margin-bottom:4px}
+.modal-backdrop{position:fixed;inset:0;background:#05080dcc;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-backdrop.open{display:flex}
+.modal{width:min(540px,100%);background:#1b2330;border:1px solid #46546a;border-radius:12px;box-shadow:var(--shadow);overflow:hidden;animation:modalin .16s ease}
+@keyframes modalin{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);background:#202a38}
+.modal-head h3{font-size:14px;margin:0}
+.modal-body{padding:16px;color:#c5cfde;font-size:12px}
+.modal-body p{margin:0 0 10px;color:#9eacbf;line-height:1.7}
+.modal-foot{display:flex;justify-content:flex-end;gap:7px;padding:12px 16px;border-top:1px solid var(--border);background:#171e28}
+.modal-list{display:flex;flex-direction:column;gap:7px;margin:12px 0}
+.modal-row{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:1px solid #344154;border-radius:7px;background:#202a38;font-size:11px}
+.modal-row span{color:var(--muted)}
+.modal-row strong{font-weight:600}
+.wizard-steps{display:flex;gap:8px;margin-bottom:15px}
+.wizard-step{flex:1;display:flex;align-items:center;gap:6px;color:#718198;font-size:10px}
+.wizard-step b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#2b3747;color:#9eacbf;font-size:10px}
+.wizard-step.active{color:var(--accent-hi)}
+.wizard-step.active b{background:#22583b;color:#d7f8e3}
+.wizard-step.done{color:#a9cbb8}
+.wizard-step.done b{background:#2a6846;color:#e0f8e8}
+.wizard-content{display:none}
+.wizard-content.active{display:block}
+.wizard-content label{display:block;font-size:11px;color:#aebbd0;margin:10px 0 5px}
+.wizard-content input,.wizard-content select{width:100%}
+.person-results{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.person-result{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #344154;border-radius:7px;background:#202a38;cursor:pointer}
+.person-result.selected{border-color:#32754e;background:#1c3429}
+.person-result input{accent-color:var(--accent)}
+.person-result strong{font-size:11px}.person-result small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.toast-region{position:fixed;right:18px;bottom:72px;z-index:40;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.commit-progress{position:fixed;right:18px;bottom:130px;z-index:45;width:380px;max-height:60vh;overflow:auto;background:#0f1722;border:1px solid #2b3d52;border-radius:9px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:11px;color:#cfd9e6}
+.commit-progress .cp-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;font-weight:700}
+.commit-progress .cp-state{color:#8fe3b0;font-weight:500}
+.commit-progress .cp-state.fail{color:#f27474}
+.commit-progress .cp-step{display:flex;gap:8px;padding:3px 0;border-top:1px dashed #243244;color:#aab8c8}
+.commit-progress .cp-step b{color:#7fd7a7;flex:0 0 48px}
+.commit-progress .cp-step.fail b{color:#f27474}
+.toast{min-width:280px;max-width:420px;padding:11px 13px;border:1px solid #4b5b70;border-radius:8px;background:#222c3a;color:#d8e2ee;box-shadow:0 8px 24px #0006;font-size:11px;display:flex;gap:9px;align-items:flex-start;animation:toastin .18s ease}
+.toast .toast-mark{color:var(--warn);font-weight:900}.toast.success .toast-mark{color:var(--accent)}
+@keyframes toastin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.empty-state{padding:28px 16px;text-align:center;color:var(--muted);font-size:11px}
+.empty-state strong{display:block;color:#cbd5e2;font-size:12px;margin-bottom:4px}
+.footer-note{font-size:10px;color:#74839a;margin-top:9px}
+.hidden{display:none!important}
+@media(max-width:1280px){:root{--sidebar:310px}.data-layout{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}.attr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.face-layout{grid-template-columns:250px minmax(0,1fr)}.face-props{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.face-props .prop-group{border:0;border-right:1px solid var(--border);padding:0 10px}}
+@media(max-width:1080px){.app{min-width:760px}.shell{grid-template-columns:265px minmax(0,1fr)}.data-layout{grid-template-columns:1fr}.right-stack{display:grid;grid-template-columns:1fr 1fr}.model-layout{grid-template-columns:230px minmax(0,1fr)}.appearance-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid{grid-template-columns:1fr}.top-actions .optional-action{display:none}}
+</style>
+<style>
+/* 位置适性热区图 */
+#aptGrid{padding:0}
+.pitch-apt{width:100%;max-width:380px;aspect-ratio:4/5;margin:4px auto 0;padding:4px;background:#0b1710;border:2px solid #365443;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:4px;box-sizing:border-box}
+.apt-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:4px;min-height:0}
+.apt-mid{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px;min-height:0}
+.apt-zone{position:static;width:100%;height:100%;min-height:0;border:1px solid #365443;border-radius:3px;background:transparent;color:#a6b8ab;display:flex;align-items:center;justify-content:center;padding:0;font-size:13px;font-weight:650;outline:none;box-shadow:none;box-sizing:border-box}
+.apt-zone:focus,.apt-zone:focus-visible{outline:none;box-shadow:none}
+.pitch-apt .apt-zone:hover{background:transparent;border-color:#365443}
+.pitch-apt .apt-zone[data-level="1"]:hover{background:#2f6e4c;border-color:#2f6e4c}
+.pitch-apt .apt-zone[data-level="2"]:hover{background:#35c77a;border-color:#35c77a}
+.apt-zone[data-level="1"]{background:#2f6e4c;color:#e4f5ea;border-color:#2f6e4c}
+.apt-zone[data-level="2"]{background:#35c77a;color:#06180e;border-color:#35c77a}
+.pitch-legend{display:flex;justify-content:center;gap:12px;margin-top:8px;font-size:10px;color:var(--muted)}
+.pitch-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px;border:1px solid #3d5e4c}
+.pitch-legend i.lv1{background:#2f6e4c}.pitch-legend i.lv2{background:#35c77a}
+/* 能力拖动条 */
+.attr-row input[type="range"]{width:auto;flex:1;min-width:0;padding:0;background:transparent;border:0;accent-color:var(--accent)}
+.attr-row output{width:26px;text-align:right;font-size:11px;color:#c6d0df;font-variant-numeric:tabular-nums}
+/* 增能下拉 */
+.booster-line select{flex:1;min-width:0;width:100%;font-size:11px;padding:5px}
+/* 组件/存档不一致灰显 */
+.player-card.disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">球</div>
+      <div><div class="brand-name">球员工坊</div><div class="brand-sub">PLAYER WORKSHOP · EF27</div></div>
+    </div>
+    <div class="top-divider"></div>
+    <div class="top-actions">
+      <button class="small" data-action="refreshCards" title="重新读取卡表">↻ 刷新卡表</button>
+      <button class="small optional-action" data-action="openFaces">头模 / 外观</button>
+      <button class="small optional-action" data-action="openBackups">备份管理</button>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="prototype-tag" id="connectionTag">连接本地服务…</span>
+    <div class="connection" id="gameStatus"><i class="dot"></i><strong>游戏未运行</strong><small>允许写入</small></div>
+    <button class="icon-btn ghost" title="帮助与说明" data-action="showHelp" aria-label="帮助">?</button>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <div class="sidebar-title">球员库 <span class="count" id="cardCount">3 张卡</span></div>
+          <button class="icon-btn ghost" data-action="refreshCards" title="刷新">↻</button>
+        </div>
+        <div class="nav-row">
+          <button class="nav-btn active" id="nav-library" data-view="library">▤ 球员列表</button>
+          <button class="nav-btn" id="nav-draft" data-action="showDraft">◷ 草稿</button>
+          <button class="nav-btn" id="nav-create" data-action="openWizard">＋ 新建球员</button>
+        </div>
+      </div>
+      <div class="search-area">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input id="cardSearch" type="search" placeholder="搜索名字 / 卡号 / Person" autocomplete="off">
+          <span class="search-shortcut">/</span>
+        </div>
+        <div class="filters">
+          <select id="typeFilter" aria-label="卡种筛选"><option value="">全部卡种</option><option>Epic</option><option>Big Time</option><option>Show Time</option><option>Highlight</option></select>
+          <select id="positionFilter" aria-label="位置筛选"><option value="">全部位置</option><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>DMF</option><option>CMF</option><option>LM</option><option>RM</option><option>AMF</option><option>LWF</option><option>RWF</option><option>SS</option><option>CF</option></select>
+        </div>
+        <div class="filter-extras">
+          <label class="check-inline"><input type="checkbox" id="modifiedOnly"> 已修改</label>
+          <label class="check-inline"><input type="checkbox" id="anomalyOnly"> 仅异常</label>
+          <div class="ovr-filter"><span>OVR</span><input id="minOvr" type="number" min="40" max="99" placeholder="40"><span>–</span><input id="maxOvr" type="number" min="40" max="99" placeholder="99"></div>
+        </div>
+      </div>
+      <div class="list-head"><span>按总评排序</span><strong id="visibleCount">显示 3 / 3</strong></div>
+      <div class="card-list" id="cardList"></div>
+      <div class="sidebar-foot"><span>卡表只读 · 默认 OVR 降序</span><span>EF27</span></div>
+    </aside>
+
+    <main class="main">
+      <div class="workspace-head">
+        <div class="crumbs"><span>工坊</span><i class="crumb-dot"></i><span>球员库</span><i class="crumb-dot"></i><span class="current" id="crumbPlayer">新建球员</span></div>
+        <div class="player-heading">
+          <div class="player-monogram" id="playerMonogram">＋</div>
+          <div class="player-title">
+            <h1 id="playerName">新建球员</h1>
+            <div class="player-subline"><span id="playerId">尚未选择球员</span><span class="sep">·</span><span id="playerType"></span><span class="sep">·</span><span id="playerPosition"></span><div class="header-tags" id="playerTags"></div></div>
+          </div>
+          <div class="heading-spacer"></div>
+          <div class="ovr-block"><strong id="playerOvr">—</strong><span>OVERALL</span></div>
+          <button class="small" data-action="deleteCard">删卡</button>
+          <button class="small" data-action="uninstallFace">卸卡面</button>
+        </div>
+        <nav class="tabs" id="mainTabs">
+          <button class="tab-btn active" data-tab="data">数据 <span class="tab-count">39</span></button>
+          <button class="tab-btn" data-tab="model">建模 / 外观 <span class="tab-count">107</span></button>
+          <button class="tab-btn" data-tab="face">卡面 <span class="tab-count">资源</span></button>
+        </nav>
+      </div>
+
+        <div class="content-scroll">
+        <section class="page active" id="page-new" data-page="new">
+          <div class="section-head"><div><h2>新建球员</h2><p>从左侧球员库选择一张工坊卡编辑，或开始新建球员草稿。</p></div><div class="section-actions"><button class="small primary" data-action="openWizard">＋ 开始新建球员</button></div></div>
+          <div class="surface"><div class="surface-head"><div class="surface-title">新建球员向导</div><span class="hint">三步：查找人物 → 选择来源 → 确认草稿</span></div><div class="surface-body" style="padding:24px;text-align:center;color:var(--muted);line-height:1.8">当前还没有选择球员。<br>点击右上角「开始新建球员」进入向导；也可以从左侧球员库选择一张已存在的工坊卡。</div></div>
+        </section>
+        <section class="page" id="page-data" data-page="data">
+          <div class="section-head">
+            <div><h2>球员数据</h2><p>能力、适性与记录字段。修改会先进入内存草稿，不会立即写入存档。</p></div>
+            <div class="section-actions"><button class="small" data-action="validateDraft">校验草稿</button><button class="small ghost" data-action="discardDraft">丢弃改动</button></div>
+          </div>
+          <div class="data-layout">
+            <div class="left-stack">
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">球员身份与设计</div><span class="hint">Draft 基础信息</span></div>
+                <div class="surface-body">
+                  <div class="field-grid">
+                    <div class="field-row"><label>球员名称</label><input data-path="name" value="RODRI" maxlength="32" title="ASCII 名称；由后端 textutil.ascii_name 校验"><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label>短名</label><input data-path="short" value="ROD" maxlength="16" title="ASCII 短名；由后端 textutil.ascii_short 校验"><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label title="设计样式编号：0500=Epic / 0501=Big Time / 0601=Show Time 等；真卡为固定身份，仅新建草稿可改">设计码 style</label><select data-path="style" id="designSelect" title="从 CPK 已有设计中有限选择"><option value="">加载设计列表…</option></select><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label title="球员编号 agent；本工坊号段只允许 2000–2100">Agent</label><input type="number" min="2000" max="2100" data-path="agent" value="0" title="范围 2000–2100；自动模式下由后端分配，切到手动后才可输入"><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label title="自动：由后端分配 agent；手动：使用下方 agent 号">Agent 模式</label><select data-path="agent_mode" title="自动模式下 Agent 号不可手动调整"><option value="auto" selected>自动</option><option value="manual">手动</option></select><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label title="卡面类型 / 设计文字（VD 表），ASCII 最多 44 字符">VD 设计名</label><input data-path="design_name" value="FC Barcelona 26-27" maxlength="44" title="卡面类型文字（VD 表），ASCII ≤44 字符"><span class="source-badge default">默认档</span></div>
+                    <div class="field-row"><label title="存档卡池的子类型，通常留空；新建草稿可选，真卡身份固定">Subtype 子类型</label><input data-path="subtype" value="" placeholder="可选（卡池子类型）" title="存档卡池的子类型，通常留空"><span class="source-badge default">默认档</span></div>
+                  </div>
+                  <div class="footer-note">设计码 = 卡片设计样式编号（有限选择，0500 Epic / 0501 Big Time / 0601 Show Time 等）；VD 设计名 = 卡面类型文字（VD 表）；Subtype = 存档卡池子类型，通常留空。真卡的设计/Agent/设计名/子类型是固定身份，只有新建草稿可改。Agent 号范围只允许 2000–2100（本工坊号段）；Agent 模式为“自动”时由后端分配，不能手调，切到“手动”后才可填写。</div>
+                </div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">能力值 <span class="sub">26 项 · 40–99</span></div><div class="attr-topline"><span class="hint">数值范围由后端校验</span></div></div>
+                <div class="surface-body" id="abilityArea"></div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">记录字段 <span class="sub">39 项</span></div><div class="source-legend-list"><span><i class="legend-dot"></i>人物卡</span><span><i class="legend-dot purple"></i>特殊卡</span><span><i class="legend-dot green"></i>已改</span></div></div>
+                <div class="surface-body" id="recordArea"></div>
+              </section>
+            </div>
+            <div class="right-stack">
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">位置适性 <span class="sub">13 项</span></div><span class="hint">0 无 · 1 一般 · 2 熟练</span></div>
+                <div class="surface-body"><div class="apt-grid" id="aptGrid"></div></div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">增能槽 <span class="sub">3 × 10-bit</span></div><span class="hint">数字写回</span></div>
+                <div class="surface-body"><div class="booster-grid" id="boosterGrid"></div><div class="footer-note">名称来自 booster-names.json；未知编号回退显示原始数字。</div></div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">球员技巧 <span class="sub">内部保存英文 key</span></div><span class="skill-count" id="skillCount">已选 0 项</span></div>
+                <div class="surface-body">
+                  <div class="skill-tools"><input id="skillSearch" placeholder="搜索中文名 / 内部 key"><select id="skillCategory"><option value="all">全部分类</option><option value="dribble">盘带</option><option value="shoot">射门</option><option value="pass">传球</option><option value="gk">门将</option><option value="defense">防守</option><option value="other">其他</option></select></div>
+                  <div class="skill-cloud" id="skillCloud"></div>
+                  <div class="footer-note">预留技能不可选；未命中中文映射时回退显示内部 key。</div>
+                </div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">Com Skill <span class="sub">AI 比赛风格</span></div><span class="hint">英文 key</span></div>
+                <div class="surface-body"><div class="com-list" id="comList"></div></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-model" data-page="model">
+          <div class="section-head"><div><h2>建模与外观</h2><p>头模选择为草稿内容；外观参数共 107 项，按类别查找和编辑。</p></div><div class="section-actions"><button class="small" data-action="openFaces">打开头模索引</button><button class="small ghost" data-action="validateDraft">校验草稿</button></div></div>
+          <div class="model-layout">
+            <aside class="model-side">
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">头模预览 <span class="sub">只讀索引</span></div><span class="header-tag">示意</span></div>
+                <div class="surface-body">
+                  <div class="preview-stage"><div class="preview-grid"></div><div class="avatar-silhouette"><div class="avatar-head"></div><div class="avatar-neck"></div><div class="avatar-body"></div><div class="avatar-legs"><span></span><span></span></div></div><div class="preview-label">头模预览占位 · 实际资源由后端索引提供</div></div>
+                  <div class="preview-chip-row" style="margin-top:9px"><span class="preview-chip">官方</span><span class="preview-chip ok">发丝 ✓</span><span class="preview-chip">未打容器</span></div>
+                  <div class="footer-note">选中后写入 <code>draft.face</code>；注入尚未实现，只记在草稿里。</div>
+                </div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">外观来源</div></div>
+                <div class="surface-body"><div class="source-choice" id="appearanceSource"><button class="selected" data-source="current">当前值</button><button data-source="person">人物卡</button><button data-source="default">默认档</button></div><div class="footer-note">整组覆盖 107 项；自定义模式保留当前值。</div></div>
+              </section>
+              <section class="surface">
+                <div class="surface-head"><div class="surface-title">建模参数 <span class="sub">11 项</span></div></div>
+                <div class="surface-body"><div class="model-params" id="modelParams" style="grid-template-columns:1fr"></div><div class="footer-note">与 appearance 中对应字段保持同一数据源。</div></div>
+              </section>
+            </aside>
+            <section class="surface">
+              <div class="surface-head"><div class="surface-title">外观参数 <span class="sub">107 字段</span></div><span class="hint">字段名沿用 appearance.FIELDS</span></div>
+              <div class="surface-body">
+                <div class="appearance-toolbar"><input id="appearanceSearch" placeholder="搜索字段名，例如 hairstyle_overall / iris_color"><span class="count" id="appearanceCount">107 项</span></div>
+                <div class="appearance-categories" id="appearanceCategories"></div>
+                <div id="appearanceGroups"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-face" data-page="face">
+          <div class="section-head"><div><h2>卡面工坊</h2><p>管理卡面层资源、预览布局并生成卡面包。当前为布局交互示意。</p></div><div class="section-actions"><button class="small" data-action="revertCardFace">还原卡面</button><button class="small primary" data-action="buildCardFace">生成卡面包</button></div></div>
+          <div class="face-layout">
+            <section class="surface asset-panel">
+              <div class="surface-head"><div class="surface-title">资源与图层</div><span class="hint">卡号 / 名字检索</span></div>
+              <div class="surface-body">
+                <div class="asset-type-row"><button class="active" data-asset-type="layers">卡面图层</button><button data-asset-type="source">原画资源</button></div>
+                <input class="asset-search" id="assetSearch" placeholder="搜索资源 / 卡号 / 文件名">
+                <div class="layer-list" id="layerList">
+                  <label class="layer-item"><input type="checkbox" checked><span>背景层 <small>_</small></span><small>底层</small></label>
+                  <label class="layer-item"><input type="checkbox" checked><span>球员立绘 <small>_l</small></span><small>主体</small></label>
+                  <label class="layer-item"><input type="checkbox"><span>横版立绘 <small>_m</small></span><small>备用</small></label>
+                  <label class="layer-item"><input type="checkbox" checked><span>底纹 <small>f01</small></span><small>背景</small></label>
+                  <label class="layer-item"><input type="checkbox" checked><span>卡框 <small>f04</small></span><small>装饰</small></label>
+                  <label class="layer-item"><input type="checkbox"><span>横版框 <small>m06</small></span><small>备用</small></label>
+                </div>
+                <div class="asset-placeholder"><strong>资源预览 / 选择文件</strong><span>由 core.shop 提供资源。</span></div>
+              </div>
+            </section>
+            <section class="face-preview-panel">
+              <div class="face-preview-wrap">
+                <div class="face-preview-head"><strong>卡面实时预览</strong><div class="compare-toggle"><button class="active" data-preview="new">新版</button><button data-preview="old">原版</button><button data-preview="compare">对比</button></div></div>
+                <div class="face-canvas"><div class="card-mock" id="mockCard"><div class="card-type" id="mockType">EPIC</div><div class="mock-player" id="mockInitial">R</div><div class="light-streak"></div><div class="mock-name" id="mockName">RODRI</div><div class="mock-position" id="mockPos">DMF</div><div class="mock-ovr" id="mockOvr">96</div></div><img id="faceImgOld" alt="原版预览" style="display:none;max-height:390px;max-width:46%;object-fit:contain"><img id="faceImgNew" alt="新版预览" style="display:none;max-height:390px;max-width:46%;object-fit:contain"><span class="face-compare-label" id="faceCompareLabel">加载卡面预览中…</span></div>
+                <div class="face-meta"><span>f04 大图框</span><span>m06 横版框</span><span>资源层示意</span><span>日期角标</span></div>
+              </div>
+            </section>
+            <aside class="surface face-props">
+              <div class="surface-head"><div class="surface-title">卡面布局</div></div>
+              <div class="surface-body">
+                <div class="prop-group"><div class="prop-title">卡片规格</div><div class="prop-row"><label>卡种</label><select id="faceCardType"><option>Epic 0500</option><option>Big Time 0501</option><option>Show Time 0601</option></select></div><div class="prop-row"><label>卡面方向</label><select><option>竖版</option><option>横版</option></select></div></div>
+                <div class="prop-group"><div class="prop-title">立绘布局</div><div class="prop-row"><label>缩放</label><input type="number" data-layout="scale" value="100"></div><div class="prop-row"><label>水平偏移</label><input type="number" data-layout="x" value="0"></div><div class="prop-row"><label>垂直偏移</label><input type="number" data-layout="y" value="0"></div></div>
+                <div class="prop-group"><div class="prop-title">附加效果</div><div class="prop-row"><label>日期角标</label><input type="checkbox" data-layout="date_badge" checked></div><div class="prop-row"><label>流光叠加</label><input type="checkbox" data-layout="light" checked></div></div>
+                <div class="drop-zone"><strong>替换卡面图片</strong>选择槽位后选择图片（上传到本地后端）<select id="faceSlot" style="width:100%;margin-top:8px;font-size:10px"><option value="f01">底纹 f01</option><option value="f04">大图卡框 f04</option><option value="m06">横版卡框 m06</option><option value="m01">横版底图 m01</option><option value="f09">角标 f09</option><option value="_l" selected>立绘 _l</option><option value="_">小图 _</option><option value="f">整卡面 f</option></select><input type="file" id="faceFile" accept="image/*" style="width:100%;margin-top:8px;font-size:9px"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <footer class="draft-bar">
+        <div class="draft-state" id="draftState"><i class="state-dot"></i><strong>草稿干净</strong><span>·</span><span id="draftModeLabel">真卡编辑缓冲</span></div>
+        <span class="draft-hint" id="draftHint">所有修改暂存在内存中，尚未写入存档</span>
+        <div class="draft-spacer"></div>
+        <div class="draft-actions"><button class="small" id="saveDraftButton" style="display:none">保存为草稿</button><button class="small ghost" data-action="discardDraft">放弃改动</button><button class="primary" id="commitButton" data-action="applyCardChanges">应用数据修改</button></div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal"><div class="modal-head"><h3 id="modalTitle">确认操作</h3><button class="icon-btn ghost" data-action="closeModal" aria-label="关闭">×</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"><button data-action="closeModal">取消</button><button class="primary" id="modalConfirm">确认</button></div></div>
+</div>
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<div class="commit-progress" id="commitProgress" style="display:none">
+  <div class="cp-head"><span>出卡进度</span><span class="cp-state" id="commitProgressState">准备中</span></div>
+  <div id="commitProgressSteps"></div>
+</div>
+
+<script>
+'use strict';
+// 本地 API 接入：业务动作通过 player-workshop-action 事件转发到 /api/action。
+const players = [];
+const abilities = [
+  ['offensive_awareness','进攻意识',80,'attack'],['dribbling','盘球',78,'attack'],['finishing','射门',74,'attack'],['speed','速度',70,'physical'],['acceleration','加速',70,'physical'],['kicking_power','踢球力量',80,'physical'],
+  ['ball_control','控球',84,'tech'],['tight_possession','紧逼控球',82,'tech'],['low_pass','低传',88,'pass'],['lofted_pass','高传',86,'pass'],['curl','弧度',72,'pass'],['set_piece_taking','定位球',66,'pass'],
+  ['defensive_awareness','防守意识',92,'defense'],['ball_winning','抢球',88,'defense'],['aggression','侵略性',80,'defense'],['defensive_engagement','防守参与',90,'defense'],['heading','头球',80,'physical'],['jump','跳跃',78,'physical'],
+  ['physical_contact','身体接触',86,'physical'],['balance','平衡',78,'physical'],['stamina','体力',92,'physical'],['gk_awareness','门将意识',40,'gk'],['gk_catching','门将接球',40,'gk'],['gk_clearing','门将解围',40,'gk'],['gk_reflexes','门将反应',40,'gk'],['gk_reach','门将覆盖',40,'gk']
+];
+const abilityGroups = [
+  ['进攻与盘带',['offensive_awareness','dribbling','finishing']],['控球与传球',['ball_control','tight_possession','low_pass','lofted_pass','set_piece_taking','curl']],['防守',['defensive_awareness','ball_winning','aggression','defensive_engagement']],['身体',['speed','acceleration','kicking_power','heading','jump','physical_contact','balance','stamina']],['门将',['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']]
+];
+const aptKeys=['CF','SS','LWF','RWF','AMF','DMF','CMF','LMF','RMF','CB','LB','RB','GK'];
+const recordGroups = [
+  {title:'身体',items:[['height','身高 cm',184,'number'],['weight','体重 kg',78,'number'],['age','年龄',29,'number']]},
+  {title:'位置与惯用脚',items:[['position','主位置',4,'position'],['foot','惯用脚',0,'foot'],['wf_usage','弱足频率',2,'wf_usage'],['wf_acc','弱足精度',2,'wf_acc']]},
+  {title:'状态与风格',items:[['form','状态波动',2,'form'],['injury','抗受伤',1,'number'],['celebration','庆祝动作',331,'number'],['theme','特殊主题',0,'number'],['style_in','持球风格',8,'style_in'],['style_out','无球风格',0,'style_out'],['lean_dribble','带球前倾',0,'number'],['lean_run','跑动前倾',0,'number'],['arm_dribble','带球手臂',7,'number'],['arm_run','跑动手臂',3,'number']]},
+  {title:'合同 / 身份',items:[['youth_id','青年队 id',0,'readonly'],['club','俱乐部',0,'identity'],['club2','俱乐部 2',0,'readonly'],['contract','合同到期',0,'number'],['loan','租借到期',0,'number'],['market_value','市场价值',0,'number'],['legacy_fee','legacy 费用',0,'number'],['nation','国籍',0,'identity'],['nation2','第二国籍',0,'readonly'],['nat_apps','国家队出场',64,'number']]},
+  {title:'特殊属性',items:[['strength_a','强弱 A',8,'number'],['strength_b','强弱 B',14,'number'],['booster0','增能槽 1',0,'booster'],['booster1','增能槽 2',141,'booster'],['booster2','增能槽 3',528,'booster'],['nat_card','国家队卡',0,'boolean'],['golden_ball','金球',0,'boolean'],['hand','惯用手',0,'hand'],['fk_pose','任意球姿态',0,'number'],['corner_pose','角球姿态',0,'number'],['penalty_pose','点球姿态',4,'number'],['dribble_anim','带球动作',0,'number']]}
+];
+// identity-names.json 由真实后端提供 ID 映射；这里仅保留字段输入示例，不模拟完整名称表。
+const skillData = [
+ ['SCISSORS_SKILLS','剪刀脚假动作','dribble',0],['DOUBLE_TOUCH','两次触球','dribble',1],['FLIP_FLAP_SKILLS','牛摆尾','dribble',2],['ROULETTE_SKILLS','马赛回旋','dribble',3],['SOMBRERO','挑球过顶','dribble',4],['EDGE_TURN','脚后跟磕球变向','dribble',5],['QUICK_TOUCH','向后切球并转身','dribble',6],['PIVOT_FOOT_TOUCH','磕球过人','dribble',7],['TAP_FAKE','后脚磕球变向','dribble',8],['SPRING_CUT','施丹式转身','dribble',9],['SOLE_CONTROL','足底控球','dribble',10],['MOMENTUM_DRIBBLING','旋风盘带','dribble',11],['ACCEL_BURST','瞬间加速','dribble',12],['BREAKTHROUGH_DRIBBLE','磁力脚','dribble',13],['AMAZON','预留技能（编号14）','other',14,true],
+ ['HEADER','头球','shoot',15],['BULLET_HEADER','炮弹式头球','shoot',16],['LONG_RANGE_DRIVE','远距离弧线球','shoot',17],['BLITZ_CURLER','弧线落叶射门','shoot',18],['CONTROL_LOOP_SHOT','吊射控制','shoot',19],['KNUCKLE_SHOT','落叶球射门','shoot',20],['DROP_SHOT','急坠射门','shoot',21],['RISING_SHOT','急升射门','shoot',22],['MIDDLE_SHOT','远射','shoot',23],['LOW_IMPACT_SHOT','掠地瞬击','shoot',24],['INDUS','重炮攻门','shoot',25],['TONE','瞬发射门','shoot',26],['ACROBATIC_SHOT','杂技般进球','shoot',27],['HEEL_TRICK','脚跟绝技','shoot',28],['ONE_TOUCH_SHOT','一脚射门','shoot',29],['IMPROVISER','无定型射门','shoot',30],['AGGRESSIVE_SHOOTER','百折不挠','shoot',31],
+ ['DIRECT_PASS','一脚传球','pass',32],['THROUGH_PASS','直传球','pass',33],['BACK_SPIN_LOB','精准长传','pass',34],['PIN_POINT_CROSS','精确横传球','pass',35],['BLITZ_CROSSING','急坠传中','pass',36],['OUT_SIDE_LONG','外脚背弧线球','pass',37],['RABONA','插花脚','pass',38],['NO_LOOK_PASS','不看球员传球','pass',39],['GAME_CHANGING_PASS','翻盘传球','pass',40],['VISIONARY_PASS','到位传球','pass',41],['PHENOMENAL_PASS','无定型传球','pass',42],['MEKONG','长传好手','pass',43],['LOW_LOB','低空传球','pass',44],['LOW_PUNT_KICK','守门员低弹道凌空球','gk',45],['LOW_HIGH_PUNT_KICK','守门员高弹道凌空球','gk',46],['LONGTHROW','长距离投掷','other',47],['GK_LONG_THROW','守门员长距离投掷','gk',48],['PK_KICKER','点球专家','other',49],['PK_STOPPER','守门员扑点球','gk',50],['THAMES','预留技能（编号51）','other',51,true],['NILE','健步如飞','other',52],['GK_COACHING','守门员指挥防守','gk',53],['GK_ALERT','门神战吼','gk',54],['MALICIA','假摔','other',55],
+ ['MAN_MARK','盯人','defense',56],['CHASING','压迫','defense',57],['INTERCEPT','截球','defense',58],['BLOCKER','封堵','defense',59],['AIR_BATTLE','空中优势','defense',60],['SLIDING','飞身铲球','defense',61],['PHYSICAL_TACKLE','伸脚抢截','defense',62],['GANGES','强力抢断','defense',63],['FORTRESS','后防领袖','defense',64],['ACROBATIC_CLEAR','杂技般解围','defense',65],['DF_SKY_HIGH','空中堡垒','defense',66],['SHADOW_GUARDIAN','紧急回防','defense',67],['CONGO','预留技能（编号68）','other',68,true],['CAPTAINCY','队长','other',69],['MAESTRO_SIGNAL','进攻号手','other',70],['SUPER_SUB','超级候补','other',71],['COMBATIVE_SPIRIT','战斗精神','other',72],['BREAK_SPRINT','进攻提速','other',73]
+];
+const comKeys=['trickster','mazing_run','long_ranger','incisive_run','speeding_bullet','long_ball_expert','lone_wolf','early_cross'];
+const modelFields=[['neck_length','颈长'],['neck_size','颈围'],['shoulder_height','肩高'],['shoulder_width','肩宽'],['chest','胸围'],['waist','腰围'],['arm_size','手臂'],['arm_length','臂长'],['thigh_size','大腿'],['calf_size','小腿'],['leg_length','腿长']];
+const appearanceGroups=[
+ ['appearance_cat_body','身体',['neck_length','neck_size','shoulder_height','shoulder_width','chest','waist','arm_size','arm_length','thigh_size','calf_size','leg_length','head_length','head_width','head_depth']],
+ ['appearance_cat_ears','耳朵',['ear_length','ear_width','ear_angle']],
+ ['appearance_cat_equip','装备',['boot_color_left','boot_color_right','wrist_taping','glasses_frame_color','glasses','sleeves','long_sleeve_inners','sock_length','undershorts','shirt_tail_out','ankle_taping','gloves','glove_color','neckline_type']],
+ ['appearance_cat_eyebrows','眉毛',['brow_width','inner_eyebrow_height','eyebrow_depth','outer_eyebrow_height','eyebrow_type','eyebrow_color_r','eyebrow_style','eyebrow_color_g','eyebrow_density','eyebrow_color_b','eyebrow_thickness']],
+ ['appearance_cat_eyes','眼睛',['pupil_size','eye_depth','inner_eye_position','inner_eye_height','outer_eye_position','eye_corner_height','eye_corner_height_2','upper_eyelid_height_inner','upper_eyelid_width_outer','upper_eyelid_height_outer','bottom_eyelid_height','horizontal_eye_position','eye_height','upper_eyelid_type','bottom_eyelid_type','iris_color']],
+ ['appearance_cat_face','面部',['jawline','jaw_height','jawline_2','cheekbones','cheekbones_2','temple_width','chin_height','chin_depth','skin_color','cheek_type','forehead','laughter_lines','face_size','face_height','front_forehead_width']],
+ ['appearance_cat_facialhair','胡须',['facial_hair_type','facial_hair_color_r','facial_hair_color_g','facial_hair_color_b','facial_hair_thickness']],
+ ['appearance_cat_hair','头发',['hair_color_r','hair_color_g','hair_color_b','hairstyle_overall','side_back_cropped','hair_length_overall','hair_wave_level_overall','hair_accessories','hair_accessory_color','hair_variation_overall','front_hair_style','front_hair_parted','side_back_style','front_hairline']],
+ ['appearance_cat_mouth','嘴部',['mouth_position','mouth_depth','lip_size','mouth_corner_height','lip_width','mouth_depth_2','chin_width','upper_lip_type','lower_lip_type']],
+ ['appearance_cat_nose','鼻子',['nose_height','nose_tip_depth','nostril_width','nose_depth','nose_width','nose_type']]
+];
+const boosterNames={0:'空槽',1:'攻门',141:'足球精灵 +5',528:'足球之王 +9',1022:'链式防守 +8'};
+const state={selectedId:null,mode:'card',dirty:false,gameRunning:false,tab:'data',selectedSkills:new Set(['HEADER','DIRECT_PASS','THROUGH_PASS','INTERCEPT','MAN_MARK','CAPTAINCY','LONG_RANGE_DRIVE','ONE_TOUCH_SHOT','BLOCKER','AIR_BATTLE']),selectedCom:new Set(['trickster','mazing_run','long_ranger']),sources:{},appearanceCategory:'all',appearanceSource:'current',initialSkills:null,initialCom:null,initialValues:{},initialLayout:{},wizardStep:1,wizardPerson:null,modalConfirm:null};
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function currentPlayer(){return players.find(p=>p.id===state.selectedId)||players[0]}
+function toast(message,type='info'){const el=document.createElement('div');el.className='toast '+(type==='success'?'success':'');el.innerHTML=`<span class="toast-mark">${type==='success'?'✓':'!'}</span><span>${esc(message)}</span>`;$('#toastRegion').append(el);setTimeout(()=>el.remove(),3900)}
+function emitAction(action,payload={}){window.dispatchEvent(new CustomEvent('player-workshop-action',{detail:{action,payload}}));toast(`已发出 ${action} 动作。`)}
+function setDirty(path){state.dirty=true;state.sources[path]='user';const field=document.querySelector(`[data-path="${CSS.escape(path)}"]`);const badge=field?.parentElement?.querySelector('.source-badge');if(badge){badge.className='source-badge user';badge.textContent='已改'}updateDraftBar();}
+function updateDraftBar(){const root=$('#draftState');root.classList.toggle('dirty',state.dirty);root.querySelector('strong').textContent=state.dirty?'存在未提交改动':'草稿干净';$('#draftModeLabel').textContent=state.mode==='card'?'真卡编辑缓冲':'新建球员草稿';$('#draftHint').textContent=state.mode==='card'?((currentPlayer()||{}).tool_card?'改动暂存于内存；应用前会校验并 dry-run':'当前卡不是工坊卡；按安全策略不可写回'):'草稿只在内存中；点击“确认出卡”后才进入 T1–T6 事务';const btn=$('#commitButton');btn.textContent=state.mode==='card'?'应用数据修改':'确认出卡';btn.dataset.action=state.mode==='card'?'applyCardChanges':'commitDraft';btn.disabled=state.gameRunning;$('#draftHint').classList.remove('hidden')}
+function applyEditorLock(){const locked=state.mode==='card'&&!(currentPlayer()||{}).tool_card;$$('[data-path]').forEach(el=>el.disabled=locked);$$('[data-model]').forEach(el=>el.disabled=locked);$$('[data-skill]').forEach(el=>el.disabled=locked||el.dataset.reserved==='true');$$('[data-com]').forEach(el=>el.disabled=locked);$$('[data-source]').forEach(el=>el.disabled=locked);$('#page-data').classList.toggle('view-only',locked);$('#page-model').classList.toggle('view-only',locked)}
+function updateGameStatus(){const box=$('#gameStatus'),p=currentPlayer()||{};box.innerHTML=state.gameRunning?'<i class="dot warn"></i><strong>游戏运行中</strong><small>写入已禁用</small>':'<i class="dot"></i><strong>游戏未运行</strong><small>允许写入</small>';$$('[data-action="commitDraft"],[data-action="uninstallFace"],[data-action="buildCardFace"],[data-action="revertCardFace"]').forEach(b=>b.disabled=state.gameRunning);$$('[data-action="applyCardChanges"]').forEach(b=>{b.disabled=state.gameRunning||(state.mode==='card'&&!p.tool_card);b.title=(!p.tool_card&&state.mode==='card')?'仅允许编辑本工具创建的卡':''});$$('[data-action="deleteCard"]').forEach(b=>{b.disabled=state.gameRunning||!p.tool_card;b.title=!p.tool_card?'仅允许删除本工具创建的卡':''});applyEditorLock()}
+function renderCards(){const q=$('#cardSearch').value.trim().toLowerCase(),type=$('#typeFilter').value,pos=$('#positionFilter').value,modified=$('#modifiedOnly').checked,anomaly=$('#anomalyOnly').checked,min=$('#minOvr').value===''?0:Number($('#minOvr').value),max=$('#maxOvr').value===''?999:Number($('#maxOvr').value);let list=players.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.id.includes(q)||String(p.person||'').includes(q))&&(!type||p.type===type)&&(!pos||p.position===pos)&&(!modified||p.modified)&&(!anomaly||p.anomaly)&&p.ovr>=min&&p.ovr<=max).sort((a,b)=>b.ovr-a.ovr);$('#cardCount').textContent=`${players.length} 张卡`;$ ('#visibleCount').textContent=`显示 ${list.length} / ${players.length}`;$('#cardList').innerHTML=list.length?list.map(p=>`<div class="player-card ${p.disabled?'disabled':''} ${p.id===state.selectedId?'selected':''}" data-card-id="${p.id}" role="button" tabindex="0"><div class="player-avatar">${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</div><div class="player-info"><div class="player-name">${esc(p.name)}</div><div class="player-id">${esc(p.id)}</div><div class="player-meta">${esc(p.position)} · ${esc(p.design)}</div><div class="player-tags"><span class="mini-tag">${esc(p.tlabel)}</span>${p.custom?'<span class="mini-tag green">自制</span>':''}${p.tool_card?'<span class="mini-tag green">工坊卡</span>':''}${p.modified?'<span class="mini-tag warn">已修改</span>':''}${p.no_index?'<span class="mini-tag warn">无索引</span>':''}</div></div><div class="player-ovr">${p.ovr}<small>OVR</small></div></div>`).join(''):'<div class="empty-state"><strong>没有匹配的球员</strong>调整搜索条件或筛选范围</div>'}
+function selectCard(id){const p=players.find(x=>x.id===id);if(!p)return;if(id===state.selectedId&&state.mode==='card')return;if(state.dirty){openModal('切换球员将丢弃改动','<p>当前草稿还有未提交修改。切换后这些内存改动会被丢弃；也可以取消并继续编辑。</p>','丢弃并切换',()=>{state.dirty=false;state.mode='card';resetEditorValues();state.selectedId=null;closeModal();selectCard(id)});return}state.selectedId=id;state.mode='card';state.dirty=false;state.sources={};$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-library'));$('#playerMonogram').textContent=p.name[0]||'?';$('#playerName').textContent=p.name;$('#playerId').textContent=p.id;$('#playerType').textContent=p.type;$('#playerPosition').textContent=p.position;$('#playerOvr').textContent=p.ovr;$('#crumbPlayer').textContent=p.name;$('#playerTags').innerHTML=`<span class="header-tag">${esc(p.replace)}</span><span class="header-tag">${p.layers} 层卡面</span>${p.tool_card?'<span class="header-tag">工坊卡</span>':''}`;$('#mockInitial').textContent=p.name[0];$('#mockName').textContent=p.name;$('#mockOvr').textContent=p.ovr;$('#mockPos').textContent=p.position;$('#mockType').textContent=p.tlabel.toUpperCase();renderCards();updateDraftBar();updateGameStatus();emitAction('selectCard',{id});}
+function sourceBadge(path){const val=state.sources[path]||'default';const names={person_card:'人物卡',special:'特殊卡',card:'真卡',default:'默认档',user:'已改'};return `<span class="source-badge ${val}">${names[val]||val}</span>`}
+const fieldEnums={
+ position:[[0,'GK'],[1,'CB'],[2,'LB'],[3,'RB'],[4,'DMF'],[5,'CMF'],[6,'LM'],[7,'RM'],[8,'AMF'],[9,'LWF'],[10,'RWF'],[11,'SS'],[12,'CF']],
+ foot:[[0,'右脚'],[1,'左脚']],wf_usage:[[0,'几乎不用'],[1,'很少'],[2,'偶尔'],[3,'经常']],wf_acc:[[0,'低'],[1,'普通'],[2,'高'],[3,'很高']],form:[[0,'不稳定'],[1,'普通'],[2,'稳定']],hand:[[0,'右手'],[1,'左手']],nat_card:[[0,'否'],[1,'是']],golden_ball:[[0,'否'],[1,'是']],
+ style_in:[[0,'无风格'],[1,'偷猎者'],[2,'虚假跑位'],[3,'禁区之狐'],[4,'高产翼锋'],[5,'古典十号位'],[6,'前插攻击手'],[7,'全能中场'],[8,'靠山'],[10,'额外前锋'],[11,'进攻型后卫'],[12,'防守型后卫'],[13,'组织型前锋'],[14,'创意指挥官'],[15,'组织大师'],[18,'自由侧翼'],[19,'传中专家'],[20,'指挥官'],[21,'迭瓦式跑位'],[34,'组织型门将']],
+ style_out:[[0,'无风格'],[9,'破坏者'],[16,'进攻型门将'],[17,'防守型门将'],[23,'后撤压迫'],[24,'前线施压'],[25,'前场埋伏者'],[26,'突前球员'],[27,'全能后卫'],[28,'传球拦截者'],[29,'补位型球员'],[30,'高位防线大师'],[31,'紧密盯防'],[32,'纵深防守者'],[33,'清道夫门将']]
+};
+function renderField(item){const [key,label,value,type]=item,path=`record.${key}`,readonly=type==='readonly';let control='';const hardRanges={form:[0,2],injury:[0,2],theme:[0,33],celebration:[0,342],dribble_anim:[0,2],strength_a:[0,9],arm_dribble:[0,9],arm_run:[0,9],fk_pose:[0,19],corner_pose:[0,9],penalty_pose:[0,7],nat_apps:[0,300]};const softHints={height:'建议范围 155–206 cm（软域提示）',weight:'建议范围 41–113 kg（软域提示）',age:'建议范围 15–50 岁（软域提示）'};if(fieldEnums[type])control=`<select class="enum-select" data-path="${path}" ${readonly?'disabled':''}>${fieldEnums[type].map(([v,n])=>`<option value="${v}" ${Number(value)===v?'selected':''}>${n}</option>`).join('')}</select>`;else if(type==='boolean')control=`<select data-path="${path}"><option value="0" ${!value?'selected':''}>否</option><option value="1" ${value?'selected':''}>是</option></select>`;else if(type==='identity')control=`<input type="number" data-path="${path}" value="${value}" title="ID→名称由 identity-names.json 映射">`;else if(type==='text')control=`<input data-path="${path}" value="${esc(value)}" ${readonly?'readonly':''}>`;else if(type==='booster')control=`<input type="number" min="0" max="1023" data-path="${path}" value="${value}">`;else {const range=hardRanges[key],hint=softHints[key]||'';control=`<input type="number" data-path="${path}" value="${value}" ${range?`min="${range[0]}" max="${range[1]}"`:''} ${hint?`title="${hint}"`:''} ${readonly?'readonly':''}>`}const badge=readonly?'<span class="readonly-mark">只读</span>':sourceBadge(path);return `<div class="field-row"><label title="${esc(key)}">${esc(label)}</label>${control}${badge}</div>`}
+function renderRecords(){const root=$('#recordArea');root.innerHTML=recordGroups.map((g,i)=>`<details class="group" ${i===0||i===1||i===2?'open':''}><summary>${g.title}<span class="group-count">${g.items.length} 项</span></summary><div class="group-body"><div class="field-grid">${g.items.map(renderField).join('')}</div></div></details>`).join('');}
+function renderAbilities(){let html='';for(const [title,keys] of abilityGroups){html+=`<div class="attr-category">${title}<small>${keys.length} 项</small></div><div class="attr-grid">`;for(const key of keys){const a=abilities.find(x=>x[0]===key);if(!a)continue;html+=`<div class="attr-card"><div class="attr-row"><label title="${a[0]}">${a[1]}</label><input type="number" min="40" max="99" value="${a[2]}" data-path="abilities.${a[0]}"></div><div class="attr-track"><span style="width:${Math.max(0,Math.min(100,(a[2]-40)/59*100))}%"></span></div></div>`}html+='</div>'}$('#abilityArea').innerHTML=html;}
+function renderApt(){const root=$('#aptGrid');root.innerHTML=aptKeys.map((k,i)=>`<div class="apt-item"><label>${k}</label><select data-path="apt.${k}"><option value="0">无</option><option value="1" ${['CF','SS','LWF','RWF','AMF','CMF','LMF','RMF'].includes(k)?'selected':''}>一般</option><option value="2" ${['DMF','GK'].includes(k)?'selected':''}>熟练</option></select><div class="apt-key">${k}</div></div>`).join('')}
+function renderBoosters(){const values=[0,141,528];$('#boosterGrid').innerHTML=values.map((n,i)=>`<div class="booster-card"><label>增能槽 ${i+1}</label><div class="booster-line"><input type="number" min="0" max="1023" value="${n}" data-path="record.booster${i}"><span class="booster-name ${n===0?'empty':''}" data-booster-label="${i}">${boosterNames[n]||String(n)}</span></div></div>`).join('')}
+function renderSkills(){const q=$('#skillSearch').value.trim().toLowerCase(),cat=$('#skillCategory').value;let visible=0;$('#skillCloud').innerHTML=skillData.map(([key,name,category,id,reserved])=>{const selected=state.selectedSkills.has(key),match=(!q||key.toLowerCase().includes(q)||name.toLowerCase().includes(q))&&(cat==='all'||cat===category);if(match&&!reserved)visible++;return `<button type="button" class="skill-chip ${selected?'selected':''} ${reserved?'disabled':''}" data-skill="${key}" data-category="${category}" data-reserved="${reserved?'true':'false'}" title="${esc(key)} · ID ${id}" ${reserved?'disabled':''} ${match?'':'hidden'}>${selected?'✓ ':''}${esc(name)}${reserved?' · 预留':''}</button>`}).join('');$('#skillCount').textContent=`已选 ${state.selectedSkills.size} 项 · ${visible} 项可见`}
+function renderCom(){ $('#comList').innerHTML=comKeys.map(k=>`<label class="com-item"><input type="checkbox" data-com="${k}" ${state.selectedCom.has(k)?'checked':''}><span>${k}</span><code>COM</code></label>`).join('')}
+function renderParams(){const vals=[6,9,2,9,9,7,10,5,9,10,3];$('#modelParams').innerHTML=modelFields.map(([key,name],i)=>`<div class="param-row"><label>${name}</label><input type="range" min="0" max="10" value="${vals[i]}" data-model="${key}"><output>${vals[i]}</output></div>`).join('')}
+function renderAppearance(){const categories=[['all','全部'],...appearanceGroups.map(([id,name])=>[id,name])];$('#appearanceCategories').innerHTML=categories.map(([id,name])=>`<button class="category-btn ${state.appearanceCategory===id?'active':''}" data-category-filter="${id}">${name}</button>`).join('');const groups=appearanceGroups.map(([id,name,keys],i)=>{const actual=keys.filter(k=>!modelFields.some(([m])=>m===k));const fields=keys.map(k=>{const v=({head_length:7,head_width:5,head_depth:4,ear_length:3,hairstyle_overall:1,hair_color_r:20,skin_color:3})[k]??0;return `<div class="appearance-field" data-appearance-field="${k}"><label title="${k}">${k}</label><input type="number" value="${v}" data-path="appearance.${k}">${sourceBadge(`appearance.${k}`)}</div>`}).join('');return `<details class="group appearance-group" data-appearance-group="${id}" ${i===0?'open':''}><summary>${name}<span class="group-count">${keys.length} 项</span></summary><div class="group-body"><div class="appearance-fields">${fields}</div></div></details>`}).join('');$('#appearanceGroups').innerHTML=groups;filterAppearance();}
+function filterAppearance(){const q=$('#appearanceSearch').value.trim().toLowerCase();let total=0;$$('[data-appearance-group]').forEach(g=>{let groupMatch=state.appearanceCategory==='all'||g.dataset.appearanceGroup===state.appearanceCategory;let hits=0;g.querySelectorAll('[data-appearance-field]').forEach(f=>{const match=(!q||f.dataset.appearanceField.toLowerCase().includes(q))&&groupMatch;f.hidden=!match;if(match){hits++;total++}});g.hidden=hits===0;if(q&&hits>0)g.open=true});$('#appearanceCount').textContent=`${total} 项匹配`}
+function openModal(title,body,confirmText='确认',onConfirm=null,hideConfirm=false){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalConfirm').textContent=confirmText;$('#modalConfirm').style.display=hideConfirm?'none':'';state.modalConfirm=onConfirm;$('#modalBackdrop').classList.add('open')}
+function closeModal(){$('#modalBackdrop').classList.remove('open');state.modalConfirm=null}
+function confirmAction(action,payload,title,description,button='确认执行'){if(state.gameRunning){toast('检测到游戏正在运行，写入类操作已禁用。');return}openModal(title,`<p>${description}</p><div class="note warn"><span class="note-icon">!</span><span>确认后由本地后端执行；实际执行结果、校验错误和进度以服务端返回为准。</span></div>`,button,()=>{emitAction(action,payload);closeModal()})}
+function doAction(action){const p=currentPlayer();switch(action){case 'closeModal':closeModal();break;case 'refreshCards':emitAction('refreshCards',{});toast('卡表已刷新。');renderCards();break;case 'validateDraft':emitAction('validateDraft',{});toast('正在请求草稿校验…');break;case 'discardDraft':if(!state.dirty){toast('当前没有未提交改动。');return}openModal('丢弃草稿改动','<p>将清除当前内存草稿中的改动，不会写入存档。此操作无法撤销。</p>', '丢弃改动',()=>{emitAction('discardDraft',{});state.dirty=false;resetEditorValues();const wasNew=state.mode==='draft';state.mode='card';updateDraftBar();closeModal();if(wasNew){const target=state.selectedId;state.selectedId=null;selectCard(target)}else updateGameStatus();toast('改动已清除。','success')});break;case 'applyCardChanges':if(state.mode==='card'&&!p.tool_card){toast('当前卡不是本工具创建的卡；按安全策略不可应用修改。');return}emitAction('validateDraft',{});confirmAction('applyCardChanges',{},'应用真卡修改',`准备应用 <strong>${esc(p.name)}</strong>（${p.id}）的数据修改。真实接入时应先执行 validate + dry-run，确认后由后端备份并写入；无修改时不应写盘。`,'确认应用');break;case 'commitDraft':emitAction('validateDraft',{});confirmAction('commitDraft',{},'确认出卡',`将当前新建草稿提交给 <code>commit.run(draft)</code>，进入 T1–T6 校验、dry-run、staging、写入、发布和组件自检事务。要求游戏与网关完全退出。`,'确认出卡');break;case 'deleteCard':if(!p.tool_card){toast('仅允许删除本工具创建的卡；官方卡不会进入删除流程。');return}confirmAction('deleteCard',{id:p.id},'删除这张卡',`确定删除 <strong>${esc(p.name)}</strong>（${p.id}）？删除范围必须由后端的工具卡安全策略限制，不能扫到官方卡。`,'删除卡片');break;case 'uninstallFace':confirmAction('uninstallFace',{id:p.id},'卸载卡面',`将卸载 <strong>${esc(p.name)}</strong>（${p.id}）的卡面容器并还原资源。后端应先备份并执行只读回读自检。`,'卸载卡面');break;case 'buildCardFace':confirmAction('buildCardFace',{id:p.id,images:{},layout:{}},'生成卡面包',`为 <strong>${esc(p.name)}</strong> 生成卡面包。选图、比较和预览由 core.shop 提供；写入出包由 core.pack / ui.build 负责。`,'生成卡面包');break;case 'revertCardFace':confirmAction('revertCardFace',{id:p.id},'还原卡面',`将还原 <strong>${esc(p.name)}</strong> 当前卡面容器。该操作会修改文件，请确认游戏已完全退出。`,'还原卡面');break;case 'openBackups':emitAction('openBackups',{});openBackupsModal();break;case 'openFaces':emitAction('openFaces',{person:null});openModal('头模 / 外观索引','<p>此窗口用于只读查看 Person 对应的头模详情与外观字段。真实数据由 <code>faces.detail(person)</code> 和 <code>faces.appearance_fields(person,key)</code> 提供。</p><div class="modal-list"><div class="modal-row"><strong>头模索引</strong><span>待后端返回</span></div><div class="modal-row"><strong>外观字段</strong><span>107 项 · 只读查询</span></div></div>', '关闭',null,true);break;case 'openWizard':$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-create'));openWizard();break;case 'showDraft':$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-draft'));openModal('当前草稿状态',`<p>${state.mode==='card'?'当前为真卡编辑缓冲。':'当前为新建球员草稿。'}${state.dirty?'存在尚未提交的改动。':'当前没有未提交改动。'}</p><div class="modal-list"><div class="modal-row"><strong>草稿模式</strong><span>${state.mode==='card'?'card · 真卡缓冲':'draft · 新建'}</span></div><div class="modal-row"><strong>是否写盘</strong><span>否 · 仅内存</span></div></div>`, '关闭',null,true);break;case 'showHelp':openModal('使用说明','<p>所有数据由本地后端提供；写盘前会经过校验与游戏退出检查。</p><div class="modal-list"><div class="modal-row"><strong>真卡编辑</strong><span>应用数据修改</span></div><div class="modal-row"><strong>新建球员</strong><span>确认出卡 · T1–T6</span></div><div class="modal-row"><strong>草稿</strong><span>仅在内存中，未提交前不写盘</span></div></div>', '关闭',null,true);break;default:toast(`未配置动作：${action}`)}}
+function openBackupsModal(){openModal('备份与回滚','<p>备份列表、体检、保留策略和回滚预览由后端提供。由本地后端提供。</p><div class="modal-list"><div class="modal-row"><strong>最近备份</strong><span>由后端返回</span></div><div class="modal-row"><strong>备份保留策略</strong><span>最老初始 1 份 + 最新 2 份</span></div><div class="modal-row"><strong>回滚</strong><span>先 dry-run，再确认写入</span></div></div><label style="display:block;color:var(--muted);font-size:10px;margin:10px 0 5px">备份 stamp（由备份列表选择）</label><input id="backupStamp" placeholder="输入后端返回的 stamp" style="width:100%;margin-bottom:8px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small" data-backup-action="audit">体检</button><button class="small" data-backup-action="pin">保留</button><button class="small" data-backup-action="unpin">取消保留</button><button class="small" data-backup-action="prune">整理备份</button><button class="small" data-backup-action="rollback">回滚</button><button class="small danger" data-backup-action="delete">删除</button></div>','关闭',null,true)}
+function openWizard(){if(state.dirty){openModal('当前草稿尚未处理','<p>请先提交或丢弃当前草稿，再开始新建球员，避免覆盖未提交内容。</p>','知道了',null,true);return}state.wizardStep=1;state.wizardPerson=null;openModal('新建球员 · 创建向导','', '下一步',wizardNext);renderWizard();}
+function renderWizard(){const body=$('#modalBody');body.innerHTML=`<div class="wizard-steps"><div class="wizard-step ${state.wizardStep===1?'active':state.wizardStep>1?'done':''}"><b>1</b>查找人物</div><div class="wizard-step ${state.wizardStep===2?'active':state.wizardStep>2?'done':''}"><b>2</b>选择来源</div><div class="wizard-step ${state.wizardStep===3?'active':''}"><b>3</b>确认草稿</div></div>
+  <div class="wizard-content ${state.wizardStep===1?'active':''}" data-wizard="1"><p>输入 Person、球员名或相关关键词。真实接入后将调用 <code>store.find_people(query)</code> 检索人物。</p><label>人物检索</label><div style="display:flex;gap:7px"><input id="personQuery" placeholder="球员名 / Person" style="flex:1"><button class="small" id="personSearchBtn">搜索</button></div><div class="person-results" id="personResults"><div class="empty-state">等待搜索人物</div></div></div>
+  <div class="wizard-content ${state.wizardStep===2?'active':''}" data-wizard="2"><p>选择人物数据来源与卡面资源来源。具体候选项由后端检索结果提供。</p><label>数据来源模式</label><select id="dataMode"><option value="base">基础数据</option><option value="special">特殊卡</option><option value="default">默认档</option></select><label>人物模式</label><select id="personMode"><option value="reuse">复用现有 Person</option><option value="new">新建 Person</option></select><label>数据来源卡（data_from，可选）</label><select id="dataFrom"><option value="">不指定</option>${players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.id}</option>`).join('')}</select><label>卡面资源来源卡（art_from，可选）</label><select id="artFrom"><option value="">不指定</option>${players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.id}</option>`).join('')}</select><label>外观来源卡（appearance_from，可选）</label><select id="appearanceFrom"><option value="">不指定</option>${players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.id}</option>`).join('')}</select><label>存档来源卡（save_from，可选）</label><select id="saveFrom"><option value="">不指定</option>${players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.id}</option>`).join('')}</select></div>
+  <div class="wizard-content ${state.wizardStep===3?'active':''}" data-wizard="3"><p>创建一份新的内存草稿。后续可在数据、建模和卡面页继续编辑；只有点击“确认出卡”才会进入写盘事务。</p><div class="modal-list"><div class="modal-row"><strong>模式</strong><span>draft · 新建</span></div><div class="modal-row"><strong>当前人物</strong><span>${esc(state.wizardPerson||'未选择 / 新建人物')}</span></div><div class="modal-row"><strong>写盘状态</strong><span>不会写盘，直到确认出卡</span></div></div></div>`;
+  $('#modalConfirm').textContent=state.wizardStep===3?'保存为草稿':'下一步';}
+function wizardNext(){if(state.wizardStep===1){const query=$('#personQuery')?.value.trim()||'';if(query)emitAction('searchPerson',{query});state.wizardStep=2;renderWizard();return}if(state.wizardStep===2){if(state.wizardPerson)emitAction('applyPerson',{person:state.wizardPerson});const nullableCardId=id=>id?Number(id):null;emitAction('setDraftField',{path:'data_mode',value:$('#dataMode').value});emitAction('setDraftField',{path:'person_mode',value:$('#personMode').value});emitAction('setDraftField',{path:'data_from',value:nullableCardId($('#dataFrom').value)});emitAction('setDraftField',{path:'art_from',value:nullableCardId($('#artFrom').value)});emitAction('setDraftField',{path:'appearance_from',value:nullableCardId($('#appearanceFrom').value)});emitAction('setDraftField',{path:'save_from',value:nullableCardId($('#saveFrom').value)});state.wizardStep=3;renderWizard();return}emitAction('init',{});state.mode='draft';state.dirty=true;$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.id==='nav-draft'));$('#playerMonogram').textContent='＋';$('#playerName').textContent='新建球员草稿';$('#playerId').textContent='尚未分配卡号';$('#playerType').textContent='Draft';$('#playerPosition').textContent='待设置';$('#playerOvr').textContent='—';$('#crumbPlayer').textContent='新建草稿';updateDraftBar();updateGameStatus();closeModal();toast('已切换为新建草稿模式；当前字段来自本地后端。','success')}
+
+function captureInitialDraft(){state.initialSkills=[...state.selectedSkills];state.initialCom=[...state.selectedCom];$$('[data-path]').forEach(el=>{state.initialValues[el.dataset.path]=el.value});$$('[data-layout]').forEach(el=>{state.initialLayout[el.dataset.layout]=el.type==='checkbox'?el.checked:el.value})}
+function resetEditorValues(){state.sources={};for(const [path,value] of Object.entries(state.initialValues)){const el=document.querySelector(`[data-path="${CSS.escape(path)}"]`);if(el)el.value=value}state.selectedSkills=new Set(state.initialSkills||[]);state.selectedCom=new Set(state.initialCom||[]);renderAbilities();renderRecords();renderApt();renderBoosters();renderSkills();renderCom();renderParams();$('#appearanceSearch').value='';state.appearanceCategory='all';renderAppearance();$$('[data-layout]').forEach(el=>{const v=state.initialLayout[el.dataset.layout];if(v!==undefined){if(el.type==='checkbox')el.checked=!!v;else el.value=v}});state.appearanceSource='current';$$('#appearanceSource [data-source]').forEach(b=>b.classList.toggle('selected',b.dataset.source==='current'));const p=currentPlayer()||{};$('#playerName').textContent=p.name||'';}
+function updateField(el){const path=el.dataset.path;if(!path||el.readOnly||el.disabled)return;if(['name','short','design_name'].includes(path)&&/[^\x00-\x7F]/.test(el.value)){toast('该字段仅允许 ASCII 字符。');return}if(path==='design_name'&&el.value.length>44){toast('VD 设计名最多 44 个 ASCII 字符。');return}setDirty(path);if(path==='name')$('#playerName').textContent=el.value||'未命名球员';if(path.startsWith('record.booster')){const i=path.slice(-1),n=Number(el.value)||0;const label=$(`[data-booster-label="${i}"]`);if(label){label.textContent=window.boosterDisplay(n);label.classList.toggle('empty',n===0)}}if(path.startsWith('abilities.')){const card=el.closest('.attr-card');if(card){const v=Math.max(40,Math.min(99,Number(el.value)||40));const span=card.querySelector('.attr-track span');if(span)span.style.width=`${(v-40)/59*100}%`}}emitAction('setDraftField',{path,value:el.value});if(path==='style')emitAction('setDraftField',{path:'style_touched',value:true})}
+function bindGlobalEvents(){document.addEventListener('click',e=>{if(e.target.closest('#personSearchBtn')){const q=$('#personQuery')?.value.trim()||'';if(q){emitAction('searchPerson',{query:q});$('#personResults').innerHTML='<div class="empty-state"><strong>已发出检索请求</strong>当前原型没有连接人物索引，候选结果由后端返回。</div>'}return}const act=e.target.closest('[data-action]');if(act){doAction(act.dataset.action);return}const card=e.target.closest('[data-card-id]');if(card){selectCard(card.dataset.cardId);return}const view=e.target.closest('[data-view]');if(view){$$('.nav-btn').forEach(b=>b.classList.toggle('active',b===view));return}const tab=e.target.closest('[data-tab]');if(tab&&tab.closest('#mainTabs')){state.tab=tab.dataset.tab;$$('#mainTabs [data-tab]').forEach(b=>b.classList.toggle('active',b===tab));$$('[data-page]').forEach(p=>p.classList.toggle('active',p.dataset.page===state.tab));return}const cat=e.target.closest('[data-category-filter]');if(cat){state.appearanceCategory=cat.dataset.categoryFilter;renderAppearance();return}const src=e.target.closest('[data-source]');if(src){state.appearanceSource=src.dataset.source;$$('#appearanceSource [data-source]').forEach(b=>b.classList.toggle('selected',b===src));emitAction('setDraftField',{path:'appearance_mode',value:src.dataset.source});setDirty('appearance_mode');return}const asset=e.target.closest('[data-asset-type]');if(asset){$$('[data-asset-type]').forEach(b=>b.classList.toggle('active',b===asset));$('#layerList').innerHTML=asset.dataset.assetType==='source'?'<div class="empty-state"><strong>等待原画资源索引</strong>由 core.shop.load_art() 提供</div>':`<label class="layer-item"><input type="checkbox" checked><span>背景层 <small>_</small></span><small>底层</small></label><label class="layer-item"><input type="checkbox" checked><span>球员立绘 <small>_l</small></span></label><label class="layer-item"><input type="checkbox"><span>横版立绘 <small>_m</small></span></label><label class="layer-item"><input type="checkbox" checked><span>底纹 <small>f01</small></span></label><label class="layer-item"><input type="checkbox" checked><span>卡框 <small>f04</small></span></label><label class="layer-item"><input type="checkbox"><span>横版框 <small>m06</small></span></label>`;return}const skill=e.target.closest('[data-skill]');if(skill&&!skill.disabled){const key=skill.dataset.skill;state.selectedSkills.has(key)?state.selectedSkills.delete(key):state.selectedSkills.add(key);skill.classList.toggle('selected',state.selectedSkills.has(key));skill.textContent=(state.selectedSkills.has(key)?'✓ ':'')+skillData.find(x=>x[0]===key)[1];$('#skillCount').textContent=`已选 ${state.selectedSkills.size} 项`;setDirty('skills');emitAction('setSkills',{names:[...state.selectedSkills]});return}const backup=e.target.closest('[data-backup-action]');if(backup){const backupAction=backup.dataset.backupAction,stamp=$('#backupStamp')?.value.trim()||'';if(['rollback','delete','pin','unpin'].includes(backupAction)&&!stamp){toast('请先填写或选择备份 stamp。');return}const payload={action:backupAction,...(stamp?{stamp}:{})};if(['rollback','delete','prune'].includes(backupAction)){confirmAction('backupAction',payload,backupAction==='rollback'?'确认回滚备份':backupAction==='delete'?'确认删除备份':'整理备份',`将执行备份动作 <strong>${backupAction}</strong>${stamp?`，目标 stamp：<code>${esc(stamp)}</code>`:''}。真实接入时应先 dry-run，并保留自动备份和回滚能力。`,'确认执行')}else{emitAction('backupAction',payload);toast(`已请求备份动作：${backupAction}；原型未执行文件操作。`)}return}const prev=e.target.closest('[data-preview]');if(prev){$$('[data-preview]').forEach(b=>b.classList.toggle('active',b===prev));return}});
+  document.addEventListener('change',e=>{const el=e.target;if(el.matches('[data-path]'))updateField(el);if(el.matches('[data-com]')){const k=el.dataset.com;el.checked?state.selectedCom.add(k):state.selectedCom.delete(k);setDirty('com');emitAction('setCom',{names:[...state.selectedCom]})}if(el.matches('[data-layout]')){const layout={};$$('[data-layout]').forEach(x=>layout[x.dataset.layout]=x.type==='checkbox'?x.checked:x.value);setDirty(`layout.${el.dataset.layout}`);emitAction('setDraftField',{path:`layout.${el.dataset.layout}`,value:el.type==='checkbox'?el.checked:el.value})}if(el.id==='faceFile'&&el.files?.length){}});
+  document.addEventListener('input',e=>{if(e.target.matches('[data-model]')){const el=e.target;el.nextElementSibling.value=el.value;setDirty(`appearance.${el.dataset.model}`);emitAction('setModel',{key:el.dataset.model,value:Number(el.value)})}if(e.target.id==='appearanceSearch')filterAppearance();if(e.target.id==='skillSearch'||e.target.id==='skillCategory')renderSkills();if(['cardSearch','minOvr','maxOvr'].includes(e.target.id))renderCards()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#cardSearch').focus()}if(e.key==='Enter'&&e.target.matches('[data-card-id]'))selectCard(e.target.dataset.cardId)});
+  $('#typeFilter').addEventListener('change',renderCards);$('#positionFilter').addEventListener('change',renderCards);$('#modifiedOnly').addEventListener('change',renderCards);$('#anomalyOnly').addEventListener('change',renderCards);
+  $('#modalConfirm').addEventListener('click',()=>{if(state.modalConfirm)state.modalConfirm()});$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});
+}
+function init(){renderCards();renderAbilities();renderRecords();renderApt();renderBoosters();renderSkills();renderCom();renderParams();renderAppearance();captureInitialDraft();bindGlobalEvents();if(players.length)selectCard(players[0].id);updateGameStatus();updateDraftBar();}
+window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue=''}});
+init();
+</script>
+<script>
+/* === EF27 球员工坊：本地 API 接入层 === */
+(function () {
+  const server = { state: null };
+  const SKIP_APPLY = new Set(['setDraftField', 'setSkills', 'setCom', 'setModel',
+    'validateDraft', 'searchPerson', 'openFaces', 'openBackups', 'backupAction',
+    'facePreview', 'faceUpload', 'buildCardFace', 'revertCardFace', 'saveDraft']);
+
+  // 记录字段重新分组：状态、持球/无球风格各自独立
+  (function regroupRecordFields() {
+    const all = {};
+    for (const g of recordGroups) for (const it of g.items) all[it[0]] = it;
+    const defs = [
+      {title: '身体', keys: ['height', 'weight', 'age']},
+      {title: '位置与惯用脚', keys: ['position', 'foot', 'wf_usage', 'wf_acc']},
+      {title: '状态', keys: ['form', 'injury']},
+      {title: '持球 / 无球风格', keys: ['style_in', 'style_out']},
+      {title: '动作 / 外观倾向', keys: ['celebration', 'theme', 'lean_dribble', 'lean_run', 'arm_dribble', 'arm_run']},
+      {title: '合同 / 身份', keys: ['youth_id', 'club', 'club2', 'contract', 'loan', 'market_value', 'legacy_fee', 'nation', 'nation2', 'nat_apps']},
+      {title: '特殊属性', keys: ['strength_a', 'strength_b', 'nat_card', 'golden_ball', 'hand', 'fk_pose', 'corner_pose', 'penalty_pose', 'dribble_anim']}
+    ];
+    const next = defs.map(d => ({title: d.title, items: d.keys.map(k => all[k]).filter(Boolean)}))
+                    .filter(g => g.items.length);
+    recordGroups.length = 0;
+    recordGroups.push.apply(recordGroups, next);
+  })();
+
+  const ABILITY_GROUPS_UI = [
+    ['进攻', [
+      ['offensive_awareness', '进攻意识'], ['ball_control', '控球'], ['dribbling', '盘球'],
+      ['tight_possession', '紧密控球'], ['low_pass', '地面传球'], ['lofted_pass', '空中传球'],
+      ['finishing', '射门'], ['heading', '头球'], ['set_piece_taking', '罚定位球'],
+      ['curl', '弧线球']
+    ]],
+    ['防守', [
+      ['defensive_awareness', '防守意识'], ['ball_winning', '抢球'], ['aggression', '积极性'],
+      ['defensive_engagement', '防守参与度'], ['gk_awareness', '守门员意识'],
+      ['gk_catching', '守门员接球能力'], ['gk_clearing', '守门员扑救'],
+      ['gk_reflexes', '守门员扑救反应'], ['gk_reach', '守门员臂展']
+    ]],
+    ['身体素质', [
+      ['speed', '速度'], ['acceleration', '加速'], ['kicking_power', '脚下力量'],
+      ['jump', '跳起'], ['physical_contact', '身体接触'], ['balance', '平衡'], ['stamina', '体力']
+    ]]
+  ];
+
+  const APT_ROWS = [
+    {left: 'LWF', center: ['CF', 'SS'], right: 'RWF'},
+    {left: 'LMF', center: ['AMF', 'CMF', 'DMF'], right: 'RMF'},
+    {left: 'LB', center: ['CB', 'GK'], right: 'RB'}
+  ];
+
+  function boosterDisplay(n) {
+    const num = Number(n) || 0;
+    if (!num) return '空槽';
+    const name = boosterNames[num] || String(num);
+    if (/[+]\s*\d/.test(name)) return name;
+    const amt = (window.__boosterAmounts || {})[String(num)];
+    return amt ? (name + ' +' + amt) : name;
+  }
+  window.boosterDisplay = boosterDisplay;
+
+  function syncIdentityLock() {
+    if (!window.__activeDraft) {
+      $$('[data-path],[data-model],[data-skill],[data-com],[data-source]').forEach(el => {
+        el.disabled = true;
+      });
+      return;
+    }
+    const cardMode = state.mode === 'card';
+    const modeEl = document.querySelector('#page-data [data-path="agent_mode"]');
+    const auto = !modeEl || modeEl.value === 'auto';
+    ['style', 'agent', 'agent_mode', 'design_name', 'subtype'].forEach(k => {
+      const el = document.querySelector(`#page-data [data-path="${k}"]`);
+      if (!el) return;
+      el.disabled = cardMode || (k === 'agent' && auto);
+      if (k === 'agent') {
+        el.title = cardMode ? '真卡身份固定，仅新建草稿可改'
+          : (auto ? '自动模式由后端分配；切到手动后才可输入' : '手动 agent 号（0–4095）');
+      }
+    });
+  }
+  const _origApplyEditorLock = window.applyEditorLock;
+  window.applyEditorLock = function () {
+    if (typeof _origApplyEditorLock === 'function') _origApplyEditorLock();
+    syncIdentityLock();
+  };
+
+  function populateDesignSelect(designs, current) {
+    const sel = document.querySelector('#page-data [data-path="style"]');
+    if (!sel || sel.tagName !== 'SELECT') return;
+    const list = (designs || []).map(d => ({label: d.label, style: Number(d.style)}));
+    if (current != null && !list.some(d => d.style === Number(current))) {
+      list.push({label: '当前设计 ' + current, style: Number(current)});
+    }
+    const keep = current == null ? sel.value : String(current);
+    sel.innerHTML = list.map(d => `<option value="${d.style}">${esc(d.label)}</option>`).join('');
+    if (keep !== '' && list.some(d => String(d.style) === String(keep))) sel.value = keep;
+  }
+
+  function syncSelectionUI() {
+    const active = !!window.__activeDraft;
+    const tabs = $$('#mainTabs [data-tab]');
+    const bar = document.querySelector('.draft-bar');
+    if (!active) {
+      tabs.forEach(b => { b.disabled = true; b.classList.remove('active'); });
+      $$('.page').forEach(p => p.classList.toggle('active', p.dataset.page === 'new'));
+      state.tab = 'new';
+      if (bar) bar.style.display = '';
+      const saveBtn = $('#saveDraftButton');
+      if (saveBtn) saveBtn.style.display = 'none';
+      $$('[data-action="deleteCard"],[data-action="uninstallFace"],[data-action="revertCardFace"],[data-action="buildCardFace"]')
+        .forEach(b => { b.disabled = true; });
+      $('#playerMonogram').textContent = '＋';
+      $('#playerName').textContent = '新建球员';
+      $('#playerId').textContent = '尚未选择球员';
+      $('#playerType').textContent = '';
+      $('#playerPosition').textContent = '';
+      $('#playerOvr').textContent = '—';
+      $('#crumbPlayer').textContent = '新建球员';
+      $('#playerTags').innerHTML = '';
+      return;
+    }
+    tabs.forEach(b => { b.disabled = false; });
+    if (bar) bar.style.display = '';
+    const draftMode = state.mode === 'draft';
+    const saveBtn = $('#saveDraftButton');
+    if (saveBtn) saveBtn.style.display = draftMode ? '' : 'none';
+    $$('[data-action="deleteCard"],[data-action="uninstallFace"],[data-action="revertCardFace"],[data-action="buildCardFace"]')
+      .forEach(b => { b.disabled = draftMode || state.gameRunning; });
+    if (!['data', 'model', 'face'].includes(state.tab)) state.tab = 'data';
+    tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+    $$('.page').forEach(p => p.classList.toggle('active', p.dataset.page === state.tab));
+  }
+
+  const _origSelectCard = window.selectCard;
+  window.selectCard = function (id) {
+    const p = players.find(x => x.id === String(id));
+    if (p && p.disabled) {
+      toast('组件与 CPK/存档不一致，已灰显，不再读取');
+      return;
+    }
+    return _origSelectCard(id);
+  };
+
+  function mapPlayer(c) {
+    return Object.assign({}, c, {
+      id: String(c.id),
+      name: c.name || '?',
+      ovr: (c.ovr === '' || c.ovr == null) ? 0 : (Number(c.ovr) || 0),
+      type: c.type || c.tlabel || '',
+      tlabel: c.tlabel || c.type || '',
+      position: c.position || '',
+      design: c.design || '',
+      layers: c.layers || 0,
+      replace: c.replace || '',
+      no_index: !!c.no_index,
+      custom: !!c.custom,
+      tool_card: !!c.tool_card,
+      modified: !!c.modified,
+      anomaly: !!c.anomaly,
+      disabled: !!c.disabled,
+      inconsistent: !!c.inconsistent
+    });
+  }
+
+  function replacePlayers(cards) {
+    const mapped = (cards || []).map(mapPlayer);
+    players.length = 0;
+    players.push.apply(players, mapped);
+  }
+
+  function syncHeaderCard(p) {
+    $('#playerMonogram').textContent = p.name[0] || '?';
+    $('#playerName').textContent = p.name;
+    $('#playerId').textContent = p.id;
+    $('#playerType').textContent = p.type || p.tlabel || '';
+    $('#playerPosition').textContent = p.position || '';
+    $('#playerOvr').textContent = p.ovr;
+    $('#crumbPlayer').textContent = p.name;
+    $('#playerTags').innerHTML = `<span class="header-tag">${esc(p.replace || '')}</span><span class="header-tag">${p.layers || 0} 层卡面</span>${p.tool_card ? '<span class="header-tag">工坊卡</span>' : ''}`;
+    $('#mockInitial').textContent = p.name[0] || '';
+    $('#mockName').textContent = p.name;
+    $('#mockOvr').textContent = p.ovr;
+    $('#mockPos').textContent = p.position || '';
+    $('#mockType').textContent = (p.tlabel || '').toUpperCase();
+  }
+
+  function syncHeaderDraft(draft) {
+    $('#playerMonogram').textContent = '＋';
+    $('#playerName').textContent = draft.name || '新建球员草稿';
+    $('#playerId').textContent = draft.person_final ? ('person ' + draft.person_final) : '尚未分配卡号';
+    $('#playerType').textContent = 'Draft';
+    $('#playerPosition').textContent = draft.record && draft.record.position != null
+      ? (['GK','CB','LB','RB','DMF','CMF','LM','RM','AMF','LWF','RWF','SS','CF'][draft.record.position] || '') : '待设置';
+    $('#playerOvr').textContent = draft.ovr == null ? '—' : draft.ovr;
+    $('#crumbPlayer').textContent = draft.name || '新建草稿';
+    $('#playerTags').innerHTML = '<span class="header-tag">草稿 · 未出卡</span>';
+  }
+
+  function applyDraftValues(draft) {
+    if (!draft) return;
+    for (const a of abilities) {
+      if (draft.abilities && Object.prototype.hasOwnProperty.call(draft.abilities, a[0])) {
+        a[2] = Number(draft.abilities[a[0]]);
+      }
+    }
+    for (const g of recordGroups) {
+      for (const item of g.items) {
+        if (draft.record && Object.prototype.hasOwnProperty.call(draft.record, item[0])) {
+          item[2] = draft.record[item[0]];
+        }
+      }
+    }
+  }
+
+  window.renderApt = function () {
+    const apt = (window.__activeDraft && window.__activeDraft.apt) || {};
+    const zone = k => {
+      const v = Math.max(0, Math.min(2, Number(apt[k] == null ? 0 : apt[k])));
+      return `<button type="button" class="apt-zone" data-apt="${k}" data-level="${v}" title="${k} · ${['无', '一般', '熟练'][v]}">${k}</button>`;
+    };
+    const rows = APT_ROWS.map(r => `<div class="apt-row">${zone(r.left)}<div class="apt-mid">${r.center.map(zone).join('')}</div>${zone(r.right)}</div>`).join('');
+    $('#aptGrid').innerHTML = `<div class="pitch-apt">${rows}</div><div class="pitch-legend"><span><i></i>无</span><span><i class="lv1"></i>一般</span><span><i class="lv2"></i>熟练</span><span>点击区域循环 0→1→2</span></div>`;
+  };
+
+  window.renderAbilities = function () {
+    const vals = (window.__activeDraft && window.__activeDraft.abilities) || {};
+    let html = '';
+    for (const [title, items] of ABILITY_GROUPS_UI) {
+      html += `<div class="attr-category">${title}<small>${items.length} 项</small></div><div class="attr-grid">`;
+      for (const [key, label] of items) {
+        const v = Math.max(40, Math.min(99, Number(vals[key] == null ? 40 : vals[key])));
+        html += `<div class="attr-card"><div class="attr-row"><label title="${key}">${label}</label><input type="range" min="40" max="99" value="${v}" data-path="abilities.${key}" data-ability-range="1"><output>${v}</output></div></div>`;
+      }
+      html += '</div>';
+    }
+    $('#abilityArea').innerHTML = html;
+  };
+
+  window.renderRecords = function () {
+    const root = $('#recordArea');
+    root.innerHTML = recordGroups.map((g, i) => `<details class="group" ${(i < 3 || g.title === '持球 / 无球风格') ? 'open' : ''}><summary>${g.title}<span class="group-count">${g.items.length} 项</span></summary><div class="group-body"><div class="field-grid">${g.items.map(renderField).join('')}</div></div></details>`).join('');
+  };
+
+  window.renderBoosters = function () {
+    const rec = (window.__activeDraft && window.__activeDraft.record) || {};
+    const values = [rec.booster0 || 0, rec.booster1 || 0, rec.booster2 || 0];
+    const ids = Object.keys(boosterNames).map(Number).filter(x => x > 0).sort((a, b) => a - b);
+    $('#boosterGrid').innerHTML = values.map((n, i) => {
+      const num = Number(n) || 0;
+      const list = ids.includes(num) ? ids : ids.concat([num]);
+      const options = ['<option value="0">空槽</option>'].concat(list.map(id => `<option value="${id}" ${id === num ? 'selected' : ''}>${esc(boosterDisplay(id))} · ${id}</option>`)).join('');
+      return `<div class="booster-card"><label>增能槽 ${i + 1}</label><div class="booster-line"><select data-path="record.booster${i}" class="booster-select">${options}</select></div></div>`;
+    }).join('');
+  };
+
+  window.renderParams = function () {
+    const a = (window.__activeDraft && window.__activeDraft.appearance) || {};
+    $('#modelParams').innerHTML = modelFields.map(([key, name]) => {
+      const v = Number(a[key] == null ? 0 : a[key]);
+      return `<div class="param-row"><label>${name}</label><input type="range" min="0" max="15" value="${v}" data-model="${key}"><output>${v}</output></div>`;
+    }).join('');
+  };
+
+  window.renderAppearance = function () {
+    const values = (window.__activeDraft && window.__activeDraft.appearance) || {};
+    const categories = [['all', '全部'], ...appearanceGroups.map(([id, name]) => [id, name])];
+    $('#appearanceCategories').innerHTML = categories.map(([id, name]) => `<button class="category-btn ${state.appearanceCategory === id ? 'active' : ''}" data-category-filter="${id}">${name}</button>`).join('');
+    const groups = appearanceGroups.map(([id, name, keys], i) => {
+      const fields = keys.map(k => {
+        const v = values[k] == null ? 0 : values[k];
+        return `<div class="appearance-field" data-appearance-field="${k}"><label title="${k}">${k}</label><input type="number" value="${v}" data-path="appearance.${k}">${sourceBadge(`appearance.${k}`)}</div>`;
+      }).join('');
+      return `<details class="group appearance-group" data-appearance-group="${id}" ${i === 0 ? 'open' : ''}><summary>${name}<span class="group-count">${keys.length} 项</span></summary><div class="group-body"><div class="appearance-fields">${fields}</div></div></details>`;
+    }).join('');
+    $('#appearanceGroups').innerHTML = groups;
+    filterAppearance();
+  };
+
+  function applyState(st) {
+    if (!st) return;
+    server.state = st;
+    const draft = st.target === 'draft' ? st.draft : st.card_draft;
+    window.__activeDraft = draft;
+    if (st.booster_names) {
+      for (const [k, v] of Object.entries(st.booster_names)) boosterNames[k] = v;
+    }
+    if (st.booster_amounts) window.__boosterAmounts = st.booster_amounts;
+    populateDesignSelect(st.designs || [], draft ? draft.style : null);
+    replacePlayers(st.cards || []);
+    state.mode = st.target === 'draft' ? 'draft' : 'card';
+    state.selectedId = st.current ? String(st.current) : null;
+    state.sources = (draft && draft.sources) || {};
+    state.dirty = !!(draft && draft.dirty);
+    state.gameRunning = !!st.game_running;
+    const rawZoom = st.ui_zoom;
+    const zoomNum = Number(rawZoom);
+    if (rawZoom !== 'system' && rawZoom !== '' && rawZoom != null && Number.isFinite(zoomNum) && zoomNum > 0) {
+      document.documentElement.style.zoom = String(Math.max(50, Math.min(400, zoomNum)) / 100);
+    } else {
+      document.documentElement.style.zoom = '';
+    }
+    state.selectedSkills = new Set((draft && draft.skills) || []);
+    state.selectedCom = new Set((draft && draft.com) || []);
+    applyDraftValues(draft);
+    if (draft) {
+      const idv = {name: draft.name || '', short: draft.short || '', style: draft.style == null ? '' : draft.style,
+        agent: draft.agent == null ? '' : draft.agent, agent_mode: draft.agent_mode || 'auto',
+        design_name: draft.design_name || '', subtype: draft.subtype == null ? '' : draft.subtype};
+      for (const [k, v] of Object.entries(idv)) {
+        const el = document.querySelector(`#page-data [data-path="${k}"]`);
+        if (el) el.value = v;
+      }
+    }
+    renderCards();
+    renderAbilities();
+    renderRecords();
+    renderApt();
+    renderBoosters();
+    renderSkills();
+    renderCom();
+    renderParams();
+    renderAppearance();
+    updateDraftBar();
+    updateGameStatus();
+    syncIdentityLock();
+    const p = state.selectedId ? players.find(x => x.id === state.selectedId) : null;
+    if (p) syncHeaderCard(p);
+    else if (draft) syncHeaderDraft(draft);
+    syncSelectionUI();
+    captureInitialDraft();
+    if (state.selectedId || window.__activeDraft) loadFacePreview();
+  }
+
+  function renderPersonResults(list) {
+    const box = $('#personResults');
+    if (!box) return;
+    if (!list || !list.length) {
+      box.innerHTML = '<div class="empty-state">没有找到匹配的人物</div>';
+      return;
+    }
+    box.innerHTML = list.map(row =>
+      `<div class="person-result" data-person="${row.person}"><div><strong>${esc(row.name || '?')}</strong><small>Person ${row.person} · ${(row.cards || []).length} 张卡</small></div></div>`
+    ).join('');
+    box.querySelectorAll('[data-person]').forEach(el => {
+      el.onclick = () => {
+        state.wizardPerson = Number(el.dataset.person);
+        box.querySelectorAll('.person-result').forEach(x => x.classList.toggle('selected', x === el));
+        toast('已选择 Person ' + el.dataset.person);
+      };
+    });
+  }
+
+  let commitWatchTimer = null;
+
+  function paintCommitProgress(p) {
+    const panel = $('#commitProgress');
+    if (!panel || !p) return;
+    panel.style.display = 'block';
+    const state = $('#commitProgressState');
+    const failed = !!(p.error || (p.result && p.result.ok === false));
+    if (state) {
+      state.textContent = p.active ? '进行中' : (failed ? '失败' : '完成');
+      state.className = 'cp-state' + (failed ? ' fail' : '');
+    }
+    const box = $('#commitProgressSteps');
+    if (!box) return;
+    const rows = (p.steps || []).map(s => {
+      const bad = s.stage === 'FAIL' || s.stage === '补偿' || s.stage === '补偿失败';
+      return `<div class="cp-step${bad ? ' fail' : ''}"><b>${esc(s.stage || '')}</b><span>${esc(s.text || '')}</span></div>`;
+    });
+    if (!rows.length && p.text) rows.push(`<div class="cp-step"><b>${esc(p.stage || '')}</b><span>${esc(p.text)}</span></div>`);
+    if (p.error) rows.push(`<div class="cp-step fail"><b>错误</b><span>${esc(p.error)}</span></div>`);
+    else if (p.result && p.result.error) rows.push(`<div class="cp-step fail"><b>错误</b><span>${esc(p.result.error)}</span></div>`);
+    box.innerHTML = rows.join('') || '<div class="cp-step"><b>等待</b><span>等待后端返回进度…</span></div>';
+  }
+
+  async function pollCommitProgress() {
+    try {
+      const r = await fetch('/api/commit-progress', {cache: 'no-store'});
+      const out = await r.json();
+      if (out.ok && out.progress) {
+        paintCommitProgress(out.progress);
+        return out.progress;
+      }
+    } catch (e) { /* 轮询失败不打断出卡 */ }
+    return null;
+  }
+
+  function startCommitWatch() {
+    paintCommitProgress({active: true, done: false, stage: 'T1', text: '准备出卡…', steps: []});
+    if (commitWatchTimer) clearInterval(commitWatchTimer);
+    commitWatchTimer = setInterval(async () => {
+      const p = await pollCommitProgress();
+      if (p && p.done) {
+        clearInterval(commitWatchTimer);
+        commitWatchTimer = null;
+      }
+    }, 350);
+    pollCommitProgress();
+  }
+
+  async function stopCommitWatch() {
+    await pollCommitProgress();
+    if (commitWatchTimer) {
+      clearInterval(commitWatchTimer);
+      commitWatchTimer = null;
+    }
+  }
+
+  window.emitAction = async function (action, payload = {}) {
+    const isCommit = action === 'commitDraft';
+    if (isCommit) startCommitWatch();
+    try {
+      const resp = await fetch('/api/action', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action, payload})
+      });
+      const out = await resp.json();
+      if (!out.ok) {
+        toast(out.error || (action + ' 失败'), 'error');
+        return out;
+      }
+      if (out.state) {
+        server.state = out.state;
+        if (!SKIP_APPLY.has(action)) applyState(out.state);
+      }
+      if (action === 'searchPerson') renderPersonResults(out.data || []);
+      if (action === 'validateDraft' && out.data) {
+        const errs = out.data.errors || [], warns = out.data.warnings || [];
+        if (errs.length) toast('校验未通过：' + errs[0], 'error');
+        else toast(warns.length ? ('校验通过，有 ' + warns.length + ' 条提醒') : '校验通过', 'success');
+      }
+      if (action === 'applyCardChanges' && out.ok && !payload.dry_run) toast('已应用真卡修改', 'success');
+      if (action === 'commitDraft' && out.ok) toast('出卡完成' + (out.art ? '，已自动加卡面包' : ''), 'success');
+      if (action === 'deleteCard' && out.ok) toast('已删除', 'success');
+      if (action === 'uninstallFace' && out.ok) toast('已卸卡面', 'success');
+      if (action === 'openBackups' && out.data) renderBackupModal(out.data);
+      if (action === 'openFaces' && out.data) renderFacesModal(out.data);
+      if (action === 'facePreview') paintFacePreview(out.data || null);
+      if (action === 'faceUpload') { toast('卡面图片已上传，预览已更新', 'success'); await loadFacePreview(); }
+      if (action === 'buildCardFace') toast('卡面包已写入 ~mods', 'success');
+      if (action === 'revertCardFace') { toast('卡面已还原', 'success'); await loadFacePreview(); }
+      return out;
+    } catch (e) {
+      toast('后端请求失败：' + e.message, 'error');
+      return {ok: false, error: e.message};
+    } finally {
+      if (isCommit) await stopCommitWatch();
+    }
+  };
+
+  function renderBackupModal(list) {
+    const box = $('#modalBody');
+    if (!box) return;
+    $('#modalTitle').textContent = '备份管理';
+    box.innerHTML = `<div class="modal-list">${(list || []).slice(0, 20).map(p =>
+      `<div class="modal-row"><strong>${esc(p.stamp)}</strong><span>${esc(p.at || '')} · ${esc(p.op || '')} · ${p.cpk ? 'cpk' : '-'} / ${p.save ? '存档' : '-'}</span></div>`
+    ).join('') || '<div class="empty-state">没有备份</div>'}</div>`;
+    $('#modalConfirm').style.display = 'none';
+    $('#modalBackdrop').classList.add('open');
+  }
+
+  function paintFacePreview(data) {
+    window.__facePreview = data;
+    const mode = window.__facePreviewMode || 'new';
+    const oldImg = $('#faceImgOld'), newImg = $('#faceImgNew'), mock = $('#mockCard');
+    if (!oldImg || !newImg) return;
+    if (data) {
+      if (data.before) oldImg.src = data.before;
+      if (data.after) newImg.src = data.after;
+    }
+    const hasOld = !!(data && data.before), hasNew = !!(data && data.after);
+    const showOld = hasOld && (mode === 'old' || mode === 'compare');
+    const showNew = hasNew && (mode === 'new' || mode === 'compare');
+    oldImg.style.display = showOld ? 'block' : 'none';
+    newImg.style.display = showNew ? 'block' : 'none';
+    if (mock) mock.style.display = (showOld || showNew) ? 'none' : 'block';
+    const label = $('#faceCompareLabel');
+    if (label) label.textContent = data ? ('后端渲染 · ' + (data.kind || '')) : '暂无卡面预览';
+  }
+
+  async function loadFacePreview() {
+    if (!state.selectedId && !window.__activeDraft) return;
+    const payload = state.selectedId ? {id: state.selectedId} : {};
+    const out = await window.emitAction('facePreview', payload);
+    if (out && out.ok) {
+      const label = $('#faceCompareLabel');
+      const d = out.data || {};
+      if (label) label.textContent = d.empty
+        ? '当前设计/agent 没有可拼接资源（已置空）'
+        : ('后端渲染 · ' + (d.kind || '') +
+           (state.selectedId ? '' : ' · 新建草稿 · 设计 ' + (d.design || '?') + ' / agent ' + (d.agent == null ? '?' : d.agent)));
+    }
+  }
+
+  function renderFacesModal(det) {
+    const box = $('#modalBody');
+    if (!box) return;
+    $('#modalTitle').textContent = '头模 / 外观索引';
+    const faces = (det && det.faces) || [];
+    const apps = (det && det.appearance) || [];
+    box.innerHTML = `<div class="modal-list"><div class="modal-row"><strong>Person</strong><span>${esc(det.person)} · ${esc(det.name || '?')}</span></div><div class="modal-row"><strong>头模</strong><span>${faces.length} 份</span></div><div class="modal-row"><strong>外观组合</strong><span>${apps.length} 套</span></div></div>`;
+    $('#modalConfirm').style.display = 'none';
+    $('#modalBackdrop').classList.add('open');
+  }
+
+  window.wizardNext = async function () {
+    if (state.wizardStep === 1) {
+      if (state.wizardPerson) {
+        state.wizardStep = 2;
+        renderWizard();
+        return;
+      }
+      const q = ($('#personQuery') && $('#personQuery').value.trim()) || '';
+      if (!q) { toast('先输入检索词'); return; }
+      const out = await emitAction('searchPerson', {query: q});
+      if (out && out.ok && out.data && out.data.length === 1) {
+        state.wizardPerson = out.data[0].person;
+        toast('已命中 Person ' + state.wizardPerson + '，点下一步继续');
+      }
+      return;
+    }
+    if (state.wizardStep === 2) {
+      if (!state.wizardPerson) {
+        toast('先检索并选择人物');
+        state.wizardStep = 1;
+        renderWizard();
+        return;
+      }
+      const nullable = id => id ? Number(id) : null;
+      const out = await emitAction('applyPerson', {
+        person: state.wizardPerson, style: 0x50,
+        data_mode: ($('#dataMode') && $('#dataMode').value) || 'base',
+        person_mode: ($('#personMode') && $('#personMode').value) || 'reuse',
+        data_from: nullable($('#dataFrom') && $('#dataFrom').value),
+        art_from: nullable($('#artFrom') && $('#artFrom').value),
+        appearance_from: nullable($('#appearanceFrom') && $('#appearanceFrom').value),
+        save_from: nullable($('#saveFrom') && $('#saveFrom').value),
+      });
+      if (!out || !out.ok) return;
+      state.wizardStep = 3;
+      renderWizard();
+      if (server.state) applyState(server.state);
+      return;
+    }
+    closeModal();
+    const saved = await emitAction('saveDraft', {});
+    if (server.state) applyState(server.state);
+    state.mode = 'draft';
+    updateDraftBar();
+    updateGameStatus();
+    toast(saved && saved.ok ? '草稿已保存，可在左侧“草稿”继续编辑' : '草稿已创建（未写盘）', 'success');
+  };
+
+  async function bootstrap() {
+    try {
+      const resp = await fetch('/api/state');
+      const out = await resp.json();
+      if (!out.ok) throw new Error(out.error || 'state 读取失败');
+      if (!$('#minOvr').value) $('#minOvr').value = '0';
+      if (!$('#maxOvr').value) $('#maxOvr').value = '180';
+      applyState(out.state);
+      const tag = $('#connectionTag');
+      if (tag) {
+        tag.textContent = '本地后端 · 已连接';
+        tag.style.color = '#8fe3b0';
+        tag.style.borderColor = '#28563e';
+      }
+      if (state.selectedId) {
+        const p = players.find(x => x.id === state.selectedId);
+        if (p && !p.disabled) syncHeaderCard(p);
+      }
+    } catch (e) {
+      const tag = $('#connectionTag');
+      if (tag) { tag.textContent = '本地后端 · 连接失败'; tag.style.color = '#f27474'; }
+      syncSelectionUI();
+      toast('无法连接本地服务：' + e.message, 'error');
+    }
+  }
+  document.addEventListener('change', function (e) {
+    const el = e.target;
+    if (el && el.id === 'faceFile' && el.files && el.files[0]) {
+      const file = el.files[0];
+      const slot = ($('#faceSlot') && $('#faceSlot').value) || '_l';
+      const isDraft = state.mode === 'draft' && window.__activeDraft;
+      if (!state.selectedId && !isDraft) { toast('先选一张卡或新建草稿'); return; }
+      const reader = new FileReader();
+      reader.onload = async function () {
+        const payload = {slot: slot, data: reader.result};
+        if (state.selectedId) payload.id = state.selectedId;
+        await window.emitAction('faceUpload', payload);
+        el.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+    if (el && el.matches('[data-layout]')) {
+      setTimeout(function () { loadFacePreview(); }, 250);
+    }
+    if (el && el.matches('#page-data [data-path="agent_mode"]')) {
+      syncIdentityLock();
+    }
+  });
+  const _abilityTimers = new Map();
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    if (!el || !el.matches('[data-ability-range]')) return;
+    const out = el.nextElementSibling;
+    if (out && out.tagName === 'OUTPUT') out.textContent = el.value;
+    const key = el.dataset.path || '';
+    clearTimeout(_abilityTimers.get(key));
+    _abilityTimers.set(key, setTimeout(function () {
+      if (window.updateField) window.updateField(el);
+    }, 120));
+  });
+  document.addEventListener('click', function (e) {
+    const prev = e.target.closest('[data-preview]');
+    if (prev) {
+      window.__facePreviewMode = prev.dataset.preview;
+      if (window.__facePreview) paintFacePreview(window.__facePreview);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    const z = e.target.closest('.apt-zone');
+    if (!z) return;
+    const k = z.dataset.apt;
+    const cur = Number(z.dataset.level) || 0;
+    const next = (cur + 1) % 3;
+    z.dataset.level = String(next);
+    if (window.__activeDraft && window.__activeDraft.apt) window.__activeDraft.apt[k] = next;
+    state.sources['apt.' + k] = 'user';
+    state.dirty = true;
+    updateDraftBar();
+    window.emitAction('setDraftField', {path: 'apt.' + k, value: next});
+  });
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('#saveDraftButton')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const out = await window.emitAction('saveDraft', {});
+    if (out && out.ok) toast('草稿已保存', 'success');
+  }, true);
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-action="showDraft"]')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const out = await window.emitAction('selectDraft', {});
+    if (out && out.ok) {
+      state.tab = 'data';
+      syncSelectionUI();
+    }
+  }, true);
+  syncSelectionUI();
+  bootstrap();
+})();
+</script>
+</body>
+</html>

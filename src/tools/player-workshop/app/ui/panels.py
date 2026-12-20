@@ -135,8 +135,10 @@ class PanelsMixin:
         cur = self.scope_var.get()
         if getattr(self, 'btn_all', None) is not None:
             self.btn_all.configure(style='Accent.TButton' if cur == '全部' else 'TButton')
-        self.btn_official.configure(style='Accent.TButton' if cur == SCOPES[0] else 'TButton')
-        self.btn_custom.configure(style='Accent.TButton' if cur == SCOPES[1] else 'TButton')
+        if getattr(self, 'btn_official', None) is not None:
+            self.btn_official.configure(style='Accent.TButton' if cur == SCOPES[0] else 'TButton')
+        if getattr(self, 'btn_custom', None) is not None:
+            self.btn_custom.configure(style='Accent.TButton' if cur == SCOPES[1] else 'TButton')
 
     def _refresh_filter_values(self):
         """卡种 / 位置下拉的候选：**只列当前存档里真有的值**（卡种按 TYPE_ORDER，位置按 POSITIONS 顺序）。"""
@@ -374,6 +376,10 @@ class PanelsMixin:
         except Exception:                 # noqa: BLE001
             pass
         try:
+            self._library_count_var.set('%d 张卡' % len(self.tree.get_children()))
+        except Exception:                 # noqa: BLE001
+            pass
+        try:
             self._update_title(dirty)
         except Exception:                 # noqa: BLE001
             pass
@@ -598,4 +604,3 @@ class PanelsMixin:
                                                            exc.__traceback__)))
         except OSError:
             pass
-

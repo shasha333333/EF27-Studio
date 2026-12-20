@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 STUDIO_DIR = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ import release  # noqa: E402
 PACK_TEMPLATE = """# -*- coding: utf-8 -*-
 import argparse, zipfile
 from pathlib import Path
-VERSION = '1.0'
+VERSION = '@VERSION@'
 ap = argparse.ArgumentParser()
 ap.add_argument('--out', required=True)
 a = ap.parse_args()
@@ -29,13 +30,12 @@ out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 (out / 'build').mkdir(parents=True, exist_ok=True)
 (out / 'build' / 'junk.txt').write_text('temporary build output', encoding='utf-8')
-main = "VERSION = '1.0'\\nprint('v' + VERSION)\\n"
-with zipfile.ZipFile(out / 'demo.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-    z.writestr('demo-pkg/main.py', main)
-%s
+main = "VERSION = '@VERSION@'\\nprint('v' + VERSION)\\n"
+with zipfile.ZipFile(out / '@ZIPNAME@', 'w', zipfile.ZIP_DEFLATED) as z:
+    z.writestr('@ROOT@/main.py', main)
+@EXTRA@
+@POSTPACK@
 """
-
-MAIN = "VERSION = '1.0'\nprint('v' + VERSION)\n"
 
 
 def write_json(path, doc):
@@ -48,10 +48,27 @@ def git(root, *args):
                           encoding='utf-8', errors='replace')
 
 
+def bump_version(fx, new_version):
+    old_version = fx.version
+    for name in ('main.py', 'pack.py'):
+        path = fx.tool_dir / name
+        path.write_text(path.read_text(encoding='utf-8').replace(old_version, new_version),
+                        encoding='utf-8')
+    spec_path = fx.tool_dir / 'release.json'
+    spec = json.loads(spec_path.read_text(encoding='utf-8'))
+    spec['version'] = new_version
+    write_json(spec_path, spec)
+    git(fx.root, 'add', '-A')
+    git(fx.root, 'commit', '-q', '-m', 'bump version to ' + new_version)
+    fx.version = new_version
+
+
 class Fixture:
     def __init__(self, root, *, doctor_cmd=None, config_entries=None, forbidden=None,
-                 bad_pack=False, version_sources=True, deps=None, with_git=True):
+                 bad_pack=False, bad_crc=False, version_sources=True, deps=None,
+                 with_git=True, version='1.0'):
         self.root = Path(root)
+        self.version = version
         self.game = self.root / 'game'
         self.game.mkdir(parents=True, exist_ok=True)
         (self.root / 'config').mkdir(parents=True, exist_ok=True)
@@ -63,19 +80,33 @@ class Fixture:
                    {'format': 'ef27-studio-dependencies-v1', 'dependencies': deps or {}})
         self.tool_dir = self.root / 'src' / 'tools' / 'demo'
         self.tool_dir.mkdir(parents=True, exist_ok=True)
-        (self.tool_dir / 'main.py').write_text(MAIN, encoding='utf-8')
-        extra = ""
-        if bad_pack:
-            extra = "    z.writestr('demo-pkg/root-path.txt', 'bad')\n"
-        (self.tool_dir / 'pack.py').write_text(PACK_TEMPLATE % extra, encoding='utf-8')
+        (self.tool_dir / 'main.py').write_text(
+            "VERSION = '%s'\nprint('v' + VERSION)\n" % version, encoding='utf-8')
+        root_name = 'demo-pkg-%s' % version
+        extra = "    z.writestr('%s/root-path.txt', 'bad')\n" % root_name if bad_pack else ''
+        postpack = ''
+        if bad_crc:
+            postpack = """archive = out / 'demo-%s.zip'
+data = bytearray(archive.read_bytes())
+offset = data.index(b'PK\\x01\\x02')
+crc = int.from_bytes(data[offset + 16:offset + 20], 'little')
+data[offset + 16:offset + 20] = (crc ^ 0xffffffff).to_bytes(4, 'little')
+archive.write_bytes(data)
+""" % version
+        pack_text = (PACK_TEMPLATE.replace('@VERSION@', version)
+                      .replace('@ZIPNAME@', 'demo-%s.zip' % version)
+                      .replace('@ROOT@', root_name)
+                      .replace('@EXTRA@', extra)
+                      .replace('@POSTPACK@', postpack))
+        (self.tool_dir / 'pack.py').write_text(pack_text, encoding='utf-8')
         spec = {
             'id': 'demo',
-            'version': '1.0',
-            'package_root': 'demo-pkg',
+            'version': version,
+            'package_root': 'demo-pkg-{version}',
             'entry': 'main.py',
             'version_check': {'command': 'python main.py --version', 'expected': 'v{version}'},
             'commands': {'pack': {'command': 'python pack.py --out {output}',
-                                  'output': '{output}/demo.zip'}},
+                                  'output': '{output}/demo-{version}.zip'}},
             'config': config_entries or [],
             'dependencies': list((deps or {}).keys()),
             'forbidden': forbidden if forbidden is not None else ['root-path.txt'],
@@ -88,6 +119,7 @@ class Fixture:
             ]
         write_json(self.tool_dir / 'release.json', spec)
         if with_git:
+            (self.root / '.gitignore').write_text('dist/\n', encoding='utf-8')
             git(self.root, 'init', '-q')
             git(self.root, 'config', 'user.name', 'studio-test')
             git(self.root, 'config', 'user.email', 'studio-test@local')
@@ -185,36 +217,53 @@ class ReleaseTests(unittest.TestCase):
 
     def test_release_success(self):
         fx = Fixture(self.root)
-        secret = 'manifest-secret-value-987654'
-        os.environ['TEST_SECRET_KEY'] = secret
-        try:
-            runner = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist,
-                                           echo=lambda _s: None)
-            result = runner.run()
-        finally:
-            os.environ.pop('TEST_SECRET_KEY', None)
-        final = Path(result['final_dir'])
-        self.assertTrue(final.is_dir())
-        self.assertTrue((final / 'demo.zip').is_file())
-        self.assertTrue((final / 'demo.zip.sha256').is_file())
-        self.assertTrue((final / 'release-manifest.json').is_file())
-        self.assertEqual(sorted(p.name for p in final.iterdir()),
-                         ['demo.zip', 'demo.zip.sha256', 'release-manifest.json'])
-        manifest_text = (final / 'release-manifest.json').read_text(encoding='utf-8')
-        self.assertNotIn(secret, manifest_text)
-        manifest = json.loads(manifest_text)
-        self.assertEqual(manifest['tool_id'], 'demo')
-        self.assertEqual(manifest['version'], '1.0')
-        self.assertEqual(manifest['worktree_status'], 'clean')
-        self.assertEqual(manifest['git_commit'], runner.commit)
-        self.assertTrue(manifest['files'])
-        self.assertNotIn('release-manifest.json', [f['path'] for f in manifest['files']])
-        self.assertEqual(sorted(f['path'] for f in manifest['files']),
-                         ['demo.zip', 'demo.zip.sha256'])
+        runner = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist,
+                                       echo=lambda _s: None)
+        result = runner.run()
+        archive = fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip'
+        unpacked = fx.dist / 'demo' / 'demo-pkg-1.0'
+        self.assertEqual(Path(result['zip']), archive)
+        self.assertEqual(Path(result['unpacked_dir']), unpacked)
+        self.assertTrue(archive.is_file())
+        self.assertTrue((unpacked / 'main.py').is_file())
+        self.assertFalse((unpacked / 'build').exists())
+        with zipfile.ZipFile(archive) as zf:
+            self.assertEqual(zf.namelist(), ['demo-pkg-1.0/main.py'])
+        files = sorted(p.relative_to(fx.dist).as_posix()
+                       for p in fx.dist.rglob('*') if p.is_file())
+        self.assertEqual(files, ['demo/demo-pkg-1.0/main.py', '压缩包目录/demo/demo-1.0.zip'])
         tags = git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip()
         self.assertEqual(tags, 'demo-v1.0')
         tag_commit = git(self.root, 'rev-list', '-n', '1', 'demo-v1.0').stdout.strip()
         self.assertEqual(tag_commit, runner.commit)
+
+    def test_multiple_versions_accumulate_under_tool_dirs(self):
+        fx = Fixture(self.root)
+        release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None).run()
+        bump_version(fx, '1.1')
+        release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None).run()
+        archives = fx.dist / '压缩包目录' / 'demo'
+        unpacked = fx.dist / 'demo'
+        self.assertEqual(sorted(p.name for p in archives.iterdir()),
+                         ['demo-1.0.zip', 'demo-1.1.zip'])
+        self.assertEqual(sorted(p.name for p in unpacked.iterdir()),
+                         ['demo-pkg-1.0', 'demo-pkg-1.1'])
+        self.assertTrue((unpacked / 'demo-pkg-1.0' / 'main.py').is_file())
+        self.assertTrue((unpacked / 'demo-pkg-1.1' / 'main.py').is_file())
+        self.assertEqual(git(self.root, 'tag', '--list').stdout.split(),
+                         ['demo-v1.0', 'demo-v1.1'])
+
+    def test_existing_destination_is_not_overwritten(self):
+        fx = Fixture(self.root)
+        archive = fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip'
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(b'existing')
+        runner = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None)
+        with self.assertRaises(release.ReleaseError) as cm:
+            runner.run()
+        self.assertIn('已存在', str(cm.exception))
+        self.assertEqual(archive.read_bytes(), b'existing')
+        self.assertFalse((fx.dist / 'demo' / 'demo-pkg-1.0').exists())
 
     def test_tag_failure_rolls_back_to_staging(self):
         fx = Fixture(self.root)
@@ -229,12 +278,14 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(release.ReleaseError) as cm:
             runner.run()
         self.assertIn('撤回 staging', str(cm.exception))
-        final = fx.dist / 'demo-v1.0'
-        self.assertFalse(final.exists())
+        archive = fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip'
+        unpacked = fx.dist / 'demo' / 'demo-pkg-1.0'
+        self.assertFalse(archive.exists())
+        self.assertFalse(unpacked.exists())
         staging = Path(runner.staging_dir)
         self.assertTrue(staging.is_dir())
-        self.assertTrue((staging / 'demo.zip').is_file())
-        self.assertTrue((staging / 'release-manifest.json').is_file())
+        self.assertTrue((staging / 'demo-1.0.zip').is_file())
+        self.assertTrue((staging / 'demo-pkg-1.0' / 'main.py').is_file())
         self.assertFalse((staging / 'build').exists())
         self.assertFalse(git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip())
 
@@ -244,8 +295,19 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(release.ReleaseError) as cm:
             runner.run()
         self.assertIn('包内校验失败', str(cm.exception))
-        self.assertFalse((fx.dist / 'demo-v1.0').exists())
+        self.assertFalse((fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip').exists())
+        self.assertFalse((fx.dist / 'demo' / 'demo-pkg-1.0').exists())
+        self.assertFalse(Path(runner.staging_dir).exists())
         self.assertFalse(git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip())
+
+    def test_release_ignores_zip_crc_mismatch(self):
+        fx = Fixture(self.root, bad_crc=True)
+        result = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist,
+                                       echo=lambda _s: None).run()
+        archive = Path(result['zip'])
+        with zipfile.ZipFile(archive) as zf:
+            self.assertEqual(zf.testzip(), 'demo-pkg-1.0/main.py')
+        self.assertTrue(Path(result['unpacked_dir'], 'main.py').is_file())
 
     def test_version_source_mismatch_blocks_release(self):
         fx = Fixture(self.root, version_sources=False)
@@ -261,7 +323,8 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(release.ReleaseError) as cm:
             runner.run()
         self.assertIn('版本来源不一致', str(cm.exception))
-        self.assertFalse((fx.dist / 'demo-v1.0').exists())
+        self.assertFalse((fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip').exists())
+        self.assertFalse((fx.dist / 'demo' / 'demo-pkg-1.0').exists())
 
 
 if __name__ == '__main__':

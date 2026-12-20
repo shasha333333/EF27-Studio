@@ -91,6 +91,9 @@ APTITUDES = list(_ct['APTITUDES'])              # CF,SS,LWF,RWF,AMF,DMF,CMF,LMF,
 APT_BITS = {k[9:]: (v['bit'], v['width']) for k, v in _f.items() if k.startswith('aptitude.')}
 ABILITY_BITS = {int(k): (v['bit'], v['width'], -v.get('bias', 40)) for k, v in _ab.items()}
 SKILL_NAMES = list(_ct['SKILL_NAMES'])
+SKILL_LABELS = {int(k): v for k, v in (_ct.get('SKILL_LABELS') or {}).items()}
+SKILL_LABELS_BY_NAME = {SKILL_NAMES[idx]: label for idx, label in SKILL_LABELS.items()
+                        if idx < len(SKILL_NAMES)}
 SKILL_BITS = {}
 for sid, info in _sk.items():
     idx = int(sid)
@@ -101,11 +104,35 @@ PARAM_BY_SKILL = {int(k): int(v) for k, v in _ct['PARAMETER_BY_SKILL'].items()}
 # eFootball 2027 的预留/占位技能：名字在表里，但游戏里显示 dummy，不能当正常技能用
 RESERVED_SKILLS = {'AMAZON', 'THAMES', 'CONGO'}
 
+
+def skill_label(name):
+    """内部英文技能名 → 中文显示名；没有映射时原样返回。"""
+    return SKILL_LABELS_BY_NAME.get(str(name), name)
+
 # Com Skills（AI Playing Styles）
 COM_SKILLS = {
     'trickster': 616, 'mazing_run': 625, 'long_ranger': 647, 'incisive_run': 650,
     'speeding_bullet': 675, 'long_ball_expert': 680, 'lone_wolf': 687, 'early_cross': 351,
 }
+
+_BOOSTER_NAMES = None
+def booster_label(value):
+    """增能编号 → 显示名；未命中时回退为原始数字。"""
+    global _BOOSTER_NAMES
+    if _BOOSTER_NAMES is None:
+        try:
+            with open(os.path.join(_APP, 'data', 'booster-names.json'), encoding='utf-8') as fh:
+                _BOOSTER_NAMES = json.load(fh).get('names') or {}
+        except (OSError, ValueError):
+            _BOOSTER_NAMES = {}
+    try:
+        num = int(value)
+    except (TypeError, ValueError):
+        return str(value)
+    if num == 0:
+        return '空槽'
+    name = _BOOSTER_NAMES.get(str(num))
+    return '%s · %d' % (name, num) if name else str(num)
 
 # 存档 parameters 下标
 PARAM = {

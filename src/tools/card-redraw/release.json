@@ -101,12 +101,12 @@
   ],
   "version_check": {
     "command": "python app/启动.py --version",
-    "expected": "ef27 卡面重绘 v{version}"
+    "expected": "ef27 卡面重绘 V{version}"
   },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-card-redraw-v{version} --zip {output}/养成版{edition_version}--{tool_name}{version}@{author}.zip",
-      "output": "{output}/养成版{edition_version}--{tool_name}{version}@{author}.zip"
+      "command": "python 打包.py --out {output}/ef27-card-redraw-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip"
     }
   },
   "forbidden": [
