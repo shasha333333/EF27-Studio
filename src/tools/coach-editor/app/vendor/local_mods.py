@@ -144,6 +144,13 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _root_relative(path):
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:
+        return os.path.abspath(path)
+
+
 def _manifest_live_cpk(manifest_path):
     """只读 manifest 前 256 KB 抓 live_cpk，避免解析 21 MB 的 json。"""
     try:
@@ -549,7 +556,7 @@ def status():
     bmeta = base_meta(name)
     return {
         'live_cpk': name,
-        'path': os.path.relpath(path, ROOT),
+        'path': _root_relative(path),
         'sha256': cur,
         'recorded': copies['recorded'],
         'copies': copies,
@@ -565,7 +572,7 @@ def status():
                            and st.get('applied_sha256') == cur
                            and st.get('components_digest') == digest),
         'game_running': game_running(),
-        'backups': [os.path.relpath(p, ROOT) for p in list_backups()],
+        'backups': [_root_relative(p) for p in list_backups()],
     }
 
 
@@ -656,8 +663,8 @@ def apply(name=None, dry_run=False, force=False, backup_save=True, rebuild=False
             'components_digest': digest, 'components': [c['id'] for c in comps if c.get('enabled', True)],
             'applied_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
             'cpk_backup': None, 'changes': msgs,
-            'save_backup': os.path.relpath(saved, ROOT) if saved else None,
-            'save_restored_from': os.path.relpath(restored, ROOT) if restored else None,
+            'save_backup': _root_relative(saved) if saved else None,
+            'save_restored_from': _root_relative(restored) if restored else None,
         })
         return {'status': 'up-to-date', 'live_cpk': name, 'sha256': cur,
                 'recorded': preview['old'], 'changes': msgs, 'components': digest}
@@ -704,18 +711,18 @@ def apply(name=None, dry_run=False, force=False, backup_save=True, rebuild=False
         'components_digest': digest,
         'components': [c['id'] for c in comps if c.get('enabled', True)],
         'applied_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-        'cpk_backup': os.path.relpath(bak, ROOT) if bak else None,
+        'cpk_backup': _root_relative(bak) if bak else None,
         'base_note': base_note,
-        'save_backup': os.path.relpath(saved, ROOT) if saved else None,
-        'save_restored_from': os.path.relpath(restored, ROOT) if restored else None,
+        'save_backup': _root_relative(saved) if saved else None,
+        'save_restored_from': _root_relative(restored) if restored else None,
         'changes': msgs,
     })
     return {'status': 'applied', 'live_cpk': name, 'sha256': new, 'previous': cur,
             'changes': msgs, 'components': digest,
-            'backup': os.path.relpath(bak, ROOT) if bak else None,
+            'backup': _root_relative(bak) if bak else None,
             'base_note': base_note,
-            'save_backup': os.path.relpath(saved, ROOT) if saved else None,
-            'save_restored_from': os.path.relpath(restored, ROOT) if restored else None}
+            'save_backup': _root_relative(saved) if saved else None,
+            'save_restored_from': _root_relative(restored) if restored else None}
 
 
 def restore(backup=None, name=None):
@@ -770,13 +777,13 @@ def restore(backup=None, name=None):
         # 下次启动仍会按组件把改动重新放上去（想长期停用就设 enabled=false 再 --rebuild）
         'components_digest': '',
         'applied_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-        'restored_from': os.path.relpath(src, ROOT),
-        'cpk_backup': os.path.relpath(cur_bak, ROOT),
-        'changes': ['恢复到 %s' % os.path.relpath(src, ROOT)],
+        'restored_from': _root_relative(src),
+        'cpk_backup': _root_relative(cur_bak),
+        'changes': ['恢复到 %s' % _root_relative(src)],
     })
     return {'status': 'restored', 'live_cpk': name, 'sha256': new,
-            'from': os.path.relpath(src, ROOT),
-            'previous_backed_up': os.path.relpath(cur_bak, ROOT)}
+            'from': _root_relative(src),
+            'previous_backed_up': _root_relative(cur_bak)}
 
 
 # ---------------------------------------------------------------- 分发
@@ -865,5 +872,5 @@ def install_component(json_path):
     dst = os.path.join(COMPONENTS_DIR, '%s.json' % doc['id'])
     shutil.copy2(json_path, dst)
     res = apply()
-    res['installed_to'] = os.path.relpath(dst, ROOT)
+    res['installed_to'] = _root_relative(dst)
     return res

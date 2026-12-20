@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 
 import coach_store as store  # noqa: E402
 
-VERSION = '0.5.2'
+VERSION = '0.5.3'
 
 # 与加卡器一致的暗色配色
 C = {
