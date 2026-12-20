@@ -303,7 +303,7 @@ class ReleaseTests(unittest.TestCase):
             runner.run()
         self.assertIn('不安全路径', str(cm.exception))
         self.assertFalse((fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip').exists())
-        self.assertFalse((fx.dist / 'outside.txt').exists())
+        self.assertFalse((self.root / 'outside.txt').exists())
 
     def test_release_ignores_zip_crc_mismatch(self):
         fx = Fixture(self.root, bad_crc=True)

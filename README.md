@@ -37,7 +37,7 @@ EF27-Studio\
 
 ## 环境与根路径
 
-- 游戏环境（本机）：`E:\PlayniteLibrary\common\Efb27Offine`（eFootball 6.2 / UE5.7）。
+- 游戏环境（本机）：`..\EF27`（eFootball 6.2 / UE5.7）。
 - 游戏根由 `root-path.txt` 提供：根目录一份，各工具目录内也各有一份（都不进 git）。
 - 解析顺序：环境变量 `EF27_GAME_ROOT`（或工具专用变量）→ 工具目录 `root-path.txt` → 根目录 `root-path.txt` → 报错。
 - 共享底座、缓存、备份、发行产物都在 `EF27-Studio` 下；游戏存档、CPK、`game\`、`studio\tools`、`runtime` 仍从游戏根读取。
