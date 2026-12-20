@@ -1,7 +1,7 @@
 {
   "id": "card-redraw",
   "name": "卡面重绘",
-  "version": "0.12",
+  "version": "0.12.1",
   "dependencies": [
     "python",
     "pillow",
@@ -101,7 +101,7 @@
   ],
   "version_check": {
     "command": "python app/启动.py --version",
-    "expected": "ef27 卡面重绘 V{version}"
+    "expected": "ef27 卡面重绘 v{version}"
   },
   "commands": {
     "pack": {

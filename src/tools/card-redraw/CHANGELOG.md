@@ -7,6 +7,10 @@
 
 此版本不再把 cue4parse / ffmpeg 复制进发行包，运行时从游戏环境的 `work/ef27-base/tool-paths.json` 解析工具路径。已生成 `_dist/efb27养成版v2.1--卡面重绘v0.12.zip`；ZIP 校验通过、包内无工具可执行文件，启动自检解析到游戏环境路径。
 
+## 最新变更（2026-12-20）：v0.12.1 发行包
+
+版本号更新为 0.12.1，按 Studio Release 流程生成并校验 ZIP 与解压目录。
+
 ## 最新变更（2026-12-15）：工具路径配置
 
 cue4parse 与 ffmpeg 的运行时路径改由 `work/ef27-base/tool-paths.json` 管理，默认指向发行清单中的 `studio/tools/asset-decoder/cue4parse.exe` 和 `studio/tools/video/ffmpeg.exe`。卡面重绘打包脚本从此配置检查工具可用性，但不再复制工具到发行包。环境变量仍可覆盖配置；原工作区工具路径已注释停用。临时无自带工具目录烟测中，配置解析与两项工具版本/帮助调用通过；尚未重新打包或进行 GUI 端到端验证。

@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[2]
 DIST = STUDIO / 'dist'
-VERSION = '0.12'
+VERSION = '0.12.1'
 EDITION = '2.1'                      # 养成版版本号（zip 名用，每次打包问用户；命名同加卡器：v2.1）
 OUT = DIST / ('ef27-card-redraw-v%s' % VERSION)
 ZIP = DIST / ('efb27养成版v%s--卡面重绘v%s.zip' % (EDITION, VERSION))
