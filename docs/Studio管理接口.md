@@ -61,18 +61,18 @@
 | 字段 | 说明 |
 |---|---|
 | `id` / `name` / `version` | 工具 ID、发布显示名（用于 `{tool_name}`）与版本。本阶段保留多处版本号，Release 预检比对 `release.json`、`addcard.py`、`打包.py`，不一致为 FAIL。 |
-| `package_root` | ZIP 解压后包根目录模板（支持 `{version}`）。version_check 与 pack_verify 的 cwd 都是它。 |
-| `entry` | 相对 `package_root` 的启动入口文件，例如 `app/addcard.py`。 |
+| `package_root` | ZIP 内包根目录模板（支持 `{version}`）；Release 按 ZIP 目录项确认包根存在。 |
+| `entry` | 相对 `package_root` 的启动入口文件，例如 `app/addcard.py`；Release 按 ZIP 目录项确认入口存在。 |
 | `version_sources` | 版本源文件与正则（用于预检一致性），当前为 `addcard.py` 与 `打包.py`。 |
-| `version_check.command` | 在 `package_root` 下执行的版本查询命令模板；`python` 令牌解析为 `paths.python`。 |
-| `version_check.expected` | 包含匹配，支持 `{version}`；add-card 用 `v{version}（`。 |
+| `version_check.command` | 保留的包内版本查询命令模板；当前 Release 不解压，因此不执行此命令。 |
+| `version_check.expected` | 配合 `version_check.command` 的期望输出模板；当前 Release 不执行匹配。 |
 | `commands.pack.command` | 打包命令模板，支持 `{output}`（staging 目录）与 `{version}`。`python` 令牌解析为 `paths.python`；cwd 为工具源码目录。 |
 | `commands.pack.output` | 最终 ZIP 的位置模板（支持 `{output}`/`{version}`）；可指向 staging 内，也支持固定位置（Studio 复制到 staging）。 |
 | `config` | 工具实际读取的配置文件与字段映射。`file` 相对工具目录；`fields` 为 `{配置字段: paths.*}`；`format` 支持 `text_line`/`json`；`relative_to` 用于 JSON 中相对某 Studio 路径的值（`tool-paths.json`）；`env` 声明会覆盖它的环境变量及映射（可带 `resolve: cue_tool`）。 |
 | `dependencies` | 依赖 ID 数组，不在 release.json 中重复版本/hash。 |
 | `shared_base` | 共享底座资源 ID 数组（代码组件与数据资源）；每个工具只声明实际使用的。 |
 | `game_paths` | 从 Studio 配置读取的游戏目录/文件，写 `paths.*` 键名；Doctor 检查路径存在。 |
-| `forbidden` | 包内禁止出现的文件/目录模式（如 `__pycache__`、`*.pyc`、`root-path.txt`、`settings.json`、`cache/`）。 |
+| `forbidden` | ZIP 内禁止出现的文件/目录模式（如 `__pycache__`、`*.pyc`、`root-path.txt`、`settings.json`、`cache/`）；Release 按 ZIP 目录项扫描。 |
 | `doctor` | `null` 或 `{"command": "..."}`；`null` 时 Doctor 显示 `专属检查：未配置，未执行`，检查项状态为 `skip`（照常提示，不参与退出码与 `--strict` 判定）。 |
 
 add-card 当前声明的 `config`：
@@ -157,11 +157,11 @@ python -B src\tools\studio\cli.py release add-card
 5. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
 6. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
 7. 清理 staging：只保留声明的最终 ZIP（及其父目录），打包产生的构建目录等临时产物不进入发行目录。
-8. 将最终 ZIP 解压回短名 staging，忽略 ZIP CRC 不匹配；仍检查 ZIP 格式、路径安全，并在 `package_root` 作为 cwd 执行版本检查（包含匹配）和 `pack_verify`（检查 entry、forbidden、目录名）。
-9. 发布到正式位置：ZIP 移到 `dist/压缩包目录/<id>/`，解压内容移到 `dist/<id>/`；同一工具的不同版本在对应工具目录下并存。同名目标已存在时拒绝覆盖。
+8. 不解压 ZIP、不执行包内代码；检查 ZIP 格式、路径安全、`package_root`/`entry` 目录项及 `forbidden` 禁用项。CRC、包内版本输出与运行状态不校验。
+9. 仅发布 ZIP 到 `dist/压缩包目录/<id>/`；同一工具的不同版本在对应目录下并存。同名目标已存在时拒绝覆盖。
 10. 不生成 `.zip.sha256` 或 `release-manifest.json`，也不校验 ZIP CRC、SHA256 或 manifest。
 11. 创建指向实际构建 commit 的 git tag。
-12. tag 创建失败：把已发布的 ZIP 和解压输出移回 staging 并报告失败；回滚失败：明确报告未能回滚的正式输出/ staging 残留路径与人工恢复方法。
+12. tag 创建失败：把已发布的 ZIP 移回 staging 并报告失败；回滚失败：明确报告未能回滚的正式输出/staging 残留路径与人工恢复方法。
 
 ## 3. 工具能力对照表
 
@@ -179,4 +179,4 @@ python -B src\tools\studio\cli.py release add-card
 - `oodle` 已作为文件依赖纳入清单；目前明确用于 mod-pack/coach/workshop 读 V3 IoStore。cue4parse 是否还依赖 Oodle 未进一步确认。
 - 现有 `dist/ef27-add-card-v1.11*` 保留不动；1.12 首次按新流程发版。
 - 正在使用的 `dist/add-card-v1.12/` 是本次 Studio 收紧发行目录之前的产物，仍包含包内构建目录；按要求不重新发版、不改动 tag 与产物，后续发版起发行目录不再包含构建目录。
-- Release 正式输出为 `dist/压缩包目录/<id>/<ZIP>` 与 `dist/<id>/<解压后的版本目录>/`，不再生成 `.sha256` 或 `release-manifest.json`；历史 `dist/<id>-v<version>/` 及其旧校验文件保留不动，不自动迁移或删除。
+- Release 正式输出仅为 `dist/压缩包目录/<id>/<ZIP>`，不解压发布，也不生成 `.sha256` 或 `release-manifest.json`；历史解压目录及旧校验文件保留不动，不自动迁移或删除。

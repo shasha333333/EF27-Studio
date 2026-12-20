@@ -58,7 +58,7 @@ src\tools\player-workshop\工坊CLI.cmd --version
 ## 数据与产物
 
 - `data\`：根级备份、local-mods 状态等。
-- `dist\`：各工具发行包与 manifest。
+- `dist\`：各工具发行 ZIP；当前 Release 不生成解压副本或 manifest，历史产物保留。
 - 每个工具自己的 `_data\`、`cache\`、`backups\` 仍留在工具目录内，均不进 git / 发行包。
 - `src\research\` 是历史探针存档，路径可能仍是旧布局，按需手动更新，不进入发行包。
 

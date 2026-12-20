@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""包内校验（由 release 在最终 ZIP 解压出的 package_root 里以 cwd 运行）。
+"""可选的解压目录校验助手；ZIP-only Release 不会自动调用此脚本。
 
 退出码：0 通过；1 校验失败；2 命令/输入错误。
 检查：当前目录是 package_root、entry 存在、无 forbidden 文件。
@@ -16,7 +16,7 @@ def _render(text, version):
     return text.replace('{version}', version)
 
 
-def _forbidden_hit(rel, patterns):
+def forbidden_hit(rel, patterns):
     rel = rel.replace('\\', '/')
     parts = [p for p in rel.split('/') if p]
     for pat in patterns:
@@ -51,7 +51,7 @@ def verify(release_json, version):
         for name in list(dirnames) + list(filenames):
             full = Path(dirpath) / name
             rel = full.relative_to(cwd).as_posix()
-            hit = _forbidden_hit(rel, patterns)
+            hit = forbidden_hit(rel, patterns)
             if hit:
                 errors.append('命中禁用项 %s：%s' % (hit, rel))
     return errors
