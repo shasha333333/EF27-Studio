@@ -66,7 +66,7 @@ def bump_version(fx, new_version):
 class Fixture:
     def __init__(self, root, *, doctor_cmd=None, config_entries=None, forbidden=None,
                  bad_pack=False, bad_crc=False, version_sources=True, deps=None,
-                 with_git=True, version='1.0'):
+                 with_git=True, version='1.0', localized_version_output=False):
         self.root = Path(root)
         self.version = version
         self.game = self.root / 'game'
@@ -99,12 +99,18 @@ archive.write_bytes(data)
                       .replace('@EXTRA@', extra)
                       .replace('@POSTPACK@', postpack))
         (self.tool_dir / 'pack.py').write_text(pack_text, encoding='utf-8')
+        version_check = {'command': 'python main.py --version', 'expected': 'v{version}'}
+        if localized_version_output:
+            version_check = {
+                'command': "python -c \"print('卡面重绘 v{version}')\"",
+                'expected': '卡面重绘 v{version}',
+            }
         spec = {
             'id': 'demo',
             'version': version,
             'package_root': 'demo-pkg-{version}',
             'entry': 'main.py',
-            'version_check': {'command': 'python main.py --version', 'expected': 'v{version}'},
+            'version_check': version_check,
             'commands': {'pack': {'command': 'python pack.py --out {output}',
                                   'output': '{output}/demo-{version}.zip'}},
             'config': config_entries or [],
@@ -308,6 +314,12 @@ class ReleaseTests(unittest.TestCase):
         with zipfile.ZipFile(archive) as zf:
             self.assertEqual(zf.testzip(), 'demo-pkg-1.0/main.py')
         self.assertTrue(Path(result['unpacked_dir'], 'main.py').is_file())
+
+    def test_localized_version_check_uses_utf8_output(self):
+        fx = Fixture(self.root, localized_version_output=True)
+        result = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist,
+                                       echo=lambda _s: None).run()
+        self.assertTrue(Path(result['zip']).is_file())
 
     def test_version_source_mismatch_blocks_release(self):
         fx = Fixture(self.root, version_sources=False)

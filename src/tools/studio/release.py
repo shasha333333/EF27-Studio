@@ -190,6 +190,7 @@ class ReleaseRunner:
         if not (pkg_root / entry).is_file():
             raise ReleaseError('包内入口文件不存在：%s' % entry)
         env = child_env(self.cfg, self.spec, inject_config_env=True)
+        env['PYTHONIOENCODING'] = 'utf-8'
         vc = self.spec['version_check']
         argv = self.cfg.command(vc['command'], version=self.version,
                                 tool_name=self.spec.get('name'))
