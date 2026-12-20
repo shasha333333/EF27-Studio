@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Studio Release：从干净工作树构建、校验并发布 ZIP、打 tag。"""
+"""Studio Release：构建、校验并发布 ZIP。"""
 import os
 import re
 import shutil
@@ -26,33 +26,8 @@ class ReleaseRunner:
         self.cfg = StudioConfig(self.studio_root)
         self.tool_dir, self.spec, self.release_path = load_tool(self.studio_root, tool_id)
         self.version = str(self.spec['version'])
-        self.commit = None
-        self.tag = None
         self.archive_path = None
         self.unpacked_dir = None
-
-    def _git(self, *args):
-        import subprocess
-        return subprocess.run(
-            ['git', '-C', str(self.studio_root), *args], capture_output=True, text=True,
-            encoding='utf-8', errors='replace')
-
-    def _create_tag(self, tag, commit):
-        return self._git('tag', tag, commit)
-
-    def _tag_exists(self, tag):
-        return self._git('rev-parse', '-q', '--verify', 'refs/tags/' + tag).returncode == 0
-
-    def _check_clean_tree(self):
-        r = self._git('status', '--porcelain=v1')
-        if r.returncode != 0:
-            raise ReleaseError('git 状态检查失败：%s' % redact((r.stdout or '') + (r.stderr or '')))
-        if (r.stdout or '').strip():
-            raise ReleaseError('工作树不干净，拒绝发版：\n%s' % redact((r.stdout or '').strip()))
-        r = self._git('rev-parse', 'HEAD')
-        if r.returncode != 0 or not (r.stdout or '').strip():
-            raise ReleaseError('读取当前 git commit 失败：%s' % redact((r.stdout or '') + (r.stderr or '')))
-        self.commit = (r.stdout or '').strip()
 
     def _check_version_sources(self):
         problems = []
@@ -206,7 +181,6 @@ class ReleaseRunner:
             shutil.rmtree(staging, ignore_errors=True)
 
     def run(self):
-        self._check_clean_tree()
         self._doctor_preflight()
         self._check_version_sources()
         pack = self._pack_options()
@@ -214,12 +188,8 @@ class ReleaseRunner:
                                             tool_name=self.spec.get('name'))).name
         archive_dir = self.dist_root / '压缩包目录' / self.tool_id
         archive_path = archive_dir / archive_name
-        tag = '%s-v%s' % (self.tool_id, self.version)
         if archive_path.exists():
             raise ReleaseError('正式发行位置已存在：%s（拒绝覆盖）' % archive_path)
-        if self._tag_exists(tag):
-            raise ReleaseError('目标 git tag 已存在：%s' % tag)
-        self.tag = tag
         self.archive_path = archive_path
         self.dist_root.mkdir(parents=True, exist_ok=True)
         # staging 名称必须短：发行内容里有接近 Windows 260 字符上限的路径。
@@ -252,30 +222,11 @@ class ReleaseRunner:
                 raise ReleaseError('发版失败：发布正式输出失败，已回滚：%s'
                                    % redact(publish_exc)) from publish_exc
             self.echo('压缩包：%s' % archive_path)
-            try:
-                r = self._create_tag(tag, self.commit)
-                if r.returncode != 0:
-                    raise ReleaseError('git tag 创建失败：%s' % redact((r.stdout or '') + (r.stderr or '')))
-            except Exception as tag_exc:  # noqa: BLE001
-                problems = self._rollback_moves(moves)
-                keep_staging = True
-                if problems:
-                    raise ReleaseError(
-                        '发版失败：git tag 创建失败，且正式输出回滚失败。\n'
-                        '未能回滚的正式输出：%s\nstaging 目标：%s\ntag：%s（目标 commit %s）\n'
-                        '人工恢复：确认后把残留正式输出移回 staging 或删除，并检查 tag 状态。\n'
-                        'tag 原因：%s\n回滚原因：%s'
-                        % ('；'.join(problems), staging, tag, self.commit,
-                           redact(tag_exc), '；'.join(problems))
-                    ) from tag_exc
-                raise ReleaseError('发版失败：git tag 创建失败；正式输出已撤回 staging：%s（%s）'
-                                   % (staging, redact(tag_exc))) from tag_exc
             self.archive_path = archive_path
             self._cleanup_staging(staging)
         except Exception:
             if not keep_staging:
                 self._cleanup_staging(staging)
             raise
-        self.echo('发版完成：%s v%s  tag=%s  commit=%s' % (self.tool_id, self.version, tag, self.commit))
-        return {'zip': str(archive_path), 'unpacked_dir': None,
-                'tag': tag, 'commit': self.commit}
+        self.echo('发版完成：%s v%s' % (self.tool_id, self.version))
+        return {'zip': str(archive_path), 'unpacked_dir': None}

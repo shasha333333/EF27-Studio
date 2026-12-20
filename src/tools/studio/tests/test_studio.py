@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Studio 最小测试：doctor 退出码/配置对比/脱敏，release 成功、tag 失败回滚、包内校验失败。"""
+"""Studio 最小测试：doctor 退出码/配置对比/脱敏，release 和包内校验。"""
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -43,11 +42,6 @@ def write_json(path, doc):
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
-def git(root, *args):
-    return subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True,
-                          encoding='utf-8', errors='replace')
-
-
 def bump_version(fx, new_version):
     old_version = fx.version
     for name in ('main.py', 'pack.py'):
@@ -58,15 +52,13 @@ def bump_version(fx, new_version):
     spec = json.loads(spec_path.read_text(encoding='utf-8'))
     spec['version'] = new_version
     write_json(spec_path, spec)
-    git(fx.root, 'add', '-A')
-    git(fx.root, 'commit', '-q', '-m', 'bump version to ' + new_version)
     fx.version = new_version
 
 
 class Fixture:
     def __init__(self, root, *, doctor_cmd=None, config_entries=None, forbidden=None,
                  bad_pack=False, bad_crc=False, unsafe_path=False,
-                 version_sources=True, deps=None, with_git=True, version='1.0'):
+                 version_sources=True, deps=None, version='1.0'):
         self.root = Path(root)
         self.version = version
         self.game = self.root / 'game'
@@ -122,13 +114,6 @@ archive.write_bytes(data)
                 {'file': 'pack.py', 'pattern': "^VERSION\\s*=\\s*'([^']+)'"},
             ]
         write_json(self.tool_dir / 'release.json', spec)
-        if with_git:
-            (self.root / '.gitignore').write_text('dist/\n', encoding='utf-8')
-            git(self.root, 'init', '-q')
-            git(self.root, 'config', 'user.name', 'studio-test')
-            git(self.root, 'config', 'user.email', 'studio-test@local')
-            git(self.root, 'add', '-A')
-            git(self.root, 'commit', '-q', '-m', 'fixture')
         self.dist = self.root / 'dist'
 
 
@@ -141,7 +126,7 @@ class DoctorTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_null_doctor_warn_and_exit_codes(self):
-        Fixture(self.root, with_git=False)
+        Fixture(self.root)
         r0 = doctor.run_doctor(self.root, 'demo', strict=False)
         self.assertEqual(r0['exit_code'], 0)
         self.assertEqual(r0['overall'], 'ok')
@@ -159,7 +144,7 @@ class DoctorTests(unittest.TestCase):
             with self.subTest(code=code):
                 root = self.root / str(idx)
                 root.mkdir()
-                Fixture(root, with_git=False, doctor_cmd='python -c "import sys; sys.exit(%d)"' % code)
+                Fixture(root, doctor_cmd='python -c "import sys; sys.exit(%d)"' % code)
                 result = doctor.run_doctor(root, 'demo', strict=False)
                 item = [c for c in result['checks'] if c['id'] == 'tool.doctor'][0]
                 self.assertEqual(item['status'], status)
@@ -172,7 +157,7 @@ class DoctorTests(unittest.TestCase):
             'fields': {'game_root': 'paths.game_root'},
             'env': [{'name': 'DEMO_GAME_ROOT_TEST', 'key': 'paths.game_root'}],
         }
-        fx = Fixture(root, with_git=False, config_entries=[config_entry])
+        fx = Fixture(root, config_entries=[config_entry])
         (fx.tool_dir / 'root-path.txt').write_text(str(root / 'other-game'), encoding='utf-8')
         os.environ['DEMO_GAME_ROOT_TEST'] = str(root / 'env-game')
         try:
@@ -191,7 +176,7 @@ class DoctorTests(unittest.TestCase):
         secret = 'super-secret-token-value-12345'
         os.environ['TEST_SECRET_KEY'] = secret
         try:
-            Fixture(root, with_git=False,
+            Fixture(root,
                     doctor_cmd='python -c "import os; print(os.environ[\'TEST_SECRET_KEY\'])"')
             result = doctor.run_doctor(root, 'demo', strict=False)
         finally:
@@ -234,10 +219,7 @@ class ReleaseTests(unittest.TestCase):
         files = sorted(p.relative_to(fx.dist).as_posix()
                        for p in fx.dist.rglob('*') if p.is_file())
         self.assertEqual(files, ['压缩包目录/demo/demo-1.0.zip'])
-        tags = git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip()
-        self.assertEqual(tags, 'demo-v1.0')
-        tag_commit = git(self.root, 'rev-list', '-n', '1', 'demo-v1.0').stdout.strip()
-        self.assertEqual(tag_commit, runner.commit)
+        self.assertFalse((self.root / '.git').exists())
 
     def test_multiple_versions_accumulate_under_tool_dirs(self):
         fx = Fixture(self.root)
@@ -248,8 +230,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in archives.iterdir()),
                          ['demo-1.0.zip', 'demo-1.1.zip'])
         self.assertFalse((fx.dist / 'demo').exists())
-        self.assertEqual(git(self.root, 'tag', '--list').stdout.split(),
-                         ['demo-v1.0', 'demo-v1.1'])
+        self.assertFalse((self.root / '.git').exists())
 
     def test_existing_destination_is_not_overwritten(self):
         fx = Fixture(self.root)
@@ -263,28 +244,6 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(archive.read_bytes(), b'existing')
         self.assertFalse((fx.dist / 'demo').exists())
 
-    def test_tag_failure_rolls_back_to_staging(self):
-        fx = Fixture(self.root)
-        class FailTagRunner(release.ReleaseRunner):
-            def _create_tag(self, tag, commit):
-                class R:
-                    returncode = 1
-                    stdout = ''
-                    stderr = 'simulated tag failure'
-                return R()
-        runner = FailTagRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None)
-        with self.assertRaises(release.ReleaseError) as cm:
-            runner.run()
-        self.assertIn('撤回 staging', str(cm.exception))
-        archive = fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip'
-        self.assertFalse(archive.exists())
-        self.assertFalse((fx.dist / 'demo').exists())
-        staging = Path(runner.staging_dir)
-        self.assertTrue(staging.is_dir())
-        self.assertTrue((staging / 'demo-1.0.zip').is_file())
-        self.assertFalse((staging / 'build').exists())
-        self.assertFalse(git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip())
-
     def test_package_validation_failure_blocks_release(self):
         fx = Fixture(self.root, bad_pack=True)
         runner = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None)
@@ -294,7 +253,6 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse((fx.dist / '压缩包目录' / 'demo' / 'demo-1.0.zip').exists())
         self.assertFalse((fx.dist / 'demo').exists())
         self.assertFalse(Path(runner.staging_dir).exists())
-        self.assertFalse(git(self.root, 'tag', '--list', 'demo-v1.0').stdout.strip())
 
     def test_unsafe_zip_path_blocks_release_without_extracting(self):
         fx = Fixture(self.root, unsafe_path=True)
@@ -322,8 +280,6 @@ class ReleaseTests(unittest.TestCase):
         spec = json.loads(spec_path.read_text(encoding='utf-8'))
         spec['version_sources'] = [{'file': 'main.py', 'pattern': "^VERSION\\s*=\\s*'([^']+)'"}]
         spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding='utf-8')
-        git(self.root, 'add', '-A')
-        git(self.root, 'commit', '-q', '-m', 'add version source')
         runner = release.ReleaseRunner(self.root, 'demo', dist_root=fx.dist, echo=lambda _s: None)
         with self.assertRaises(release.ReleaseError) as cm:
             runner.run()
