@@ -1,7 +1,7 @@
 {
   "id": "coach-editor",
   "name": "教练修改器",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "dependencies": [
     "python",
     "pillow",
@@ -76,13 +76,9 @@
       "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
     }
   ],
-  "version_check": {
-    "command": "python app/coach_editor.py --version",
-    "expected": "ef27 教练修改器 V{version}"
-  },
   "commands": {
     "pack": {
-      "command": "python 打包.py --out {output}/ef27-coach-editor-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",
+      "command": "python 打包.py --with-portraits --out {output}/ef27-coach-editor-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",
       "output": "{output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip"
     }
   },

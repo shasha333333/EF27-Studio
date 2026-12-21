@@ -117,10 +117,6 @@
       "pattern": "^VERSION\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]"
     }
   ],
-  "version_check": {
-    "command": "python app/lab/cli.py --version",
-    "expected": "V{version}"
-  },
   "commands": {
     "pack": {
       "command": "python 打包.py --out {output}/ef27-player-workshop-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",

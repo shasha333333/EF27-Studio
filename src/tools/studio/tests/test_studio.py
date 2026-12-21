@@ -14,6 +14,7 @@ if str(STUDIO_DIR) not in sys.path:
 
 import common  # noqa: E402
 import config as studio_config  # noqa: E402
+import dependencies  # noqa: E402
 import doctor  # noqa: E402
 import release  # noqa: E402
 
@@ -100,7 +101,6 @@ archive.write_bytes(data)
             'version': version,
             'package_root': 'demo-pkg-{version}',
             'entry': 'main.py',
-            'version_check': {'command': 'python main.py --version', 'expected': 'v{version}'},
             'commands': {'pack': {'command': 'python pack.py --out {output}',
                                   'output': '{output}/demo-{version}.zip'}},
             'config': config_entries or [],
@@ -194,6 +194,29 @@ class DoctorTests(unittest.TestCase):
         finally:
             cli.STUDIO_ROOT = old
         self.assertEqual(rc, 3)
+
+    def test_file_dependency_accepts_any_declared_sha256_and_legacy_string(self):
+        root = self.root / 'file-dependency'
+        fx = Fixture(root)
+        dep_path = fx.game / 'native_cpk.pyd'
+        dep_path.write_bytes(b'author-updated-native-cpk')
+        studio_file = root / 'config' / 'studio.toml'
+        studio_file.write_text(studio_file.read_text(encoding='utf-8')
+                               + "native_cpk = '%s'\n" % str(dep_path), encoding='utf-8')
+        actual_sha = common.sha256_file(dep_path)
+        cfg = studio_config.StudioConfig(root)
+        definition = {'kind': 'file', 'studio_key': 'paths.native_cpk',
+                      'file': 'native_cpk.pyd', 'sha256': ['0' * 64, actual_sha]}
+        accepted = dependencies.check_dependency(cfg, 'native_cpk', definition)
+        self.assertEqual(accepted['status'], 'ok')
+
+        legacy = dependencies.check_dependency(
+            cfg, 'native_cpk', dict(definition, sha256=actual_sha))
+        self.assertEqual(legacy['status'], 'ok')
+
+        rejected = dependencies.check_dependency(
+            cfg, 'native_cpk', dict(definition, sha256=['0' * 64]))
+        self.assertEqual(rejected['status'], 'fail')
 
 
 class ReleaseTests(unittest.TestCase):

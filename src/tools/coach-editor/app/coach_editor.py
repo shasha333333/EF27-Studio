@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 r"""教练修改器（独立工具，界面风格对齐加卡器）
 
-- 增能：替换两个槽，或新建增能条目（写进 cpk 表，作为组件保留）
-- 联动：替换 Link1/Link2，或新建联动，带效果/说明
+- 增能：只覆盖有变化的槽位（当前两个），或新建增能条目（写进 cpk 表，作为组件保留）
+- 联动：只覆盖有变化的槽位（当前两个），或新建联动，带效果/说明
 - 战术：6 项熟练度 0~99，序号从 0 开始
 - 头像：优先读 `_data\cue` 缓存；V3 缺缓存时按需用 cue4parse 导出 `Symbol/Coach/coach_<id>_`
 
@@ -18,8 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import coach_store as store  # noqa: E402
+import extra_boosters  # noqa: E402
 
-VERSION = '0.5.3'
+VERSION = '0.6.0'
 
 # 与加卡器一致的暗色配色
 C = {
@@ -76,6 +77,16 @@ def _ui_theme(root):
                  foreground=C['text'], selectbackground=C['field'], selectforeground=C['text'])
     st.map('TCombobox', fieldbackground=[('readonly', C['field'])])
     st.configure('TSpinbox', fieldbackground=C['field'], background=C['field'], foreground=C['text'])
+    st.configure('Locked.TCombobox', fieldbackground=C['panel'], background=C['panel'],
+                 foreground=C['muted'], arrowcolor=C['border'],
+                 selectbackground=C['panel'], selectforeground=C['muted'])
+    st.map('Locked.TCombobox', fieldbackground=[('disabled', C['panel'])],
+           background=[('disabled', C['panel'])], foreground=[('disabled', C['muted'])],
+           arrowcolor=[('disabled', C['border'])])
+    st.configure('Locked.TSpinbox', fieldbackground=C['panel'], background=C['panel'],
+                 foreground=C['muted'], arrowcolor=C['border'])
+    st.map('Locked.TSpinbox', fieldbackground=[('disabled', C['panel'])],
+           background=[('disabled', C['panel'])], foreground=[('disabled', C['muted'])])
     st.configure('TEntry', fieldbackground=C['field'], foreground=C['text'], insertcolor=C['text'])
     st.configure('Horizontal.TSeparator', background=C['border'])
     return family
@@ -496,6 +507,7 @@ class App(tk.Tk):
         self.current = None
         self.links = {}
         self.boosters = {}
+        self.extra_boosters = {}
         self._texts_b = []
         self._texts_l = []
         self._photo = None
@@ -578,13 +590,48 @@ class App(tk.Tk):
     def _build_booster(self, f):
         self.b1, self.cb_b1 = self._slot_row(f, 0, '增能 1')
         self.b2, self.cb_b2 = self._slot_row(f, 1, '增能 2')
-        self.booster_info = tk.Text(f, height=6, bg=C['panel'], fg=C['muted'], relief='flat',
-                                    wrap='word', padx=10, pady=8, highlightthickness=0)
-        self.booster_info.grid(row=2, column=0, columnspan=2, sticky='we', pady=8)
+
+        # 增能 3 槽：增能 1 不在附带表内时整行隐藏
+        self.extra_slot_label = tk.Label(
+            f, text='增能 3', bg=C['bg'], fg=C['muted'], width=7, anchor='w')
+        self.extra_slot_label.grid(
+            row=2, column=0, sticky='w', pady=(0, 6))
+        self.extra_row = tk.Frame(f, bg=C['bg'])
+        self.extra_row.grid(row=2, column=1, sticky='w', pady=(0, 6))
+        self.extra_attr = tk.StringVar(value='—')
+        self.extra_amount = tk.StringVar(value='—')
+        # 先数值，再字段：例如 2 → 加速（信息板显示 +2 加速）
+        self.sp_extra_amount = ttk.Spinbox(
+            self.extra_row, from_=1, to=20, textvariable=self.extra_amount, width=4,
+            state='normal')
+        self.sp_extra_amount.pack(side='left')
+        self.cb_extra_attr = ttk.Combobox(
+            self.extra_row, textvariable=self.extra_attr, values=list(extra_boosters.ATTRIBUTES),
+            state='readonly', width=16)
+        self.cb_extra_attr.pack(side='left', padx=(6, 0))
+
+        # 对齐的信息板：每个槽位固定三列（槽名 / 当前值 / 备注）
+        self.booster_info = tk.Frame(f, bg=C['panel'], padx=10, pady=8)
+        self.booster_info.grid(row=3, column=0, columnspan=2, sticky='we', pady=8)
+        self.booster_info.columnconfigure(1, weight=1)
+        self._booster_info_rows = []
+        for info_row in range(3):
+            name = tk.Label(self.booster_info, text='', bg=C['panel'], fg=C['muted'],
+                            anchor='w', width=9)
+            value = tk.Label(self.booster_info, text='', bg=C['panel'], fg=C['text'], anchor='w')
+            note = tk.Label(self.booster_info, text='', bg=C['panel'], fg=C['warn'], anchor='e')
+            name.grid(row=info_row, column=0, sticky='w', pady=1)
+            value.grid(row=info_row, column=1, sticky='w', padx=(8, 0), pady=1)
+            note.grid(row=info_row, column=2, sticky='e', padx=(8, 0), pady=1)
+            self._booster_info_rows.append((name, value, note))
+        self.extra_slot_label.grid_remove()
+        self.extra_row.grid_remove()
+        for widget in self._booster_info_rows[2]:
+            widget.grid_remove()
 
         lo, hi = store.booster_range()
         row = tk.Frame(f, bg=C['bg'])
-        row.grid(row=3, column=0, columnspan=2, sticky='w', pady=(0, 8))
+        row.grid(row=4, column=0, columnspan=2, sticky='w', pady=(0, 8))
         tk.Label(row, text='新增编号区间', bg=C['bg'], fg=C['muted']).pack(side='left')
         self.vlo = tk.IntVar(value=lo)
         self.vhi = tk.IntVar(value=hi)
@@ -609,7 +656,7 @@ class App(tk.Tk):
         self.range_hint.pack(side='left', padx=8)
 
         bar = tk.Frame(f, bg=C['bg'])
-        bar.grid(row=4, column=0, columnspan=2, sticky='w')
+        bar.grid(row=5, column=0, columnspan=2, sticky='w')
         ttk.Button(bar, text='新建增能…', command=self.new_booster).pack(side='left')
         ttk.Button(bar, text='修改增能…', command=self.modify_booster).pack(side='left', padx=8)
         ttk.Button(bar, text='保存到存档', style='Accent.TButton',
@@ -697,6 +744,7 @@ class App(tk.Tk):
             self.coaches = store.coaches()
             self.links = store.links()
             self.boosters = store.boosters()
+            self.extra_boosters = extra_boosters.read(store.ROOT)
         except Exception as exc:  # noqa: BLE001
             messagebox.showerror('读取失败', str(exc), parent=self)
             return
@@ -704,8 +752,11 @@ class App(tk.Tk):
                          for d in sorted(self.boosters.values(), key=lambda d: d['id'])]
         self._texts_l = [store.link_choice_text(d)
                          for d in sorted(self.links.values(), key=lambda d: d['id'])]
+        protected = set(self.extra_boosters)
+        choices = [text for bid, text in zip(self.booster_ids(), self._texts_b)
+                   if bid not in protected]
         for cb in (self.cb_b1, self.cb_b2):
-            cb['values'] = self._texts_b
+            cb['values'] = choices
         for cb in (self.cb_l1, self.cb_l2):
             cb['values'] = self._texts_l
         self.fill_list()
@@ -755,6 +806,10 @@ class App(tk.Tk):
         self._set_combo(self.b2, self.booster_ids(), ids[1] if len(ids) > 1 else 0, self.cb_b2, self._texts_b)
         self._set_combo(self.l1, self.link_ids(), ids[2] if len(ids) > 2 else 0, self.cb_l1, self._texts_l)
         self._set_combo(self.l2, self.link_ids(), ids[3] if len(ids) > 3 else 0, self.cb_l2, self._texts_l)
+        locked = bool(ids) and ids[0] in self.extra_boosters
+        self.cb_b1.configure(state='disabled' if locked else 'readonly',
+                             style='Locked.TCombobox' if locked else 'TCombobox')
+        self.cb_b2.configure(state='readonly', style='TCombobox')
         for field, _label in store.TACTICS:
             self.tactic_vars[field].set(int(self.current['tactics'].get(field) or 0))
         self.render_info()
@@ -783,15 +838,41 @@ class App(tk.Tk):
 
     def render_info(self):
         b_ids, l_ids = self.booster_ids(), self.link_ids()
-        lines = []
-        for var in (self.b1, self.b2):
-            bid = self._combo_id(var, b_ids, self._texts_b)
-            lines.append('· ' + (store.booster_summary(self.boosters[bid]) if bid in self.boosters
-                                 else '未选'))
-        self.booster_info.configure(state='normal')
-        self.booster_info.delete('1.0', 'end')
-        self.booster_info.insert('end', '\n'.join(lines))
-        self.booster_info.configure(state='disabled')
+        b1_id = self._combo_id(self.b1, b_ids, self._texts_b)
+        b2_id = self._combo_id(self.b2, b_ids, self._texts_b)
+        b1_text = store.booster_summary(self.boosters[b1_id]) if b1_id in self.boosters else '未选'
+        b2_text = store.booster_summary(self.boosters[b2_id]) if b2_id in self.boosters else '未选'
+        extra_rows = self.extra_boosters.get(b1_id) or []
+        info = (
+            ('增能 1', b1_text, '自带增能 3 · 已锁定' if extra_rows else ''),
+            ('增能 2', b2_text, ''),
+            ('增能 3', extra_boosters.describe(extra_rows) if extra_rows else '—',
+             ('来源：增能 1 的 %s' % b1_id) if extra_rows else ''),
+        )
+        for row, (name_text, value_text, note_text) in zip(self._booster_info_rows, info):
+            name_lbl, value_lbl, note_lbl = row
+            name_lbl.configure(text=name_text, fg=C['warn'] if note_text.startswith('自带') else C['muted'])
+            value_lbl.configure(text=value_text)
+            note_lbl.configure(text=note_text)
+        if extra_rows:
+            self.extra_slot_label.grid()
+            self.extra_row.grid()
+            for widget in self._booster_info_rows[2]:
+                widget.grid()
+            attr_index, amount = extra_rows[0]
+            self.extra_attr.set(extra_boosters.ATTRIBUTES[attr_index])
+            self.extra_amount.set(str(amount))
+            self.cb_extra_attr.configure(state='readonly', style='TCombobox')
+            self.sp_extra_amount.configure(state='normal', style='TSpinbox')
+        else:
+            self.extra_slot_label.grid_remove()
+            self.extra_row.grid_remove()
+            for widget in self._booster_info_rows[2]:
+                widget.grid_remove()
+            self.extra_attr.set('—')
+            self.extra_amount.set('—')
+            self.cb_extra_attr.configure(state='disabled', style='Locked.TCombobox')
+            self.sp_extra_amount.configure(state='disabled', style='Locked.TSpinbox')
 
         for box, var in ((self.link_info1, self.l1), (self.link_info2, self.l2)):
             box.configure(state='normal')
@@ -850,31 +931,88 @@ class App(tk.Tk):
             raise RuntimeError('先在左边选一位教练')
         return self.current
 
-    def _save_slots(self, slot_a, slot_b, ids, texts, label):
+    def _save_slots(self, slots, ids, texts, label):
         c = self._need_coach()
-        a = self._combo_id(slot_a, ids, texts)
-        b = self._combo_id(slot_b, ids, texts)
-        if not a or not b:
-            raise RuntimeError('两个槽都要选有效项')
-        _doc, backup = store.set_slot(c['key'], self._slot_index(label), a)
-        _doc, _ = store.set_slot(c['key'], self._slot_index(label) + 1, b)
-        self.status.set('已保存 %s 的%s：%s / %s（备份 %s）' % (
-            c['name'], label, a, b, os.path.basename(backup)))
-
-    @staticmethod
-    def _slot_index(label):
-        return 0 if label == '增能' else 2
+        current_ids = c.get('ability_id') or []
+        changes = {}
+        changed_names = []
+        for slot, var, slot_name in slots:
+            value = self._combo_id(var, ids, texts)
+            if value is None:
+                continue
+            previous = int(current_ids[slot]) if slot < len(current_ids) else 0
+            if value != previous:
+                changes[slot] = value
+                changed_names.append('%s=%s' % (slot_name, value))
+        if not changes:
+            self.status.set('没有需要覆盖的%s槽位，存档未修改' % label)
+            return
+        _doc, backup = store.set_slots(c['key'], changes)
+        self.status.set('已保存 %s 的%s：%s（备份 %s）' % (
+            c['name'], label, ' / '.join(changed_names), os.path.basename(backup)))
 
     def save_boosters(self):
         try:
-            self._save_slots(self.b1, self.b2, self.booster_ids(), self._texts_b, '增能')
+            c = self._need_coach()
+            current_ids = c.get('ability_id') or []
+            ids = self.booster_ids()
+            changes = {}
+            changed_names = []
+            for slot, var, slot_name in ((0, self.b1, '增能 1'), (1, self.b2, '增能 2')):
+                value = self._combo_id(var, ids, self._texts_b)
+                if value is None:
+                    continue
+                previous = int(current_ids[slot]) if slot < len(current_ids) else 0
+                if value != previous:
+                    changes[slot] = value
+                    changed_names.append('%s=%s' % (slot_name, value))
+
+            first_id = int(current_ids[0]) if current_ids else 0
+            extra_rows = self.extra_boosters.get(first_id) or []
+            extra_change = None
+            if extra_rows:
+                attr_name = self.extra_attr.get()
+                if attr_name not in extra_boosters.ATTRIBUTES:
+                    raise RuntimeError('请选择增能 3 的字段')
+                attr_index = extra_boosters.ATTRIBUTES.index(attr_name)
+                try:
+                    amount = int(str(self.extra_amount.get()).strip())
+                except ValueError:
+                    raise RuntimeError('增能 3 的数值必须是 1~20 的整数')
+                if not 1 <= amount <= 20:
+                    raise RuntimeError('增能 3 的数值必须是 1~20')
+                old_attr, old_amount = extra_rows[0]
+                if (attr_index, amount) != (old_attr, old_amount):
+                    extra_change = (attr_index, amount)
+
+            if not changes and extra_change is None:
+                self.status.set('没有需要保存的更改，存档未修改')
+                return
+            if store.game_running():
+                raise RuntimeError('保存前先完全退出游戏和网关')
+
+            parts = []
+            backups = []
+            if changes:
+                _doc, backup = store.set_slots(c['key'], changes)
+                parts.append('增能槽：%s' % ' / '.join(changed_names))
+                backups.append(os.path.basename(backup))
+            if extra_change is not None:
+                attr_index, amount = extra_change
+                backup = extra_boosters.update(store.ROOT, first_id, attr_index, amount,
+                                                backup_dir=store.BACKUP_DIR)
+                parts.append('增能 3：%+d %s' % (amount, extra_boosters.ATTRIBUTES[attr_index]))
+                backups.append(os.path.basename(backup or ''))
+            self.status.set('已保存 %s 的%s（备份 %s）' % (
+                c['name'], '；'.join(parts), ' / '.join(backups)))
             self.refresh_all()
         except Exception as exc:  # noqa: BLE001
             messagebox.showerror('保存失败', str(exc), parent=self)
 
     def save_links(self):
         try:
-            self._save_slots(self.l1, self.l2, self.link_ids(), self._texts_l, '联动')
+            self._save_slots(((2, self.l1, 'Link 1'), (3, self.l2, 'Link 2')),
+                             self.link_ids(), self._texts_l, '联动')
             self.refresh_all()
         except Exception as exc:  # noqa: BLE001
             messagebox.showerror('保存失败', str(exc), parent=self)
@@ -954,6 +1092,7 @@ class App(tk.Tk):
             if self.only_managed.get():
                 owned = store.managed_ids('booster')
                 items = {k: v for k, v in self.boosters.items() if k in owned}
+            items = {k: v for k, v in items.items() if k not in self.extra_boosters}
             if not items:
                 raise RuntimeError('没有你自己新增/改过的增能；要改原生条目请取消勾选「只改我自己加的」')
             dlg = ModifyBooster(self, items)

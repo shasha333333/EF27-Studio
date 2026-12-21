@@ -122,13 +122,17 @@ def check_dependency(cfg, dep_id, defn):
         key = defn.get('studio_key')
         expected_sha = defn.get('sha256')
         expected_name = defn.get('file')
-        if not isinstance(key, str) or not isinstance(expected_sha, str):
+        if not isinstance(key, str):
             raise ConfigError('依赖 %s 需要 studio_key 与 sha256' % dep_id)
-        if not re.fullmatch(r'[0-9a-fA-F]{64}', expected_sha):
+        expected_shas = expected_sha if isinstance(expected_sha, list) else [expected_sha]
+        if not expected_shas or any(not isinstance(value, str)
+                                    or not re.fullmatch(r'[0-9a-fA-F]{64}', value)
+                                    for value in expected_shas):
             raise ConfigError('依赖 %s 的 sha256 格式错误' % dep_id)
-        expected_sha = expected_sha.lower()
+        expected_shas = [value.lower() for value in expected_shas]
         path = cfg.path(key)
-        expected_info = {'sha256': expected_sha}
+        expected_info = {'sha256': expected_shas if isinstance(expected_sha, list)
+                         else expected_shas[0]}
         if isinstance(expected_name, str) and expected_name:
             expected_info['file'] = expected_name
         if not os.path.isfile(path):
@@ -143,7 +147,7 @@ def check_dependency(cfg, dep_id, defn):
                          expected=expected_info, actual=info, source=path)
         actual = sha256_file(path)
         info = {'path': path, 'sha256': actual}
-        if actual.lower() != expected_sha:
+        if actual.lower() not in expected_shas:
             return _item(dep_id, 'fail', '依赖 SHA256 不一致：%s（%s）' % (dep_id, path),
                          expected=expected_info, actual=info, source=path)
         return _item(dep_id, 'ok', '依赖 OK：%s sha256=%s' % (dep_id, actual[:16] + '…'),

@@ -15,7 +15,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-VERSION = '0.5.3'
+VERSION = '0.6.0'
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[2]

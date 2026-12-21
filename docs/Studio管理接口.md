@@ -46,6 +46,7 @@
 - `kind=python`：Python 可执行文件；检查版本。
 - `kind=python_package`：通过 `paths.python` 执行只读命令读取模块 `__version__`；只记录版本，不记录 SHA256。
 - `kind=file`：检查文件存在、文件名（如声明）与 SHA256；只记录 SHA256。
+- `kind=file` 的 `sha256` 可填写单个字符串或字符串数组；数组表示允许其中任一哈希通过，用于兼容多个已确认版本。
 - `kind=base`：共享底座代码/目录；检查目录存在，不哈希代码（版本由 git 管理）。
 - `kind=data`：共享底座数据文件或目录；检查 SHA256（目录按相对路径+逐文件 SHA256 合成），并记录 `mode`（`auto`/`manual`）、`generator`、`source`；`exclude` 用于排除运行期缓存目录（例如 `frames/anim-still`）。
 - 版本和 hash 的期望值只由本清单维护，Doctor 只检查、不自动修改。
@@ -56,7 +57,7 @@
 
 ### `src/tools/<tool>/release.json`
 
-四个工具都有 `src/tools/<tool>/release.json`，均具备 Release 所需的 `package_root`/`entry`/`version_check`/`commands.pack`/`forbidden` 字段。当前只有 `add-card` 实际发过版（1.12），其余工具已接入构建与校验流程但尚未发版。
+四个工具都有 `src/tools/<tool>/release.json`，均具备 Release 所需的 `package_root`/`entry`/`commands.pack`/`forbidden` 字段。当前版本与发布状态以各工具的 `release.json` 和 git 记录为准。
 
 | 字段 | 说明 |
 |---|---|
@@ -64,8 +65,6 @@
 | `package_root` | ZIP 内包根目录模板（支持 `{version}`）；Release 按 ZIP 目录项确认包根存在。 |
 | `entry` | 相对 `package_root` 的启动入口文件，例如 `app/addcard.py`；Release 按 ZIP 目录项确认入口存在。 |
 | `version_sources` | 版本源文件与正则（用于预检一致性），当前为 `addcard.py` 与 `打包.py`。 |
-| `version_check.command` | 保留的包内版本查询命令模板；当前 Release 不解压，因此不执行此命令。 |
-| `version_check.expected` | 配合 `version_check.command` 的期望输出模板；当前 Release 不执行匹配。 |
 | `commands.pack.command` | 打包命令模板，支持 `{output}`（staging 目录）与 `{version}`。`python` 令牌解析为 `paths.python`；cwd 为工具源码目录。 |
 | `commands.pack.output` | 最终 ZIP 的位置模板（支持 `{output}`/`{version}`）；可指向 staging 内，也支持固定位置（Studio 复制到 staging）。 |
 | `config` | 工具实际读取的配置文件与字段映射。`file` 相对工具目录；`fields` 为 `{配置字段: paths.*}`；`format` 支持 `text_line`/`json`；`relative_to` 用于 JSON 中相对某 Studio 路径的值（`tool-paths.json`）；`env` 声明会覆盖它的环境变量及映射（可带 `resolve: cue_tool`）。 |
@@ -148,20 +147,15 @@ python -B src\tools\studio\cli.py release add-card
 
 ### Release（`studio release add-card`）
 
-执行前需手动完成：修改 `release.json` 版本号、更新 `src/tools/add-card/CHANGELOG.md`、提交 git commit。命令从第 4 步开始：
-
-1. 检查工作树干净，记录当前 commit。
-2. Doctor 预检（只接受无 FAIL/ERROR；WARN 不阻断）。
-3. 比对 `release.json`、`addcard.py`、`打包.py` 版本，不一致即失败。
-4. 确认正式发行位置 `dist/压缩包目录/<id>/<ZIP文件名>`、`dist/<id>/<ZIP 内解压出的顶层目录>/` 不存在，且目标 tag `<id>-v<version>` 不存在。
-5. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
-6. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
-7. 清理 staging：只保留声明的最终 ZIP（及其父目录），打包产生的构建目录等临时产物不进入发行目录。
-8. 不解压 ZIP、不执行包内代码；检查 ZIP 格式、路径安全、`package_root`/`entry` 目录项及 `forbidden` 禁用项。CRC、包内版本输出与运行状态不校验。
-9. 仅发布 ZIP 到 `dist/压缩包目录/<id>/`；同一工具的不同版本在对应目录下并存。同名目标已存在时拒绝覆盖。
-10. 不生成 `.zip.sha256` 或 `release-manifest.json`，也不校验 ZIP CRC、SHA256 或 manifest。
-11. 创建指向实际构建 commit 的 git tag。
-12. tag 创建失败：把已发布的 ZIP 移回 staging 并报告失败；回滚失败：明确报告未能回滚的正式输出/staging 残留路径与人工恢复方法。
+1. Doctor 预检（只接受无 FAIL/ERROR；WARN 不阻断）。
+2. 比对 `release.json` 与版本源的声明版本，不一致即失败。
+3. 确认正式发行位置 `dist/压缩包目录/<id>/<ZIP文件名>` 不存在。
+4. 创建短名 staging 临时目录（`dist/s<随机>/`，避免触碰 Windows 路径长度上限）。
+5. 调用 `commands.pack`，将 `{output}` 指向 staging；打包前检查声明输出路径不存在（存在直接报错，不删除）；打包命令非 0 退出码即失败。
+6. 清理 staging：只保留声明的最终 ZIP（及其父目录），打包产生的构建目录等临时产物不进入发行目录。
+7. 不解压 ZIP、不执行包内代码；只读 ZIP 目录项，检查 ZIP 格式、路径安全、`package_root`/`entry` 是否存在及 `forbidden` 禁用项。
+8. 仅发布 ZIP 到 `dist/压缩包目录/<id>/`；同一工具的不同版本在对应目录下并存。同名目标已存在时拒绝覆盖。
+9. 不生成 `.zip.sha256` 或 `release-manifest.json`，不校验 CRC、SHA256 或 manifest；不检查 git 工作树、不创建或校验 tag，也没有发布回滚步骤。
 
 ## 3. 工具能力对照表
 

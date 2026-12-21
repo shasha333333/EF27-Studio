@@ -193,11 +193,6 @@ def _validate_release_spec(spec, release_path):
     for key in ('version', 'package_root', 'entry'):
         if key in spec and spec.get(key) is not None and not isinstance(spec.get(key), str):
             raise ConfigError('%s 的 %s 必须是字符串' % (release_path, key))
-    if 'version_check' in spec and spec.get('version_check') is not None:
-        vc = spec.get('version_check')
-        if not isinstance(vc, dict) or not isinstance(vc.get('command'), str) \
-                or not isinstance(vc.get('expected'), str):
-            raise ConfigError('%s 的 version_check 必须包含 command/expected 字符串' % release_path)
     config = spec.get('config')
     if not isinstance(config, list):
         raise ConfigError('%s 的 config 必须是数组' % release_path)

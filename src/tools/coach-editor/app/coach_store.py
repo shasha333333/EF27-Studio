@@ -490,15 +490,30 @@ def _update_coach(key, mutate, tag):
         con.close()
 
 
-def set_slot(key, slot, value):
-    """slot: 0/1 = 增能 1/2，2/3 = Link 1/2。"""
+def set_slots(key, changes):
+    """批量更新 ability_id 指定槽位；changes 是 {槽位下标: 编号}。"""
+    if not changes:
+        raise RuntimeError('没有要写入的槽位')
+    updates = {int(slot): int(value) for slot, value in changes.items()}
+    if any(slot < 0 for slot in updates):
+        raise RuntimeError('槽位下标不能小于 0')
+
     def mutate(doc):
         ids = list(doc.get('ability_id') or [0, 0, 0, 0])
-        if len(ids) != 4:
-            raise RuntimeError('这名教练的 ability_id 不是 4 位')
-        ids[slot] = int(value)
+        if len(ids) < 4:
+            raise RuntimeError('这名教练的 ability_id 少于 4 位')
+        invalid = [slot for slot in updates if slot >= len(ids)]
+        if invalid:
+            raise RuntimeError('槽位下标超出 ability_id 范围：%s' % ', '.join(map(str, invalid)))
+        for slot, value in updates.items():
+            ids[slot] = value
         doc['ability_id'] = ids
     return _update_coach(key, mutate, 'slot')
+
+
+def set_slot(key, slot, value):
+    """兼容单槽更新；slot: 0/1 = 增能 1/2，2/3 = Link 1/2。"""
+    return set_slots(key, {slot: value})
 
 
 def set_tactics(key, changes):

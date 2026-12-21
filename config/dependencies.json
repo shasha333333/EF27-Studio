@@ -55,7 +55,10 @@
       "kind": "file",
       "studio_key": "paths.native_cpk",
       "file": "native_cpk.pyd",
-      "sha256": "c2bed245e54ce76c22fc7a32cbc220b5b51135f4fc03fa8466781c0f83e23512"
+      "sha256": [
+        "c2bed245e54ce76c22fc7a32cbc220b5b51135f4fc03fa8466781c0f83e23512",
+        "b896520b6e20c10849e05e033a2dc0c915d497f50c9235d65b7bf1e64bf930ff"
+      ]
     },
     "cardrender": {
       "kind": "base",
