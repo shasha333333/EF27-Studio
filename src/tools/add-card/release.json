@@ -1,0 +1,114 @@
+{
+  "id": "add-card",
+  "name": "加卡器",
+  "version": "1.20",
+  "package_root": "ef27-add-card-v{version}",
+  "entry": "app/addcard.py",
+  "version_sources": [
+    {
+      "file": "addcard.py",
+      "pattern": "^VERSION\\s*=\\s*[\"']([^\"']+)[\"']"
+    },
+    {
+      "file": "打包.py",
+      "pattern": "^VERSION\\s*=\\s*[\"']([^\"']+)[\"']"
+    }
+  ],
+  "commands": {
+    "pack": {
+      "command": "python 打包.py --out {output}/ef27-add-card-V{version} --zip {output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip",
+      "output": "{output}/养成版{edition_version}--{tool_name}V{version}@{author}.zip"
+    }
+  },
+  "config": [
+    {
+      "file": "root-path.txt",
+      "format": "text_line",
+      "fields": {
+        "game_root": "paths.game_root"
+      },
+      "env": [
+        {
+          "name": "EF27_ADD_CARD_ROOT",
+          "key": "paths.game_root"
+        },
+        {
+          "name": "EF27_GAME_ROOT",
+          "key": "paths.game_root"
+        }
+      ]
+    },
+    {
+      "file": "../../shared/base/tool-paths.json",
+      "format": "json",
+      "fields": {
+        "cue4parse": "paths.cue4parse",
+        "ffmpeg": "paths.ffmpeg"
+      },
+      "relative_to": "paths.game_root",
+      "env": [
+        {
+          "name": "EF27_CUE4PARSE",
+          "key": "paths.cue4parse"
+        },
+        {
+          "name": "EF27_CUE_TOOL",
+          "key": "paths.cue4parse",
+          "resolve": "cue_tool"
+        },
+        {
+          "name": "EF27_FFMPEG",
+          "key": "paths.ffmpeg"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    "python",
+    "pillow",
+    "numpy",
+    "cue4parse",
+    "ffmpeg",
+    "usmap",
+    "native_cpk"
+  ],
+  "forbidden": [
+    "root-path.txt",
+    "settings.json",
+    "club-edits.json",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    "*.bak*",
+    "cache/",
+    "art-cache/",
+    "logs/",
+    "backups/"
+  ],
+  "doctor": null,
+  "shared_base": [
+    "cardrender",
+    "cardrender.anim-map",
+    "cardrender.native-layers",
+    "cardrender.native-card-presets",
+    "cardrender.anim-overrides",
+    "cardrender.skip-static-bg",
+    "cardrender.design-fallback",
+    "cardrender.black-f01",
+    "cardrender.epic-anim-still",
+    "cardrender.potw-colors",
+    "cardrender.potm-colors",
+    "cardrender.potw-colors-local",
+    "cardrender.potm-colors-local",
+    "cardrender.frames"
+  ],
+  "game_paths": [
+    "paths.game_root",
+    "paths.save_db",
+    "paths.game_cpk_dir",
+    "paths.game_download_dir",
+    "paths.game_pak_dir",
+    "paths.game_mods_dir",
+    "paths.studio_resources"
+  ]
+}

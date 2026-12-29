@@ -1,0 +1,101 @@
+﻿[
+  {
+    "Type": "UserDefinedStruct",
+    "Name": "ST_MiniCardFrontTexture",
+    "Flags": "RF_Public | RF_Standalone | RF_Transactional | RF_WasLoaded | RF_LoadCompleted",
+    "Class": "UScriptClass'UserDefinedStruct'",
+    "Package": "/Game/Assets/effect/PlayerCard/BluePrints/ST_MiniCardFrontTexture",
+    "Properties": {
+      "Guid": "3ADF8A34-447359A8-C262A0AC-9F3934EA"
+    },
+    "ChildProperties": [
+      {
+        "Type": "ObjectProperty",
+        "Name": "f01_48_901F714941FFAF05BC7105AE1B04654B",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'Texture2D'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f02_49_0C357A0645FFBCD7A5297CA1C0AED166",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'Texture2D'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f02_v_68_FC09FF274F53A036EF98BBAFF5655EF4",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'ManaTexture'",
+          "ObjectPath": "/Script/CriWareRuntime"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f03_50_6EDE058C419D7BE1A12D93B5371107DD",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'Texture2D'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f04_59_63FE50214102C6E4C2AAA4AF7BE0C620",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'Texture2D'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f06_52_31D0E4804E23BB4EF81D10B7F7BC7EEA",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'Texture2D'",
+          "ObjectPath": "/Script/Engine"
+        }
+      },
+      {
+        "Type": "ObjectProperty",
+        "Name": "f06_v_69_D05810684DACD768816949B595DE6DCA",
+        "Flags": "RF_Public | RF_LoadCompleted",
+        "ElementSize": 8,
+        "PropertyFlags": "Edit | BlueprintVisible | UObjectWrapper",
+        "PropertyClass": {
+          "ObjectName": "Class'ManaTexture'",
+          "ObjectPath": "/Script/CriWareRuntime"
+        }
+      }
+    ],
+    "StructFlags": 57344,
+    "DefaultProperties": {
+      "f01_48_901F714941FFAF05BC7105AE1B04654B": null,
+      "f02_49_0C357A0645FFBCD7A5297CA1C0AED166": null,
+      "f02_v_68_FC09FF274F53A036EF98BBAFF5655EF4": null,
+      "f03_50_6EDE058C419D7BE1A12D93B5371107DD": null,
+      "f04_59_63FE50214102C6E4C2AAA4AF7BE0C620": null,
+      "f06_52_31D0E4804E23BB4EF81D10B7F7BC7EEA": null,
+      "f06_v_69_D05810684DACD768816949B595DE6DCA": null
+    }
+  }
+]

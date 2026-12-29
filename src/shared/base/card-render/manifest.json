@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "note": "卡面渲染打包清单（v2：实现已全部搬进 work/ef27-card-render/cardrender）。打包时把 cardrender/ 整个目录复制成 app/render/cardrender/ 并保持相对结构（frames、native-layers.json 都在里面）。",
+  "package_root": "work/ef27-card-render/cardrender",
+  "modules": [
+    "cardrender/__init__.py",
+    "cardrender/preview.py",
+    "cardrender/render.py",
+    "cardrender/face.py",
+    "cardrender/compose_card.py",
+    "cardrender/layers.py",
+    "cardrender/anim_preview.py",
+    "cardrender/usm.py",
+    "cardrender/cardface.py"
+  ],
+  "assets": [
+    "cardrender/frames",
+    "cardrender/native-layers.json",
+    "cardrender/anim-map.csv",
+    "cardrender/anim-overrides.json",
+    "cardrender/native-card-presets.json"
+  ],
+  "optional_assets": [],
+  "runtime_dirs": [
+    "orig-cache",
+    "orig-cache/_shared",
+    "emblems",
+    "nations",
+    "anim-cache",
+    "frames/anim-still"
+  ],
+  "env_overrides": {
+    "EF27_CARD_ORIG": "orig-cache 目录（默认沿用工程里的 work/ef27-card-redraw/orig-cache）",
+    "EF27_CARD_EMBLEMS": "队徽缓存目录",
+    "EF27_CARD_ANIM": "动画帧缓存目录",
+    "EF27_CARD_INDEX": "native-layers.json 路径",
+    "EF27_CARD_ART_CACHE": "compose_card 的 art-cache 目录",
+    "EF27_FFMPEG": "ffmpeg.exe 路径（只有动态背景需要）"
+  },
+  "needs": {
+    "numpy": "render.py 顶部 import",
+    "PIL": "全部模块",
+    "cue4parse.exe": "导出官方层（preview.fetch_orig / render.emblem）",
+    "ffmpeg": "只有动态背景（anim_preview/usm）需要"
+  },
+  "size_hint": {
+    "modules_kb": 130,
+    "assets_mb": 4.9,
+    "with_ffmpeg_mb": 80
+  },
+  "legacy_shims": [
+    "work/ef27-card-redraw/{preview,render,face,layers,anim_preview,usm}.py",
+    "work/ef27-card-tool/{cardface,compose_card}.py"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "cue4parse": "studio/tools/asset-decoder/cue4parse.exe",
+  "ffmpeg": "studio/tools/video/ffmpeg.exe"
+}
